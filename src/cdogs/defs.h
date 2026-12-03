@@ -48,6 +48,7 @@
 */
 #pragma once
 
+#include "platform_input.h"
 #include "vector.h"
 
 // Defines
@@ -56,17 +57,6 @@
 #define BODY_COUNT 2
 
 #define MAX_BARRELS 2
-
-// Commands
-#define CMD_LEFT 1
-#define CMD_RIGHT 2
-#define CMD_UP 4
-#define CMD_DOWN 8
-#define CMD_BUTTON1 16
-#define CMD_BUTTON2 32
-#define CMD_MAP 64
-#define CMD_ESC 128
-#define CMD_GRENADE 256
 
 // Command macros
 #define Left(x) (((x)&CMD_LEFT) != 0)

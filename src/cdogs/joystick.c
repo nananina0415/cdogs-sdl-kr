@@ -33,12 +33,29 @@
 
 #include "defs.h"
 #include "events.h"
+#include "font.h"
 #include "log.h"
 #include "SDL_JoystickButtonNames/SDL_joystickbuttonnames.h"
 
+static const PlatformInput *platformInput;
+static bool platformConnected;
 
-void JoyInit(CArray *joys)
+bool JoyAllowSpectating(void)
 {
+	return platformInput == NULL || platformInput->allowSpectating;
+}
+
+void JoyInit(CArray *joys, const PlatformInput *input)
+{
+	platformInput = input;
+	CArrayInit(joys, sizeof(Joystick));
+	if (platformInput != NULL)
+	{
+		const Joystick joystick = {.id = 0, .hapticEffectId = -1};
+		CArrayPushBack(joys, &joystick);
+		platformConnected = false;
+		return;
+	}
 	char buf[CDOGS_PATH_MAX];
 	GetDataFilePath(buf, "data/gamecontrollerdb.txt");
 	if (SDL_GameControllerAddMappingsFromFile(buf) == -1)
@@ -52,8 +69,6 @@ void JoyInit(CArray *joys)
 		LOG(LM_INPUT, LL_ERROR, "cannot load button mappings file: %s",
 			SDLJBN_GetError());
 	}
-
-	CArrayInit(joys, sizeof(Joystick));
 
 	// Detect all current controllers
 	const int n = SDL_NumJoysticks();
@@ -84,8 +99,8 @@ void JoyLock(CArray *joys)
 
 static void JoyTerminateOne(Joystick *j)
 {
-	SDL_GameControllerClose(j->gc);
-	SDL_HapticClose(j->haptic);
+	if (j->gc != NULL) SDL_GameControllerClose(j->gc);
+	if (j->haptic != NULL) SDL_HapticClose(j->haptic);
 }
 
 void JoyTerminate(CArray *joys)
@@ -128,6 +143,19 @@ void JoyPrePoll(CArray *joys)
 		j->pressedCmd = 0;
 		j->previousCmd = j->currentCmd;
 	CA_FOREACH_END()
+	if (platformInput != NULL)
+	{
+		Joystick *j = CArrayGet(joys, 0);
+		int cmd = 0;
+		const bool connected = platformInput->poll(&cmd);
+		if (platformConnected && !connected)
+		{
+			gEventHandlers.HasLostFocus = true;
+		}
+		platformConnected = connected;
+		j->currentCmd = connected ? cmd : 0;
+		j->lockedCmd &= j->currentCmd;
+	}
 }
 
 SDL_JoystickID JoyAdded(const Sint32 which)
@@ -312,6 +340,7 @@ void JoyImpact(const SDL_JoystickID id)
 
 const char *JoyName(const SDL_JoystickID id)
 {
+	if (platformInput != NULL) return platformInput->name;
 	const Joystick *j = GetJoystick(id);
 	const char *controllerName = SDL_GameControllerName(j->gc);
 	const char *joystickName = SDL_JoystickName(j->j);
@@ -325,9 +354,27 @@ const char *JoyName(const SDL_JoystickID id)
 }
 
 static int CmdToControllerButton(const int cmd);
+static const char *PlatformButtonName(const int cmd)
+{
+	switch (cmd)
+	{
+	case CMD_LEFT: return ARROW_LEFT;
+	case CMD_RIGHT: return ARROW_RIGHT;
+	case CMD_UP: return ARROW_UP;
+	case CMD_DOWN: return ARROW_DOWN;
+	default: return platformInput->buttonName(cmd);
+	}
+}
+
 void JoyButtonNameColor(
 	const SDL_JoystickID id, const int cmd, char *buf, color_t *color)
 {
+	if (platformInput != NULL)
+	{
+		strcpy(buf, PlatformButtonName(cmd));
+		if (color != NULL) *color = colorWhite;
+		return;
+	}
 	Joystick *j = GetJoystick(id);
 	if (j == NULL)
 	{

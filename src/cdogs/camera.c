@@ -125,7 +125,7 @@ void CameraUpdate(Camera *camera, const int ticks, const int ms)
 {
 	camera->HUD.DrawData = HUDGetDrawData();
 	camera->FocusActorUID = -1;
-	if (camera->HUD.DrawData.NumScreens == 0)
+	if (camera->HUD.DrawData.NumScreens == 0 && JoyAllowSpectating())
 	{
 		// Try to spectate if there are other players alive
 		if (camera->spectateMode == SPECTATE_NONE)

@@ -245,6 +245,14 @@ add_subdirectory(yajl)
 add_library(cdogs STATIC
 	${CDOGS_SOURCES} ${CDOGS_HEADERS})
 
+if(CDOGS_INPUT_BACKEND_TARGET)
+	if(NOT TARGET "${CDOGS_INPUT_BACKEND_TARGET}")
+		message(FATAL_ERROR "CDOGS_INPUT_BACKEND_TARGET must name a CMake target")
+	endif()
+	target_compile_definitions(cdogs PRIVATE CDOGS_PLATFORM_INPUT)
+	target_link_libraries(cdogs "${CDOGS_INPUT_BACKEND_TARGET}")
+endif()
+
 target_link_libraries(cdogs
 	c_hashmap
 	cwolfmap

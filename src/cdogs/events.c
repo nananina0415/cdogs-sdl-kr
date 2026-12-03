@@ -46,7 +46,11 @@ void EventInit(EventHandlers *handlers)
 {
 	memset(handlers, 0, sizeof *handlers);
 	KeyInit(&handlers->keyboard);
-	JoyInit(&handlers->joysticks);
+#ifdef CDOGS_PLATFORM_INPUT
+	JoyInit(&handlers->joysticks, &cdogsPlatformInput);
+#else
+	JoyInit(&handlers->joysticks, NULL);
+#endif
 	MouseInit(&handlers->mouse);
 }
 void EventTerminate(EventHandlers *handlers)
@@ -104,6 +108,7 @@ void EventPoll(
 			strcpy(handlers->keyboard.Typed, e.text.text);
 			break;
 
+#ifndef CDOGS_PLATFORM_INPUT
 		case SDL_CONTROLLERDEVICEADDED: {
 			const SDL_JoystickID jid = JoyAdded(e.cdevice.which);
 			if (jid == -1)
@@ -151,6 +156,7 @@ void EventPoll(
 		case SDL_CONTROLLERAXISMOTION:
 			JoyOnAxis(e.caxis);
 			break;
+#endif
 
 		case SDL_MOUSEBUTTONDOWN:
 			if (regainedFocus)
@@ -325,6 +331,8 @@ static int GetJoystickCmd(const SDL_JoystickID id, bool isPressed)
 
 	if (joyFunc(id, CMD_ESC))
 		cmd |= CMD_ESC;
+	if (!isPressed && JoyIsDown(id, CMD_STRAFE))
+		cmd |= CMD_STRAFE;
 
 	return cmd;
 }

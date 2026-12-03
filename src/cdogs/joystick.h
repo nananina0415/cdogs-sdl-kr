@@ -36,6 +36,7 @@
 
 #include "c_array.h"
 #include "color.h"
+#include "platform_input.h"
 
 
 typedef struct
@@ -53,7 +54,8 @@ typedef struct
 	int lockedCmd;
 } Joystick;
 
-void JoyInit(CArray *joys);
+void JoyInit(CArray *joys, const PlatformInput *input);
+bool JoyAllowSpectating(void);
 void JoyReset(CArray *joys);
 void JoyLock(CArray *joys);
 void JoyTerminate(CArray *joys);

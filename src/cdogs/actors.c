@@ -1070,7 +1070,7 @@ static bool ActorTryChangeDirection(
 	TActor *actor, const int cmd, const int prevCmd)
 {
 	const bool willChangeDirecton =
-		!actor->petrified && CMD_HAS_DIRECTION(cmd) &&
+		!actor->petrified && CMD_HAS_DIRECTION(cmd) && !(cmd & CMD_STRAFE) &&
 		(!Button2(cmd) || ConfigGetEnum(&gConfig, "Game.SwitchMoveStyle") !=
 							  SWITCHMOVE_STRAFE) &&
 		(!Button1(prevCmd) ||
@@ -1262,13 +1262,13 @@ int CommandActor(TActor *actor, int cmd, int ticks)
 static bool ActorTryMove(TActor *actor, int cmd, int ticks)
 {
 	const bool canMoveWhenShooting =
-		actor->PlayerUID < 0
+		(cmd & CMD_STRAFE) || (actor->PlayerUID < 0
 			? (actor->flags & FLAGS_MOVE_AND_SHOOT)
 			: (ConfigGetEnum(&gConfig, "Game.FireMoveStyle") !=
 				   FIREMOVE_STOP ||
 			   (ConfigGetEnum(&gConfig, "Game.SwitchMoveStyle") ==
 					SWITCHMOVE_STRAFE &&
-				Button2(cmd)));
+				Button2(cmd))));
 	const bool canMove = !actor->hasShot || canMoveWhenShooting;
 	const bool willMove =
 		!actor->petrified && CMD_HAS_DIRECTION(cmd) && canMove;
