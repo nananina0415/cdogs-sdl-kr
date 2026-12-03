@@ -24,6 +24,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "options_menu.h"
+#include <cdogs/text_catalog.h>
 
 #include <cdogs/config_io.h>
 #include <cdogs/log.h>
@@ -43,25 +44,25 @@ static menu_t *MenuCreateKeys(
 
 menu_t *MenuCreateOptions(const char *name, OptionsMenuData *data)
 {
-	menu_t *menu = MenuCreateNormal(name, "Options:", MENU_TYPE_NORMAL, 0);
+	menu_t *menu = MenuCreateNormal(name, TXT_OPTIONS_MENU_OPTIONS, MENU_TYPE_NORMAL, 0);
 	MenuAddSubmenu(
 		menu, MenuCreateConfigOptions(
-				  "Game...", "Game Options:", ConfigGet(data->config, "Game"),
+				  TXT_OPTIONS_MENU_GAME, TXT_OPTIONS_MENU_GAME_OPTIONS, ConfigGet(data->config, "Game"),
 				  data, true));
-	MenuAddSubmenu(menu, MenuCreateOptionsGraphics("Graphics...", data));
+	MenuAddSubmenu(menu, MenuCreateOptionsGraphics(TXT_OPTIONS_MENU_GRAPHICS, data));
 	MenuAddSubmenu(
 		menu, MenuCreateConfigOptions(
-				  "Interface...", "Interface Options:",
+				  TXT_OPTIONS_MENU_INTERFACE, TXT_OPTIONS_MENU_INTERFACE_OPTIONS,
 				  ConfigGet(data->config, "Interface"), data, true));
 #if !defined(__ANDROID__) && !defined(__GCWZERO__)
-	MenuAddSubmenu(menu, MenuCreateKeys("Redefine keys...", data));
+	MenuAddSubmenu(menu, MenuCreateKeys(TXT_OPTIONS_MENU_REDEFINE_KEYS, data));
 #endif
 	MenuAddSubmenu(
 		menu, MenuCreateConfigOptions(
-				  "Sound...", "Configure Sound:",
+				  TXT_OPTIONS_MENU_SOUND, TXT_OPTIONS_MENU_CONFIGURE_SOUND,
 				  ConfigGet(data->config, "Sound"), data, true));
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
-	MenuAddSubmenu(menu, MenuCreateBack("Back"));
+	MenuAddSubmenu(menu, MenuCreateBack(TXT_OPTIONS_MENU_BACK));
 	return menu;
 }
 
@@ -81,11 +82,11 @@ static menu_t *MenuCreateConfigOptions(
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
 	if (backOrReturn)
 	{
-		MenuAddSubmenu(menu, MenuCreateBack("Done"));
+		MenuAddSubmenu(menu, MenuCreateBack(TXT_OPTIONS_MENU_DONE));
 	}
 	else
 	{
-		MenuAddSubmenu(menu, MenuCreateReturn("Done", 0));
+		MenuAddSubmenu(menu, MenuCreateReturn(TXT_OPTIONS_MENU_DONE, 0));
 	}
 	MenuSetPostInputFunc(menu, PostInputConfigApply, data);
 	return menu;
@@ -118,7 +119,7 @@ static menu_t *MenuCreateOptionsGraphics(
 	const char *name, OptionsMenuData *data)
 {
 	menu_t *menu =
-		MenuCreateNormal(name, "Graphics Options:", MENU_TYPE_OPTIONS, 0);
+		MenuCreateNormal(name, TXT_OPTIONS_MENU_GRAPHICS_OPTIONS, MENU_TYPE_OPTIONS, 0);
 	MenuAddConfigOptionsItem(
 		menu, ConfigGet(data->config, "Graphics.Brightness"));
 #ifndef __GCWZERO__
@@ -142,7 +143,7 @@ static menu_t *MenuCreateOptionsGraphics(
 	MenuAddConfigOptionsItem(menu, ConfigGet(data->config, "Graphics.Gore"));
 	MenuAddConfigOptionsItem(menu, ConfigGet(data->config, "Graphics.Brass"));
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
-	MenuAddSubmenu(menu, MenuCreateBack("Done"));
+	MenuAddSubmenu(menu, MenuCreateBack(TXT_OPTIONS_MENU_DONE));
 	MenuSetPostInputFunc(menu, PostInputConfigApply, data);
 	return menu;
 }
@@ -158,12 +159,12 @@ static menu_t *MenuCreateKeys(
 	const char *name, OptionsMenuData *data)
 {
 	menu_t *menu = MenuCreateNormal(name, "", MENU_TYPE_OPTIONS, 0);
-	MenuCreateKeysSingleSection(menu, "Keyboard 1", 0);
-	MenuCreateKeysSingleSection(menu, "Keyboard 2", 1);
+	MenuCreateKeysSingleSection(menu, TXT_OPTIONS_MENU_KEYBOARD_1, 0);
+	MenuCreateKeysSingleSection(menu, TXT_OPTIONS_MENU_KEYBOARD_2, 1);
 	MenuAddSubmenu(
-		menu, MenuCreateOptionChangeKey("map", KEY_CODE_MAP, 0, true));
+		menu, MenuCreateOptionChangeKey(TXT_OPTIONS_MENU_MAP, KEY_CODE_MAP, 0, true));
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
-	MenuAddSubmenu(menu, MenuCreateBack("Done"));
+	MenuAddSubmenu(menu, MenuCreateBack(TXT_OPTIONS_MENU_DONE));
 	MenuSetPostInputFunc(menu, PostInputConfigApply, data);
 	return menu;
 }
@@ -175,25 +176,25 @@ static void MenuCreateKeysSingleSection(
 	MenuAddSubmenu(menu, MenuCreateSeparator(sectionName));
 	MenuAddSubmenu(
 		menu,
-		MenuCreateOptionChangeKey("left", KEY_CODE_LEFT, playerIndex, false));
+		MenuCreateOptionChangeKey(TXT_OPTIONS_MENU_LEFT, KEY_CODE_LEFT, playerIndex, false));
 	MenuAddSubmenu(
 		menu, MenuCreateOptionChangeKey(
-				  "right", KEY_CODE_RIGHT, playerIndex, false));
+				  TXT_OPTIONS_MENU_RIGHT, KEY_CODE_RIGHT, playerIndex, false));
 	MenuAddSubmenu(
 		menu,
-		MenuCreateOptionChangeKey("up", KEY_CODE_UP, playerIndex, false));
+		MenuCreateOptionChangeKey(TXT_OPTIONS_MENU_UP, KEY_CODE_UP, playerIndex, false));
 	MenuAddSubmenu(
 		menu,
-		MenuCreateOptionChangeKey("down", KEY_CODE_DOWN, playerIndex, false));
+		MenuCreateOptionChangeKey(TXT_OPTIONS_MENU_DOWN, KEY_CODE_DOWN, playerIndex, false));
 	MenuAddSubmenu(
 		menu, MenuCreateOptionChangeKey(
-				  "fire", KEY_CODE_BUTTON1, playerIndex, false));
+				  TXT_OPTIONS_MENU_FIRE, KEY_CODE_BUTTON1, playerIndex, false));
 	MenuAddSubmenu(
 		menu, MenuCreateOptionChangeKey(
-				  "switch/strafe", KEY_CODE_BUTTON2, playerIndex, false));
+				  TXT_OPTIONS_MENU_SWITCH_STRAFE, KEY_CODE_BUTTON2, playerIndex, false));
 	MenuAddSubmenu(
 		menu, MenuCreateOptionChangeKey(
-				  "grenade", KEY_CODE_GRENADE, playerIndex, true));
+				  TXT_OPTIONS_MENU_GRENADE, KEY_CODE_GRENADE, playerIndex, true));
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
 }
 

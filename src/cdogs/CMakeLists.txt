@@ -104,6 +104,7 @@ set(CDOGS_SOURCES
 	screen_shake.c
 	sounds.c
 	texture.c
+	text.c
 	thing.c
 	tile.c
 	tile_class.c

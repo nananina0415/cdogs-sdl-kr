@@ -1,6 +1,6 @@
 {
 	"Missions": [{
-		"Title": "Hangar",
+		"Title": "@cdogs:DOOM_E1M1_MISSIONS_TITLE_01",
 		"Description": "",
 		"Type": "Static",
 		"Width": 100,

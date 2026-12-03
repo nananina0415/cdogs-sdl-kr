@@ -27,6 +27,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "player_select_menus.h"
+#include <cdogs/text_catalog.h>
+#include <cdogs/text.h>
 
 #include <assert.h>
 #include <stddef.h>
@@ -38,8 +40,8 @@
 #include <cdogs/material.h>
 #include <cdogs/player_template.h>
 
-static char letters[] = "1234567890-QWERTYUIOP!ASDFGHJKL:'ZXCVBNM, .?";
-static char smallLetters[] = "1234567890-qwertyuiop!asdfghjkl:'zxcvbnm, .?";
+static char letters[] = TXT_PLAYER_SELECT_MENUS_1234567890_QWERTYUIOP_ASDFGHJKL_ZXCVBNM;
+static char smallLetters[] = TXT_PLAYER_SELECT_MENUS_1234567890_QWERTYUIOP_ASDFGHJKL_ZXCVBNM_2;
 
 static Rect2i NameMenuItemBounds(
 	const Rect2i bounds, const int i, const char *label)
@@ -68,13 +70,13 @@ static void DrawNameMenu(
 	for (i = 0; i < (int)strlen(letters); i++)
 	{
 		char buf[2];
-		sprintf(buf, "%c", letters[i]);
+		sprintf(buf, TXT_PLAYER_SELECT_MENUS_FORMAT, letters[i]);
 		itemBounds = NameMenuItemBounds(Rect2iNew(pos, size), i, buf);
 		DisplayMenuItem(
 			g, itemBounds, buf, i == d->nameMenuSelection, false, colorWhite);
 	}
 
-	const char *label = "(End)";
+	const char *label = TXT_PLAYER_SELECT_MENUS_END;
 	itemBounds = NameMenuItemBounds(Rect2iNew(pos, size), i, label);
 	DisplayMenuItem(
 		g, itemBounds, label, i == d->nameMenuSelection, false, colorWhite);
@@ -94,7 +96,7 @@ static void NameMenuPostUpdate(menu_t *menu, void *data)
 		for (i = 0; i < (int)strlen(letters); i++)
 		{
 			char buf[2];
-			sprintf(buf, "%c", letters[i]);
+			sprintf(buf, TXT_PLAYER_SELECT_MENUS_FORMAT, letters[i]);
 			itemBounds =
 				NameMenuItemBounds(Rect2iNew(d->ms->pos, d->ms->size), i, buf);
 			if (!Rect2iIsInside(itemBounds, gEventHandlers.mouse.currentPos))
@@ -110,7 +112,7 @@ static void NameMenuPostUpdate(menu_t *menu, void *data)
 			break;
 		}
 
-		const char *label = "(End)";
+		const char *label = TXT_PLAYER_SELECT_MENUS_END;
 		itemBounds =
 			NameMenuItemBounds(Rect2iNew(d->ms->pos, d->ms->size), i, label);
 		if (Rect2iIsInside(itemBounds, gEventHandlers.mouse.currentPos))
@@ -216,13 +218,13 @@ static void CheckReenableHeadPartMenu(menu_t *menu, void *data);
 static void PostInputFaceMenu(menu_t *menu, int cmd, void *data);
 static menu_t *CreateFaceMenu(MenuDisplayPlayerData *data)
 {
-	menu_t *menu = MenuCreateNormal("Face / Body", "", MENU_TYPE_NORMAL, 0);
+	menu_t *menu = MenuCreateNormal(TXT_PLAYER_SELECT_MENUS_FACE_BODY, "", MENU_TYPE_NORMAL, 0);
 	menu->u.normal.maxItems = 11;
 	CA_FOREACH(const CharacterClass, c, gCharacterClasses.Classes)
-	MenuAddSubmenu(menu, MenuCreateBack(c->Name));
+	MenuAddSubmenu(menu, MenuCreateBack(TextItemName(c->Name)));
 	CA_FOREACH_END()
 	CA_FOREACH(const CharacterClass, c, gCharacterClasses.CustomClasses)
-	MenuAddSubmenu(menu, MenuCreateBack(c->Name));
+	MenuAddSubmenu(menu, MenuCreateBack(TextItemName(c->Name)));
 	CA_FOREACH_END()
 	MenuSetPostInputFunc(menu, PostInputFaceMenu, data);
 	return menu;
@@ -252,7 +254,7 @@ static menu_t *CreateHeadPartMenu(
 {
 	menu_t *menu = MenuCreateNormal(HeadPartStr(hp), "", MENU_TYPE_NORMAL, 0);
 	menu->u.normal.maxItems = 11;
-	MenuAddSubmenu(menu, MenuCreateBack("(None)"));
+	MenuAddSubmenu(menu, MenuCreateBack(TXT_PLAYER_SELECT_MENUS_NONE));
 	CA_FOREACH(const char *, h, gPicManager.headPartNames[hp])
 	MenuAddSubmenu(menu, MenuCreateBack(*h));
 	CA_FOREACH_END()
@@ -495,16 +497,16 @@ static void PostEnterLoadTemplateNames(menu_t *menu, void *data)
 	const PlayerData *p = PlayerDataGetByUID(d->display.PlayerUID);
 	PlayerTemplateFromPlayerData(&d->playerTemplate, p);
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
-	MenuAddSubmenu(menu, MenuCreateBack("Back"));
+	MenuAddSubmenu(menu, MenuCreateBack(TXT_PLAYER_SELECT_MENUS_BACK));
 }
 
 static void PostEnterSaveTemplateNames(menu_t *menu, void *data)
 {
 	UNUSED(data);
 	LoadTemplateNamesAsMenuEntries(menu);
-	MenuAddSubmenu(menu, MenuCreateBack("(new)"));
+	MenuAddSubmenu(menu, MenuCreateBack(TXT_PLAYER_SELECT_MENUS_NEW));
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
-	MenuAddSubmenu(menu, MenuCreateBack("Back"));
+	MenuAddSubmenu(menu, MenuCreateBack(TXT_PLAYER_SELECT_MENUS_BACK));
 }
 
 static menu_t *CreateUseTemplateMenu(
@@ -554,7 +556,7 @@ static void SaveTemplateDisplayTitle(
 
 	// Display "Save <template>..." title
 	const PlayerData *p = PlayerDataGetByUID(d->display.PlayerUID);
-	sprintf(buf, "Save %s...", p->name);
+	sprintf(buf, TXT_PLAYER_SELECT_MENUS_SAVE, p->name);
 	FontStr(buf, svec2i_add(pos, svec2i(0, 0)));
 }
 
@@ -571,7 +573,7 @@ static menu_t *CreateSaveTemplateMenu(
 
 static void CheckReenableLoadMenu(menu_t *menu, void *data)
 {
-	menu_t *loadMenu = MenuGetSubmenuByName(menu, "Load");
+	menu_t *loadMenu = MenuGetSubmenuByName(menu, TXT_PLAYER_SELECT_MENUS_LOAD);
 	UNUSED(data);
 	loadMenu->isDisabled = PlayerTemplateGetById(&gPlayerTemplates, 0) == NULL;
 }
@@ -624,20 +626,20 @@ void PlayerSelectMenusCreate(
 	ms->root = ms->current = MenuCreateNormal("", "", MENU_TYPE_NORMAL, 0);
 	MenuSetPostInputFunc(ms->root, PostInputRotatePlayer, &data->display);
 	menu_t *nameMenu =
-		MenuCreateCustom("Name", DrawNameMenu, HandleInputNameMenu, data);
+		MenuCreateCustom(TXT_PLAYER_SELECT_MENUS_NAME, DrawNameMenu, HandleInputNameMenu, data);
 	MenuSetPostUpdateFunc(nameMenu, NameMenuPostUpdate, data, false);
 	MenuAddSubmenu(ms->root, nameMenu);
 
-	MenuAddSubmenu(ms->root, CreateCustomizeMenu("Customize...", data));
+	MenuAddSubmenu(ms->root, CreateCustomizeMenu(TXT_PLAYER_SELECT_MENUS_CUSTOMIZE, data));
 	MenuAddSubmenu(
-		ms->root, MenuCreateVoidFunc("Shuffle", ShuffleAppearance, data));
+		ms->root, MenuCreateVoidFunc(TXT_PLAYER_SELECT_MENUS_SHUFFLE, ShuffleAppearance, data));
 
-	MenuAddSubmenu(ms->root, CreateUseTemplateMenu("Load", data));
-	MenuAddSubmenu(ms->root, CreateSaveTemplateMenu("Save", data));
+	MenuAddSubmenu(ms->root, CreateUseTemplateMenu(TXT_PLAYER_SELECT_MENUS_LOAD, data));
+	MenuAddSubmenu(ms->root, CreateSaveTemplateMenu(TXT_PLAYER_SELECT_MENUS_SAVE_2, data));
 
 	MenuAddSubmenu(ms->root, MenuCreateSeparator(""));
 	MenuAddSubmenu(
-		ms->root, MenuCreateNormal("Done", "", MENU_TYPE_NORMAL, 0));
+		ms->root, MenuCreateNormal(TXT_PLAYER_SELECT_MENUS_DONE, "", MENU_TYPE_NORMAL, 0));
 	// Select "Done"
 	ms->root->u.normal.index = (int)ms->root->u.normal.subMenus.size - 1;
 	MenuAddExitType(ms, MENU_TYPE_RETURN);
@@ -663,43 +665,43 @@ static menu_t *CreateCustomizeMenu(
 
 	MenuAddSubmenu(
 		menu, CreateColorMenu(
-				  "Skin Color", &data->skinData, data->ms, CHAR_COLOR_SKIN,
+				  TXT_PLAYER_SELECT_MENUS_SKIN_COLOR, &data->skinData, data->ms, CHAR_COLOR_SKIN,
 				  data->display.PlayerUID));
 	MenuAddSubmenu(
 		menu, CreateColorMenu(
-				  "Hair Color", &data->hairData, data->ms, CHAR_COLOR_HAIR,
+				  TXT_PLAYER_SELECT_MENUS_HAIR_COLOR, &data->hairData, data->ms, CHAR_COLOR_HAIR,
 				  data->display.PlayerUID));
 	MenuAddSubmenu(
 		menu, CreateColorMenu(
-				  "Facial Hair Color", &data->facehairData, data->ms,
+				  TXT_PLAYER_SELECT_MENUS_FACIAL_HAIR_COLOR, &data->facehairData, data->ms,
 				  CHAR_COLOR_FACEHAIR, data->display.PlayerUID));
 	MenuAddSubmenu(
 		menu, CreateColorMenu(
-				  "Hat Color", &data->hatData, data->ms, CHAR_COLOR_HAT,
+				  TXT_PLAYER_SELECT_MENUS_HAT_COLOR, &data->hatData, data->ms, CHAR_COLOR_HAT,
 				  data->display.PlayerUID));
 	MenuAddSubmenu(
 		menu, CreateColorMenu(
-				  "Glasses Color", &data->glassesData, data->ms,
+				  TXT_PLAYER_SELECT_MENUS_GLASSES_COLOR, &data->glassesData, data->ms,
 				  CHAR_COLOR_GLASSES, data->display.PlayerUID));
 	MenuAddSubmenu(
 		menu, CreateColorMenu(
-				  "Arms Color", &data->armsData, data->ms, CHAR_COLOR_ARMS,
+				  TXT_PLAYER_SELECT_MENUS_ARMS_COLOR, &data->armsData, data->ms, CHAR_COLOR_ARMS,
 				  data->display.PlayerUID));
 	MenuAddSubmenu(
 		menu, CreateColorMenu(
-				  "Body Color", &data->bodyData, data->ms, CHAR_COLOR_BODY,
+				  TXT_PLAYER_SELECT_MENUS_BODY_COLOR, &data->bodyData, data->ms, CHAR_COLOR_BODY,
 				  data->display.PlayerUID));
 	MenuAddSubmenu(
 		menu, CreateColorMenu(
-				  "Legs Color", &data->legsData, data->ms, CHAR_COLOR_LEGS,
+				  TXT_PLAYER_SELECT_MENUS_LEGS_COLOR, &data->legsData, data->ms, CHAR_COLOR_LEGS,
 				  data->display.PlayerUID));
 	MenuAddSubmenu(
 		menu, CreateColorMenu(
-				  "Feet Color", &data->feetData, data->ms, CHAR_COLOR_FEET,
+				  TXT_PLAYER_SELECT_MENUS_FEET_COLOR, &data->feetData, data->ms, CHAR_COLOR_FEET,
 				  data->display.PlayerUID));
 
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
-	MenuAddSubmenu(menu, MenuCreateBack("Back"));
+	MenuAddSubmenu(menu, MenuCreateBack(TXT_PLAYER_SELECT_MENUS_BACK));
 
 	MenuSetPostInputFunc(menu, PostInputRotatePlayer, &data->display);
 	MenuSetPostEnterFunc(
@@ -745,7 +747,7 @@ static void CheckReenableHeadPartMenu(menu_t *menu, void *data)
 		menu_t *submenu = MenuGetSubmenuByName(menu, HeadPartStr(hp));
 		CASSERT(submenu, "cannot find menu");
 		submenu->isDisabled = !hasPart;
-		sprintf(buf, "%s Color", HeadPartStr(hp));
+		sprintf(buf, TXT_PLAYER_SELECT_MENUS_COLOR, HeadPartStr(hp));
 		submenu = MenuGetSubmenuByName(menu, buf);
 		CASSERT(submenu, "cannot find menu");
 		submenu->isDisabled = !hasPart;

@@ -26,6 +26,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "map_wolf.h"
+#include <cdogs/text.h>
+#include <cdogs/text_catalog.h>
 
 #ifndef CDOGS_NO_SYSTEM_GAME_DISCOVERY
 #include <find_steam_game.h>
@@ -605,7 +607,7 @@ static void AdjustCampaignTitle(const char *filename, char **title)
 		RealPath(filename, buf);
 		const char *basename = strrchr(buf, '/') + 1;
 		char titleBuf[CDOGS_PATH_MAX];
-		sprintf(titleBuf, "%s (%s)", *title, basename);
+		sprintf(titleBuf, TXT_MAP_WOLF_FORMAT, *title, basename);
 		CFREE(*title);
 		CSTRDUP(*title, titleBuf);
 	}
@@ -1059,14 +1061,14 @@ static void LoadN3DScrolls(const CWolfMap *map)
 		memset(&e, 0, sizeof e);
 		e.Type = PICKUP_MENU;
 		const CWN3DQuiz *quiz = &map->quizzes[i];
-		CSTRDUP(e.u.Menu.Text, quiz->question);
+		e.u.Menu.Text = TextCopyData(quiz->question);
 
 		CArrayInit(&e.u.Menu.Items, sizeof(PickupMenuItem));
 		for (int j = 0; j < quiz->nAnswers; j++)
 		{
 			PickupMenuItem m;
 			PickupMenuItemInit(&m);
-			CSTRDUP(m.Text, quiz->answers[j]);
+			m.Text = TextCopyData(quiz->answers[j]);
 			const CArray *effects =
 				j == quiz->correctIdx ? correctEffects : wrongEffects;
 			CA_FOREACH(const PickupEffect, pe, *effects)
@@ -3010,7 +3012,7 @@ static void LoadEntity(
 			memset(&o, 0, sizeof o);
 			o.Type = OBJECTIVE_COLLECT;
 			ObjectiveSetPickup(&o, StrPickupClass("spear"));
-			CSTRDUP(o.Description, "Collect spear");
+			CSTRDUP(o.Description, TXT_MAP_WOLF_COLLECT_SPEAR);
 			CArrayPushBack(&m->Objectives, &o);
 			*spearObjIdx = (int)m->Objectives.size - 1;
 		}
@@ -3455,7 +3457,7 @@ static void LoadChar(
 			Objective o;
 			memset(&o, 0, sizeof o);
 			o.Type = OBJECTIVE_KILL;
-			CSTRDUP(o.Description, "Kill boss");
+			CSTRDUP(o.Description, TXT_MAP_WOLF_KILL_BOSS);
 			CArrayPushBack(&m->Objectives, &o);
 			*bossObjIdx = (int)m->Objectives.size - 1;
 		}
@@ -3700,14 +3702,14 @@ void MapWolfN3DCheckAndLoadCustomQuiz(
 		memset(&e, 0, sizeof e);
 		e.Type = PICKUP_MENU;
 		const CWN3DQuiz *quiz = &map.quizzes[i];
-		CSTRDUP(e.u.Menu.Text, quiz->question);
+		e.u.Menu.Text = TextCopyData(quiz->question);
 
 		CArrayInit(&e.u.Menu.Items, sizeof(PickupMenuItem));
 		for (int j = 0; j < quiz->nAnswers; j++)
 		{
 			PickupMenuItem m;
 			PickupMenuItemInit(&m);
-			CSTRDUP(m.Text, quiz->answers[j]);
+			m.Text = TextCopyData(quiz->answers[j]);
 			const CArray *effects =
 				j == quiz->correctIdx ? correctEffects : wrongEffects;
 			CA_FOREACH(const PickupEffect, pe, *effects)

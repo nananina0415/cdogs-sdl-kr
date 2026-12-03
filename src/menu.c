@@ -47,6 +47,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "menu.h"
+#include <cdogs/text.h>
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 
@@ -503,29 +505,29 @@ void ShowControls(void)
 	opts.Area = gGraphicsDevice.cachedConfig.Res;
 	opts.Pad.y = 10;
 	FontStrOpt(
-		"(use joystick or D pad + START + SELECT)", svec2i_zero(), opts);
+		TXT_MENU_USE_JOYSTICK_OR_D_PAD_START_SELECT, svec2i_zero(), opts);
 #else
 	// Draw button icons instead of text
 	const int keyW = 13;
-	int w = FontStrW(" or ") + keyW * 5 + 2;
+	int w = FontStrW(TXT_MENU_OR) + keyW * 5 + 2;
 	if (gEventHandlers.joysticks.size > 0)
 	{
-		w += 24 + FontStrW("#1 or ");
+		w += 24 + FontStrW(TXT_MENU_1_OR);
 	}
 	struct vec2i pos = svec2i(
 		(gGraphicsDevice.cachedConfig.Res.x - w) / 2,
 		gGraphicsDevice.cachedConfig.Res.y - 14);
-	pos = FontStr("use ", pos);
+	pos = FontStr(TXT_MENU_USE, pos);
 	// Draw controller buttons if a controller is connected
 	if (gEventHandlers.joysticks.size > 0)
 	{
-		const Pic *controller = PicManagerGetPic(&gPicManager, "controller");
+		const Pic *controller = PicManagerGetPic(&gPicManager, TXT_MENU_CONTROLLER);
 		PicRender(
 			controller, gGraphicsDevice.gameWindow.renderer,
 			svec2i(pos.x, pos.y - 5), colorWhite, 0, svec2_one(),
 			SDL_FLIP_NONE, Rect2iZero());
 		pos.x += controller->size.x + 2;
-		pos = FontStr("#1 or ", pos);
+		pos = FontStr(TXT_MENU_1_OR, pos);
 	}
 	pos = DrawKeyboardMenuButtons(pos);
 	pos.x += 4;
@@ -654,7 +656,12 @@ void MenuAddConfigOptionsItem(menu_t *menu, Config *c)
 {
 	char nameBuf[256];
 	CASSERT(strlen(c->Name) < sizeof nameBuf, "buffer too small");
-	CamelToTitle(nameBuf, c->Name);
+	const char *name = TextOptionLabel(c->Name);
+	if (!name)
+	{
+		CamelToTitle(nameBuf, c->Name);
+		name = nameBuf;
+	}
 	switch (c->Type)
 	{
 	case CONFIG_TYPE_STRING:
@@ -664,7 +671,7 @@ void MenuAddConfigOptionsItem(menu_t *menu, Config *c)
 		MenuAddSubmenu(
 			menu,
 			MenuCreateOptionRange(
-				nameBuf, (int *)&c->u.Int.Value, c->u.Int.Min, c->u.Int.Max,
+				name, (int *)&c->u.Int.Value, c->u.Int.Min, c->u.Int.Max,
 				c->u.Int.Increment, MENU_OPTION_DISPLAY_STYLE_INT_TO_STR_FUNC,
 				(void (*)(void))c->u.Int.IntToStr));
 		break;
@@ -673,13 +680,13 @@ void MenuAddConfigOptionsItem(menu_t *menu, Config *c)
 		break;
 	case CONFIG_TYPE_BOOL:
 		MenuAddSubmenu(
-			menu, MenuCreateOptionToggle(nameBuf, &c->u.Bool.Value));
+			menu, MenuCreateOptionToggle(name, &c->u.Bool.Value));
 		break;
 	case CONFIG_TYPE_ENUM:
 		MenuAddSubmenu(
 			menu,
 			MenuCreateOptionRange(
-				nameBuf, (int *)&c->u.Enum.Value, c->u.Enum.Min, c->u.Enum.Max,
+				name, (int *)&c->u.Enum.Value, c->u.Enum.Min, c->u.Enum.Max,
 				1, MENU_OPTION_DISPLAY_STYLE_INT_TO_STR_FUNC,
 				(void (*)(void))c->u.Enum.EnumToStr));
 		break;
@@ -859,7 +866,7 @@ static void MenuDisplayItems(const MenuSystem *ms)
 		opts.HAlign = ALIGN_END;
 		opts.Area = ms->size;
 		opts.Pad = svec2i(20, 20);
-		FontStrOpt("Version: " CDOGS_SDL_VERSION, ms->pos, opts);
+		FontStrOpt(TXT_MENU_VERSION CDOGS_SDL_VERSION, ms->pos, opts);
 	}
 }
 static int MenuOptionGetIntValue(const menu_t *menu);
@@ -891,11 +898,11 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 	char nameBuf[512];
 	if (subMenu->type == MENU_TYPE_NORMAL && subMenu->u.normal.isSubmenusAlt)
 	{
-		snprintf(nameBuf, sizeof(nameBuf), "%s " ARROW_RIGHT, subMenu->name);
+		snprintf(nameBuf, sizeof(nameBuf), TXT_MENU_FORMAT ARROW_RIGHT, subMenu->name);
 	}
 	else
 	{
-		snprintf(nameBuf, sizeof(nameBuf), "%s", subMenu->name);
+		snprintf(nameBuf, sizeof(nameBuf), TXT_MENU_FORMAT_2, subMenu->name);
 	}
 
 	const bool isSelected = _ca_index == menu->u.normal.index;
@@ -921,7 +928,7 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 			option = subMenu->u.option.uFunc.str();
 			break;
 		case MENU_OPTION_DISPLAY_STYLE_INT_TO_STR_FUNC:
-			option = subMenu->u.option.uFunc.intToStr(optionInt);
+			option = TextOptionValue(subMenu->u.option.uFunc.intToStr(optionInt));
 			break;
 		default:
 			CASSERT(false, "unknown menu display type");
@@ -930,13 +937,13 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 	}
 	else if (subMenu->type == MENU_TYPE_SET_OPTION_TOGGLE)
 	{
-		option = optionInt ? "Yes" : "No";
+		option = optionInt ? TXT_MENU_YES : TXT_MENU_NO;
 	}
 	else if (subMenu->type == MENU_TYPE_SET_OPTION_CHANGE_KEY)
 	{
 		if (menu->u.normal.changeKeyMenu == subMenu)
 		{
-			option = "Press a key";
+			option = TXT_MENU_PRESS_A_KEY;
 		}
 		else
 		{
@@ -946,7 +953,7 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 			option = SDL_GetScancodeName(sc);
 			if (sc == SDL_SCANCODE_UNKNOWN || option == NULL)
 			{
-				option = "Unset";
+				option = TXT_MENU_UNSET;
 			}
 		}
 	}
@@ -955,7 +962,7 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 		char buf[256];
 		if (isSelected)
 		{
-			sprintf(buf, ARROW_LEFT " %s " ARROW_RIGHT, option);
+			sprintf(buf, ARROW_LEFT TXT_MENU_FORMAT_3 ARROW_RIGHT, option);
 		}
 		else
 		{

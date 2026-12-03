@@ -1,8 +1,8 @@
 {
 	"Version": 15,
-	"Title": "Ogre Rampage",
+	"Title": "@cdogs:OGRE_CAMPAIGN_TITLE_01",
 	"Author": "Ronny Wester",
-	"Description": "Suddenly, Confederate installations come under sudden, and most unexpected, attack from Ogre troops. There has been no animosity between the Ogre Empire and the Confederation for ages. What's up?",
+	"Description": "@cdogs:OGRE_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

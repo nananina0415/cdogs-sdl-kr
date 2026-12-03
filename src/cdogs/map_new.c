@@ -53,7 +53,7 @@ int MapNewScanJSON(json_t *root, char **title, int *numMissions)
 	}
 	if (title)
 	{
-		*title = GetString(root, "Title");
+		*title = GetDisplayText(root, "Title");
 	}
 	if (numMissions != NULL)
 	{
@@ -155,11 +155,11 @@ bail:
 void MapNewLoadCampaignJSON(json_t *root, CampaignSetting *c)
 {
 	CFREE(c->Title);
-	c->Title = GetString(root, "Title");
+	c->Title = GetDisplayText(root, "Title");
 	CFREE(c->Author);
 	c->Author = GetString(root, "Author");
 	CFREE(c->Description);
-	c->Description = GetString(root, "Description");
+	c->Description = GetDisplayText(root, "Description");
 	LoadBool(&c->Ammo, root, "Ammo");
 	LoadBool(&c->SkipWeaponMenu, root, "SkipWeaponMenu");
 	LoadBool(&c->BuyAndSell, root, "BuyAndSell");
@@ -190,8 +190,8 @@ void LoadMissions(CArray *missions, json_t *missionsNode, int version)
 	{
 		Mission m;
 		MissionInit(&m);
-		m.Title = GetString(child, "Title");
-		m.Description = GetString(child, "Description");
+		m.Title = GetDisplayText(child, "Title");
+		m.Description = GetDisplayText(child, "Description");
 		JSON_UTILS_LOAD_ENUM(m.Type, child, "Type", StrMapType);
 		LoadInt(&m.Size.x, child, "Width");
 		LoadInt(&m.Size.y, child, "Height");

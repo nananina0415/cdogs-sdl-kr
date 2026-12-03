@@ -24,6 +24,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "screens_end.h"
+#include <cdogs/text_catalog.h>
 
 #include <cdogs/events.h>
 #include <cdogs/font.h>
@@ -125,12 +126,12 @@ static GameLoopData *PlayerListLoop(PlayerList *pl)
 	MenuSystemInit(
 		&pl->ms, &gEventHandlers, &gGraphicsDevice, pl->pos, pl->size);
 	menu_t *menuScores = MenuCreateCustom(
-		"View Scores", PlayerListCustomDraw, PlayerListInput, pl);
+		TXT_SCREENS_END_VIEW_SCORES, PlayerListCustomDraw, PlayerListInput, pl);
 	if (pl->hasMenu)
 	{
 		pl->ms.root = MenuCreateNormal("", "", MENU_TYPE_NORMAL, 0);
 		MenuAddSubmenu(pl->ms.root, menuScores);
-		MenuAddSubmenu(pl->ms.root, MenuCreateReturn("Finish", 0));
+		MenuAddSubmenu(pl->ms.root, MenuCreateReturn(TXT_SCREENS_END_FINISH, 0));
 	}
 	else
 	{
@@ -157,7 +158,7 @@ static void PlayerListOnEnter(GameLoopData *data)
 
 	if (pl->hasMenu)
 	{
-		pl->ms.current = MenuGetSubmenuByName(pl->ms.root, "View Scores");
+		pl->ms.current = MenuGetSubmenuByName(pl->ms.root, TXT_SCREENS_END_VIEW_SCORES);
 	}
 	else
 	{
@@ -202,13 +203,13 @@ static void PlayerListCustomDraw(
 	const int xStart = pos.x + 80 + (size.x - 320) / 2;
 	int x = xStart;
 	int y = pos.y;
-	FontStrMask("Player", svec2i(x, y), colorPurple);
+	FontStrMask(TXT_SCREENS_END_PLAYER, svec2i(x, y), colorPurple);
 	x += 68;
-	FontStrMask("Score", svec2i(x, y), colorPurple);
+	FontStrMask(TXT_SCREENS_END_SCORE, svec2i(x, y), colorPurple);
 	x += 32;
-	FontStrMask("Kills", svec2i(x, y), colorPurple);
+	FontStrMask(TXT_SCREENS_END_KILLS, svec2i(x, y), colorPurple);
 	x += 32;
-	FontStrMask("Time", svec2i(x, y), colorPurple);
+	FontStrMask(TXT_SCREENS_END_TIME, svec2i(x, y), colorPurple);
 	y += FontH() * 2 + PLAYER_LIST_ROW_HEIGHT + 4;
 	// Then draw the player list
 	int maxScore = -1;
@@ -239,32 +240,32 @@ static void PlayerListCustomDraw(
 		// Draw score
 		x += 68;
 		char buf[256];
-		sprintf(buf, "%d", p->Totals.Score);
+		sprintf(buf, TXT_SCREENS_END_FORMAT, p->Totals.Score);
 		FontStrMask(buf, svec2i(x, y), textColor);
 
 		// Draw kills
 		x += 32;
-		sprintf(buf, "%d", p->Totals.Kills);
+		sprintf(buf, TXT_SCREENS_END_FORMAT, p->Totals.Kills);
 		FontStrMask(buf, svec2i(x, y), textColor);
 
 		// Draw time
 		x += 32;
 		const int timeSeconds = p->Totals.TimeTicks / FPS_FRAMELIMIT;
-		sprintf(buf, "%d:%02d", timeSeconds / 60, timeSeconds % 60);
+		sprintf(buf, TXT_SCREENS_END_FORMAT_2, timeSeconds / 60, timeSeconds % 60);
 		FontStrMask(buf, svec2i(x, y), textColor);
 
 		// Draw winner/award text
 		x += 32;
 		if (pl->showWinners && GetModeScore(p) == maxScore)
 		{
-			FontStrMask("Winner!", svec2i(x, y), colorGreen);
+			FontStrMask(TXT_SCREENS_END_WINNER, svec2i(x, y), colorGreen);
 		}
 		else if (
 			pl->showLastMan && p->Lives > 0 &&
 			gCampaign.Entry.Mode == GAME_MODE_DEATHMATCH)
 		{
 			// Only show last man standing on deathmatch mode
-			FontStrMask("Last man standing!", svec2i(x, y), colorGreen);
+			FontStrMask(TXT_SCREENS_END_LAST_MAN_STANDING, svec2i(x, y), colorGreen);
 		}
 
 		y += PLAYER_LIST_ROW_HEIGHT;
@@ -279,9 +280,9 @@ static void PlayerListCustomDraw(
 	if (pl->scroll < PlayerListMaxScroll(pl))
 	{
 		FontStr(
-			"v",
+			TXT_SCREENS_END_V,
 			svec2i(
-				CENTER_X(pos, size, FontStrW("v")), pos.y + size.y - FontH()));
+				CENTER_X(pos, size, FontStrW(TXT_SCREENS_END_V)), pos.y + size.y - FontH()));
 	}
 
 	// Finally draw any custom stuff
@@ -348,23 +349,23 @@ GameLoopData *ScreenVictory(Campaign *c)
 	CMALLOC(data, sizeof *data);
 	data->Campaign = c;
 	const char *finalWordsSingle[] = {
-		"Ha, next time I'll use my good hand",
-		"Over already? I was just warming up...",
-		"There's just no good opposition to be found these days!",
-		"Well, maybe I'll just do my monthly reload then",
-		"Woof woof",
-		"I'll just bury the bones in the back yard, he-he",
-		"I just wish they'd let me try bare-handed",
-		"Rambo? Who's Rambo?",
-		"<in Austrian accent:> I'll be back",
-		"Gee, my trigger finger is sore",
-		"I need more practice. I think I missed a few shots at times"};
+		TXT_SCREENS_END_HA_NEXT_TIME_I_LL_USE_MY,
+		TXT_SCREENS_END_OVER_ALREADY_I_WAS_JUST_WARMING_UP,
+		TXT_SCREENS_END_THERE_S_JUST_NO_GOOD_OPPOSITION_TO,
+		TXT_SCREENS_END_WELL_MAYBE_I_LL_JUST_DO_MY,
+		TXT_SCREENS_END_WOOF_WOOF,
+		TXT_SCREENS_END_I_LL_JUST_BURY_THE_BONES_IN,
+		TXT_SCREENS_END_I_JUST_WISH_THEY_D_LET_ME,
+		TXT_SCREENS_END_RAMBO_WHO_S_RAMBO,
+		TXT_SCREENS_END_IN_AUSTRIAN_ACCENT_I_LL_BE_BACK,
+		TXT_SCREENS_END_GEE_MY_TRIGGER_FINGER_IS_SORE,
+		TXT_SCREENS_END_I_NEED_MORE_PRACTICE_I_THINK_I};
 	const char *finalWordsMulti[] = {
-		"United we stand, divided we conquer",
-		"Nothing like good teamwork, is there?",
-		"Which way is the camera?",
-		"We eat bullets for breakfast and have grenades as dessert",
-		"We're so cool we have to wear mittens",
+		TXT_SCREENS_END_UNITED_WE_STAND_DIVIDED_WE_CONQUER,
+		TXT_SCREENS_END_NOTHING_LIKE_GOOD_TEAMWORK_IS_THERE,
+		TXT_SCREENS_END_WHICH_WAY_IS_THE_CAMERA,
+		TXT_SCREENS_END_WE_EAT_BULLETS_FOR_BREAKFAST_AND_HAVE,
+		TXT_SCREENS_END_WE_RE_SO_COOL_WE_HAVE_TO,
 	};
 	if (GetNumPlayers(PLAYER_ANY, false, true) == 1)
 	{
@@ -396,7 +397,7 @@ static void VictoryDraw(void *data)
 	int y = 30;
 
 	// Congratulations text
-#define CONGRATULATIONS "Congratulations, you have completed "
+#define CONGRATULATIONS TXT_SCREENS_END_CONGRATULATIONS_YOU_HAVE_COMPLETED
 	FontStrOpt(CONGRATULATIONS, svec2i(0, y), opts);
 	y += 15;
 	opts.Mask = colorRed;

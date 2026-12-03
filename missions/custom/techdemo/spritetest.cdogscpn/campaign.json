@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Sprite test",
+	"Title": "@cdogs:SPRITETEST_CAMPAIGN_TITLE_01",
 	"Author": "",
-	"Description": "Missions that have various map objects to test their appearance in-game.",
+	"Description": "@cdogs:SPRITETEST_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

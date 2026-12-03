@@ -24,6 +24,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "mainmenu.h"
+#include <cdogs/text_catalog.h>
 
 #include <stdio.h>
 #include <string.h>
@@ -187,7 +188,7 @@ static void MainMenuOnEnter(GameLoopData *data)
 	GameEventsTerminate(&gGameEvents);
 
 	// Auto-enter the submenu corresponding to the last game mode
-	menu_t *startMenu = MenuGetSubmenuByName(mData->ms.root, "Start");
+	menu_t *startMenu = MenuGetSubmenuByName(mData->ms.root, TXT_MAINMENU_START);
 	if (mData->wasClient)
 	{
 		mData->ms.current = startMenu;
@@ -197,13 +198,13 @@ static void MainMenuOnEnter(GameLoopData *data)
 		switch (mData->lastGameMode)
 		{
 		case GAME_MODE_NORMAL:
-			mData->ms.current = MenuGetSubmenuByName(startMenu, "Campaign");
+			mData->ms.current = MenuGetSubmenuByName(startMenu, TXT_MAINMENU_CAMPAIGN);
 			break;
 		case GAME_MODE_DOGFIGHT:
-			mData->ms.current = MenuGetSubmenuByName(startMenu, "Dogfight");
+			mData->ms.current = MenuGetSubmenuByName(startMenu, TXT_MAINMENU_DOGFIGHT);
 			break;
 		case GAME_MODE_DEATHMATCH:
-			mData->ms.current = MenuGetSubmenuByName(startMenu, "Deathmatch");
+			mData->ms.current = MenuGetSubmenuByName(startMenu, TXT_MAINMENU_DEATHMATCH);
 			break;
 		default:
 			mData->ms.current = mData->ms.root;
@@ -248,14 +249,14 @@ static GameLoopResult MainMenuUpdate(GameLoopData *data, LoopRunner *l)
 		{
 			LoopRunnerPush(
 				l, ScreenLoading(
-					   "Loading game...", true,
+					   TXT_MAINMENU_LOADING_GAME, true,
 					   ScreenCampaignIntro(
 						   &gCampaign.Setting, mData->gameMode, mData->entry),
 					   false));
 		}
 		else
 		{
-			LoopRunnerPush(l, ScreenLoading("Quitting...", true, NULL, true));
+			LoopRunnerPush(l, ScreenLoading(TXT_MAINMENU_QUITTING, true, NULL, true));
 		}
 	}
 	if (gEventHandlers.HasResolutionChanged)
@@ -294,15 +295,15 @@ static void MenuCreateAll(
 	data->ms.root = data->ms.current = MenuCreateNormal(
 		"", "", MENU_TYPE_NORMAL,
 		MENU_DISPLAY_ITEMS_CREDITS | MENU_DISPLAY_ITEMS_AUTHORS);
-	MenuAddSubmenu(data->ms.root, MenuCreateStart("Start", data, l));
+	MenuAddSubmenu(data->ms.root, MenuCreateStart(TXT_MAINMENU_START, data, l));
 	data->oData.config = &gConfig;
 	data->oData.gfxChangeCallback = OnGfxChange;
 	data->oData.gfxChangeData = data;
 	data->oData.ms = &data->ms;
 	MenuAddSubmenu(
-		data->ms.root, MenuCreateOptions("Options...", &data->oData));
+		data->ms.root, MenuCreateOptions(TXT_MAINMENU_OPTIONS, &data->oData));
 #ifndef __EMSCRIPTEN__
-	MenuAddSubmenu(data->ms.root, MenuCreate("Quit", MENU_TYPE_QUIT));
+	MenuAddSubmenu(data->ms.root, MenuCreate(TXT_MAINMENU_QUIT, MENU_TYPE_QUIT));
 	MenuAddExitType(&data->ms, MENU_TYPE_QUIT);
 #endif
 	MenuAddExitType(&data->ms, MENU_TYPE_RETURN);
@@ -329,19 +330,19 @@ static void CheckLANServers(menu_t *menu, void *data);
 static menu_t *MenuCreateStart(
 	const char *name, MainMenuData *mainMenu, LoopRunner *l)
 {
-	menu_t *menu = MenuCreateNormal(name, "Start:", MENU_TYPE_NORMAL, 0);
+	menu_t *menu = MenuCreateNormal(name, TXT_MAINMENU_START_2, MENU_TYPE_NORMAL, 0);
 	const CampaignSave *cs = AutosaveGetLastCampaign(&gAutosave);
 	if (cs != NULL)
 	{
 		MenuAddSubmenu(
-			menu, MenuCreateContinue("Continue", mainMenu, &cs->Campaign));
+			menu, MenuCreateContinue(TXT_MAINMENU_CONTINUE, mainMenu, &cs->Campaign));
 		const int menuContinueIndex = (int)menu->u.normal.subMenus.size - 1;
 		char *titleBuf;
 		char buf[CDOGS_PATH_MAX];
 		GetDataFilePath(buf, cs->Campaign.Path);
 		if (CampaignSaveIsValid(cs) && IsCampaignOK(buf, &titleBuf, NULL))
 		{
-			snprintf(buf, sizeof buf, "> %s", titleBuf);
+			snprintf(buf, sizeof buf, TXT_MAINMENU_FORMAT, titleBuf);
 			MenuAddSubmenu(menu, MenuCreateSeparator(buf));
 			CFREE(titleBuf);
 		}
@@ -352,20 +353,20 @@ static menu_t *MenuCreateStart(
 	}
 	MenuAddSubmenu(
 		menu, MenuCreateCampaigns(
-				  "Campaign", "Select a campaign:", mainMenu,
+				  TXT_MAINMENU_CAMPAIGN, TXT_MAINMENU_SELECT_A_CAMPAIGN, mainMenu,
 				  &mainMenu->campaigns.campaignList, GAME_MODE_NORMAL));
 	MenuAddSubmenu(
 		menu, MenuCreateCampaigns(
-				  "Dogfight", "Select a dogfight scenario:", mainMenu,
+				  TXT_MAINMENU_DOGFIGHT, TXT_MAINMENU_SELECT_A_DOGFIGHT_SCENARIO, mainMenu,
 				  &mainMenu->campaigns.dogfightList, GAME_MODE_DOGFIGHT));
 	MenuAddSubmenu(
 		menu, MenuCreateCampaigns(
-				  "Deathmatch", "Select a deathmatch scenario:", mainMenu,
+				  TXT_MAINMENU_DEATHMATCH, TXT_MAINMENU_SELECT_A_DEATHMATCH_SCENARIO, mainMenu,
 				  &mainMenu->campaigns.dogfightList, GAME_MODE_DEATHMATCH));
 #ifndef CDOGS_OFFLINE
 	MenuAddSubmenu(
 		menu, CreateJoinLANGame(
-				  "Join LAN game", "Choose LAN server", &mainMenu->ms, l));
+				  TXT_MAINMENU_JOIN_LAN_GAME, TXT_MAINMENU_CHOOSE_LAN_SERVER, &mainMenu->ms, l));
 	CheckLANServerData *cdata;
 	CMALLOC(cdata, sizeof *cdata);
 	cdata->MenuJoinIndex = (int)menu->u.normal.subMenus.size - 1;
@@ -373,7 +374,7 @@ static menu_t *MenuCreateStart(
 	UNUSED(l);
 #endif
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
-	MenuAddSubmenu(menu, MenuCreateBack("Back"));
+	MenuAddSubmenu(menu, MenuCreateBack(TXT_MAINMENU_BACK));
 
 #ifndef CDOGS_OFFLINE
 	MenuDisableSubmenu(menu, cdata->MenuJoinIndex);
@@ -440,7 +441,7 @@ static void CampaignsDisplayFilename(
 	}
 	const StartGameModeData *mData = subMenu->customPostInputData;
 	char s[CDOGS_FILENAME_MAX];
-	snprintf(s, sizeof s, "( %s )", mData->Entry->Filename);
+	snprintf(s, sizeof s, TXT_MAINMENU_FORMAT_2, mData->Entry->Filename);
 
 	FontOpts opts = FontOptsNew();
 	opts.HAlign = ALIGN_CENTER;
@@ -458,7 +459,7 @@ static menu_t *MenuCreateCampaigns(
 	menu->u.normal.align = MENU_ALIGN_CENTER;
 	CA_FOREACH(CampaignList, subList, list->subFolders)
 	char folderName[CDOGS_FILENAME_MAX];
-	snprintf(folderName, sizeof folderName, "%s/", subList->Name);
+	snprintf(folderName, sizeof folderName, TXT_MAINMENU_FORMAT_3, subList->Name);
 	MenuAddSubmenu(
 		menu, MenuCreateCampaigns(folderName, title, mainMenu, subList, mode));
 	CA_FOREACH_END()
@@ -540,7 +541,7 @@ static void CreateLANServerMenuItems(menu_t *menu, void *data)
 	// e.g. "Bob's Server (123.45.67.89:12345) - Campaign: Ogre Rampage #4, p:
 	// 4/16 350ms"
 	snprintf(
-		buf, sizeof buf, "%s (%s:%u) - %s: %s (# %d), p: %d/%d %dms",
+		buf, sizeof buf, TXT_MAINMENU_P_MS,
 		si->ServerInfo.Hostname, ipbuf, si->Addr.port,
 		GameModeStr(si->ServerInfo.GameMode), si->ServerInfo.CampaignName,
 		si->ServerInfo.MissionNumber, si->ServerInfo.NumPlayers,
@@ -556,7 +557,7 @@ static void CreateLANServerMenuItems(menu_t *menu, void *data)
 	MenuAddSubmenu(menu, serverMenu);
 	CA_FOREACH_END()
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
-	MenuAddSubmenu(menu, MenuCreateBack("Back"));
+	MenuAddSubmenu(menu, MenuCreateBack(TXT_MAINMENU_BACK));
 }
 static void JoinLANGame(menu_t *menu, void *data)
 {
@@ -567,7 +568,7 @@ static void JoinLANGame(menu_t *menu, void *data)
 	}
 	const ScanInfo *sinfo =
 		CArrayGet(&gNetClient.ScannedAddrs, jdata->AddrIndex);
-	LOG(LM_MAIN, LL_INFO, "joining LAN game...");
+	LOG(LM_MAIN, LL_INFO, TXT_MAINMENU_JOINING_LAN_GAME);
 	if (NetClientTryConnect(&gNetClient, sinfo->Addr))
 	{
 		LoopRunnerPush(jdata->L, ScreenWaitForCampaignDef());
@@ -575,7 +576,7 @@ static void JoinLANGame(menu_t *menu, void *data)
 	}
 	else
 	{
-		LOG(LM_MAIN, LL_INFO, "failed to connect to LAN game");
+		LOG(LM_MAIN, LL_INFO, TXT_MAINMENU_FAILED_TO_CONNECT_TO_LAN_GAME);
 	}
 	return;
 
@@ -597,7 +598,7 @@ static void CheckLANServers(menu_t *menu, void *data)
 	}
 	if (gNetClient.ScanTicks <= 0)
 	{
-		LOG(LM_MAIN, LL_DEBUG, "finding LAN server...");
+		LOG(LM_MAIN, LL_DEBUG, TXT_MAINMENU_FINDING_LAN_SERVER);
 		NetClientFindLANServers(&gNetClient);
 	}
 }

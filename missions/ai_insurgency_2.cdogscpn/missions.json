@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "Ghost Shift",
-		"Description": "The fab agreed to stop production over night to make investigations possible. The few workers remain, making sure production can continue the next day.",
+		"Title": "@cdogs:AI_INSURGENCY_2_MISSIONS_TITLE_01",
+		"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 41,
 		"Height": 44,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Check out a few samples.",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_02",
 			"Type": "Destroy",
 			"MapObject": "box",
 			"Count": 17,
@@ -16,7 +16,7 @@
 			"Flags": 2
 		},
 		{
-			"Description": "Check out some production materials.",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_03",
 			"Type": "Destroy",
 			"MapObject": "box3_green",
 			"Count": 5,
@@ -24,7 +24,7 @@
 			"Flags": 2
 		},
 		{
-			"Description": "Pick up the blueprints.",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_04",
 			"Type": "Collect",
 			"Pickup": "chip2",
 			"Count": 1,
@@ -32,7 +32,7 @@
 			"Flags": 2
 		},
 		{
-			"Description": "A copy of Mutant Zombie Laser Ninja from Hell and Outer Space.",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_05",
 			"Type": "Collect",
 			"Pickup": "folder",
 			"Count": 1,
@@ -450,15 +450,15 @@
 		}]
 	},
 	{
-		"Title": "Warehouse B",
-		"Description": "It turns out somebody used fake components with \"alternative\" integrated circuits to create their own parts during an extra shift. Those ICs came from warehouse B. As you arrive there, the building is apparently taken by some goons...",
+		"Title": "@cdogs:AI_INSURGENCY_2_MISSIONS_TITLE_02",
+		"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_06",
 		"Type": "Static",
 		"Width": 37,
 		"Height": 25,
 		"ExitStyle": "hazard2",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Rescue the warehouse manager.",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_07",
 			"Type": "Rescue",
 			"Index": 3,
 			"Count": 1,
@@ -466,7 +466,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Take out the attackers.",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_08",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": -1,
@@ -795,15 +795,15 @@
 		}]
 	},
 	{
-		"Title": "Distraction",
-		"Description": "You get a warning from military command: Those are fanatic terrorists with a misguided sympathy for synthetic life. Their favorite strategy is creating distractions.\nUnfortunately you hear shots just the minute you read that message. You've got no choice but to go for it.",
+		"Title": "@cdogs:AI_INSURGENCY_2_MISSIONS_TITLE_03",
+		"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_09",
 		"Type": "Classic",
 		"Width": 50,
 		"Height": 34,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Activate emergency shelter for the civilians.",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_10",
 			"Type": "Collect",
 			"Pickup": "radio",
 			"Count": 1,
@@ -950,15 +950,15 @@
 		}
 	},
 	{
-		"Title": "Dream Sequence",
-		"Description": "Before you can enter a safehouse yourself, you slip and hit your head. It gets dark... Fortunately, you are a lucid dreamer.",
+		"Title": "@cdogs:AI_INSURGENCY_2_MISSIONS_TITLE_04",
+		"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_11",
 		"Type": "Cave",
 		"Width": 45,
 		"Height": 45,
 		"ExitStyle": "hazard",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "Destroy nightmare creatures.",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_12",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -1098,15 +1098,15 @@
 		"DoorsEnabled": true
 	},
 	{
-		"Title": "Ruins",
-		"Description": "As you wake up you realize the whole district has been destroyed. Seems like the fanatics didn't need a distraction after all. You need to get out of here, fast.",
+		"Title": "@cdogs:AI_INSURGENCY_2_MISSIONS_TITLE_05",
+		"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_13",
 		"Type": "Static",
 		"Width": 74,
 		"Height": 75,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "This isn't the time to create paper planes!",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_14",
 			"Type": "Collect",
 			"Pickup": "paper2",
 			"Count": 1,
@@ -1542,15 +1542,15 @@
 		}]
 	},
 	{
-		"Title": "Resistance",
-		"Description": "Looks like the fanatics finally managed to get their hands on military grade robots. Some of them even got some upgrade on themselves. You can't tell if they are actually controlled by AI, but they sure are dangerous lunatics...",
+		"Title": "@cdogs:AI_INSURGENCY_2_MISSIONS_TITLE_06",
+		"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_15",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Get to the ogre army squad leader.",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_16",
 			"Type": "Rescue",
 			"Index": 39,
 			"Count": 1,
@@ -1986,15 +1986,15 @@
 		"Exits": []
 	},
 	{
-		"Title": "Sweep",
-		"Description": "The ogre squad leader tells you that the terrorists have indeed implanted themselves with microchips that allow them to be controlled by an AI. Before you can do anything about it you need to clear the perimeter, because some of the now controlled fanatics seem to have made it into the base.",
+		"Title": "@cdogs:AI_INSURGENCY_2_MISSIONS_TITLE_07",
+		"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_17",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Close the doors!",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_18",
 			"Type": "Collect",
 			"Pickup": "radio",
 			"Count": 1,
@@ -2002,7 +2002,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Stop the intruders!",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_19",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 19,
@@ -2365,8 +2365,8 @@
 		}]
 	},
 	{
-		"Title": "Valley",
-		"Description": "None of the soldiers survived the attack. At least you learned the location of the central AI node.",
+		"Title": "@cdogs:AI_INSURGENCY_2_MISSIONS_TITLE_08",
+		"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_20",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 103,
@@ -2937,15 +2937,15 @@
 		}]
 	},
 	{
-		"Title": "The Core",
-		"Description": "Now that you are in the facility that contains the AI cluster you have to destroy all systems.",
+		"Title": "@cdogs:AI_INSURGENCY_2_MISSIONS_TITLE_09",
+		"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_21",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Destroy all nodes!",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_22",
 			"Type": "Destroy",
 			"MapObject": "server_blink",
 			"Count": 95,
@@ -2953,7 +2953,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy the USP devices.",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_23",
 			"Type": "Destroy",
 			"MapObject": "box3_blink",
 			"Count": 95,
@@ -3588,15 +3588,15 @@
 		}]
 	},
 	{
-		"Title": "Escape",
-		"Description": "Destroying all these devices started a fire. The only way out is through the basement, but you notice that there are still killbots between you and the exit. The AI must have sent a signal to self-destruct on sight...",
+		"Title": "@cdogs:AI_INSURGENCY_2_MISSIONS_TITLE_10",
+		"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_24",
 		"Type": "Static",
 		"Width": 65,
 		"Height": 25,
 		"ExitStyle": "hazard",
 		"KeyStyle": "card",
 		"Objectives": [{
-			"Description": "Get the door opener!",
+			"Description": "@cdogs:AI_INSURGENCY_2_MISSIONS_DESCRIPTION_25",
 			"Type": "Collect",
 			"Pickup": "radio",
 			"Count": 1,

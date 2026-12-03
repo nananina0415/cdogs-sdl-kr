@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "game_mode.h"
+#include <cdogs/text_catalog.h>
 
 #include "campaigns.h"
 #include "config.h"
@@ -36,10 +37,10 @@ const char *GameModeStr(const GameMode g)
 {
 	switch (g)
 	{
-		T2S(GAME_MODE_NORMAL, "Campaign");
-		T2S(GAME_MODE_DOGFIGHT, "Dogfight");
-		T2S(GAME_MODE_DEATHMATCH, "Deathmatch");
-		T2S(GAME_MODE_QUICK_PLAY, "Quick Play");
+		T2S(GAME_MODE_NORMAL, TXT_GAME_MODE_CAMPAIGN);
+		T2S(GAME_MODE_DOGFIGHT, TXT_GAME_MODE_DOGFIGHT);
+		T2S(GAME_MODE_DEATHMATCH, TXT_GAME_MODE_DEATHMATCH);
+		T2S(GAME_MODE_QUICK_PLAY, TXT_GAME_MODE_QUICK_PLAY);
 	default:
 		return "";
 	}

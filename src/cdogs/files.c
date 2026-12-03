@@ -47,6 +47,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "files.h"
+#include <cdogs/text.h>
 
 #include <SDL.h>
 #include <errno.h>
@@ -171,7 +172,7 @@ int ScanCampaignOld(const char *filename, char **title, int *missions)
 		f_read32(f, &setting.missionCount, sizeof(setting.missionCount));
 		if (title)
 		{
-			CSTRDUP(*title, setting.title);
+			*title = TextCopyData(setting.title);
 		}
 		if (missions)
 		{
@@ -364,7 +365,7 @@ void ConvertCharacter(Character *c, TBadGuy *b)
 }
 static void ConvertObjective(Objective *dest, struct MissionObjectiveOld *src)
 {
-	CSTRDUP(dest->Description, src->description);
+	dest->Description = TextCopyData(src->description);
 	dest->Type = src->type;
 	// Set objective colours based on type
 	dest->color = ObjectiveTypeColor(dest->Type);
@@ -394,9 +395,9 @@ static void ConvertMission(
 	Mission *dest, struct MissionOld *src, const int charCount)
 {
 	CFREE(dest->Title);
-	CSTRDUP(dest->Title, src->title);
+	dest->Title = TextCopyData(src->title);
 	CFREE(dest->Description);
-	CSTRDUP(dest->Description, src->description);
+	dest->Description = TextCopyData(src->description);
 	dest->Type = MAPTYPE_CLASSIC;
 	dest->Size = svec2i(src->mapWidth, src->mapHeight);
 	strcpy(dest->ExitStyle, IntExitStyle(src->exitStyle));
@@ -479,11 +480,11 @@ void ConvertCampaignSetting(CampaignSetting *dest, CampaignSettingOld *src)
 {
 	int i;
 	CFREE(dest->Title);
-	CSTRDUP(dest->Title, src->title);
+	dest->Title = TextCopyData(src->title);
 	CFREE(dest->Author);
 	CSTRDUP(dest->Author, src->author);
 	CFREE(dest->Description);
-	CSTRDUP(dest->Description, src->description);
+	dest->Description = TextCopyData(src->description);
 	for (i = 0; i < src->missionCount; i++)
 	{
 		Mission m;

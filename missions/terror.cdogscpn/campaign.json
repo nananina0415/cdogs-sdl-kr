@@ -1,8 +1,8 @@
 {
 	"Version": 15,
-	"Title": "The Brotherhood of Anarchy and Death",
+	"Title": "@cdogs:TERROR_CAMPAIGN_TITLE_01",
 	"Author": "Ronny Wester",
-	"Description": "A group of terrorists known as the Brotherhood of Anarchy and Death have recently committed a number of acts of terror and destruction. The time has come for decisive action against them.",
+	"Description": "@cdogs:TERROR_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

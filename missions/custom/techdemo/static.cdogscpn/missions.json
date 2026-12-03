@@ -1,7 +1,7 @@
 {
 	"Missions": [{
-		"Title": "Mission 1",
-		"Description": "Blah blah blah",
+		"Title": "@cdogs:STATIC_MISSIONS_TITLE_01",
+		"Description": "@cdogs:STATIC_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 33,
 		"Height": 16,
@@ -337,15 +337,15 @@
 		}]
 	},
 	{
-		"Title": "Lots of rooms",
-		"Description": "This map demonstrates rooms adjacent to each other, as well as free placement of keys and assignment of doors that require keys.",
+		"Title": "@cdogs:STATIC_MISSIONS_TITLE_02",
+		"Description": "@cdogs:STATIC_MISSIONS_DESCRIPTION_02",
 		"Type": "Static",
 		"Width": 26,
 		"Height": 38,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Get the goodies",
+			"Description": "@cdogs:STATIC_MISSIONS_DESCRIPTION_03",
 			"Type": "Collect",
 			"Pickup": "cd",
 			"Count": 10,
@@ -564,8 +564,8 @@
 		}]
 	},
 	{
-		"Title": "Pallet Town",
-		"Description": "This map was created by tracing over a guide image. The guide image resizes to fit the map dimensions, so the map can be resized to fit the grid of the guide image first.",
+		"Title": "@cdogs:STATIC_MISSIONS_TITLE_03",
+		"Description": "@cdogs:STATIC_MISSIONS_DESCRIPTION_04",
 		"Type": "Static",
 		"Width": 24,
 		"Height": 20,
@@ -945,7 +945,7 @@
 		}]
 	},
 	{
-		"Title": "1F",
+		"Title": "@cdogs:STATIC_MISSIONS_TITLE_04",
 		"Description": "",
 		"Type": "Static",
 		"Width": 16,
@@ -1099,7 +1099,7 @@
 		}]
 	},
 	{
-		"Title": "2F",
+		"Title": "@cdogs:STATIC_MISSIONS_TITLE_05",
 		"Description": "",
 		"Type": "Static",
 		"Width": 16,

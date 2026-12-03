@@ -1,8 +1,8 @@
 {
 	"Version": 15,
-	"Title": "Map 07: Dead Simple",
+	"Title": "@cdogs:MAP07_CAMPAIGN_TITLE_01",
 	"Author": "Cong",
-	"Description": "A simple deathmatch arena",
+	"Description": "@cdogs:MAP07_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": true,

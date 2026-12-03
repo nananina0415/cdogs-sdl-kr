@@ -1,7 +1,7 @@
 {
 	"Version": 5,
-	"Title": "Tile test",
+	"Title": "@cdogs:TILETEST_CAMPAIGN_TITLE_01",
 	"Author": "Cong",
-	"Description": "Bunch of maps with different tile types",
+	"Description": "@cdogs:TILETEST_CAMPAIGN_DESCRIPTION_01",
 	"Missions": 11
 }

@@ -1,7 +1,7 @@
 {
 	"Missions": [{
-		"Title": "Mission 1",
-		"Description": "No description",
+		"Title": "@cdogs:MINIMAL_MISSIONS_TITLE_01",
+		"Description": "@cdogs:MINIMAL_MISSIONS_DESCRIPTION_01",
 		"Type": "Classic",
 		"Width": 16,
 		"Height": 16,

@@ -24,6 +24,7 @@
     POSSIBILITY OF SUCH DAMAGE.
 */
 #include "animated_counter.h"
+#include <cdogs/text_catalog.h>
 
 #include <math.h>
 #include <cdogs/font.h>
@@ -68,13 +69,13 @@ struct vec2i AnimatedCounterDraw(const AnimatedCounter *a, const struct vec2i po
 {
 	const struct vec2i pos2 = FontStr(a->prefix, pos);
 	char buf[256];
-	sprintf(buf, "%d", a->current);
+	sprintf(buf, TXT_ANIMATED_COUNTER_FORMAT, a->current);
 	return FontStr(buf, pos2);
 }
 struct vec2i AnimatedCounterTimeDraw(const AnimatedCounter *a, const struct vec2i pos)
 {
 	const struct vec2i pos2 = FontStr(a->prefix, pos);
 	char buf[256];
-	sprintf(buf, "%d:%02d", a->current / 60, a->current % 60);
+	sprintf(buf, TXT_ANIMATED_COUNTER_FORMAT_2, a->current / 60, a->current % 60);
 	return FontStr(buf, pos2);
 }

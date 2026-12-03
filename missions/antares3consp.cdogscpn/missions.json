@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "The hideout I",
-		"Description": "You enter the cave, as the smugglers open fire. Joke is on them, since you are armed to the teeth.",
+		"Title": "@cdogs:ANTARES3CONSP_MISSIONS_TITLE_01",
+		"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate2",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Interrupt their communication",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_02",
 			"Type": "Destroy",
 			"MapObject": "terminal",
 			"Count": 5,
@@ -16,7 +16,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Check out these crates",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_03",
 			"Type": "Destroy",
 			"MapObject": "box",
 			"Count": 37,
@@ -24,7 +24,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Defend yourself",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_04",
 			"Type": "Kill",
 			"Index": 2,
 			"Count": 7,
@@ -441,15 +441,15 @@
 		}]
 	},
 	{
-		"Title": "The hideout II",
-		"Description": "You start collecting clues as some paramilitary units enter the cave and start attacking.",
+		"Title": "@cdogs:ANTARES3CONSP_MISSIONS_TITLE_02",
+		"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_05",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate2",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Defend yourself",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_06",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 12,
@@ -457,7 +457,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Collect data",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_07",
 			"Type": "Collect",
 			"Pickup": "chip1",
 			"Count": 2,
@@ -835,15 +835,15 @@
 		}]
 	},
 	{
-		"Title": "Way to the base",
-		"Description": "As you leave the cave, you check the terrain for snipers.  It's more a habit, but you actually find some. Get the hell out of the area!",
+		"Title": "@cdogs:ANTARES3CONSP_MISSIONS_TITLE_03",
+		"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_08",
 		"Type": "Static",
 		"Width": 55,
 		"Height": 46,
 		"ExitStyle": "plate",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Get rid of the snipers",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_09",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 6,
@@ -1087,15 +1087,15 @@
 		}]
 	},
 	{
-		"Title": "Dept. for Information Security",
-		"Description": "The files contain information about a weapon trade. A lot of high-tech explosives have been bought for a lot of money. The papers also include security codes for the buyers computer. You know an IT expert that could help, but you better hurry, because the opponent party is after her.",
+		"Title": "@cdogs:ANTARES3CONSP_MISSIONS_TITLE_04",
+		"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_10",
 		"Type": "Classic",
 		"Width": 60,
 		"Height": 60,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Answer the attack",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_11",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 10,
@@ -1103,7 +1103,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Find the IT expert before the enemy does",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_12",
 			"Type": "Rescue",
 			"Index": 16,
 			"Count": 1,
@@ -1111,7 +1111,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "RTFM for next time",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_13",
 			"Type": "Collect",
 			"Pickup": "paper2",
 			"Count": 1,
@@ -1119,7 +1119,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Find a fiber lamp",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_14",
 			"Type": "Collect",
 			"Pickup": "holo",
 			"Count": 1,
@@ -1246,15 +1246,15 @@
 		}
 	},
 	{
-		"Title": "Sergeant Fourquad",
-		"Description": "It turns out, a guy Sergeant Fourquad is planning something terrible. He plans to blow up the next Ogre Space Station to start a war and to stay employed. You decide to end this madness and ask the IT expert to switch off the intruder alert.",
+		"Title": "@cdogs:ANTARES3CONSP_MISSIONS_TITLE_05",
+		"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_15",
 		"Type": "Static",
 		"Width": 35,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Rid some guards to get into the building.",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_16",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 11,
@@ -1570,15 +1570,15 @@
 		}]
 	},
 	{
-		"Title": "Inside the mansion",
-		"Description": "The IT expert manages to switch off the security systems. Now it's your turn to blow up the explosives and take out the sergeant.",
+		"Title": "@cdogs:ANTARES3CONSP_MISSIONS_TITLE_06",
+		"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_17",
 		"Type": "Static",
 		"Width": 35,
 		"Height": 43,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Take him out",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_18",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -1586,7 +1586,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Blow up the explosives",
+			"Description": "@cdogs:ANTARES3CONSP_MISSIONS_DESCRIPTION_19",
 			"Type": "Destroy",
 			"MapObject": "rocket",
 			"Count": 180,

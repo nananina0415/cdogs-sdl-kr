@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "hud.h"
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 #include <math.h>
@@ -246,11 +247,11 @@ static void DrawDeathmatchScores(HUD *hud)
 	const int killsColumn = 5;
 	int y = 5;
 	opts.Pad.x = nameColumn;
-	FontStrOpt("Player", svec2i(0, y), opts);
+	FontStrOpt(TXT_HUD_HUD_PLAYER, svec2i(0, y), opts);
 	opts.Pad.x = livesColumn;
-	FontStrOpt("Lives", svec2i(0, y), opts);
+	FontStrOpt(TXT_HUD_HUD_LIVES, svec2i(0, y), opts);
 	opts.Pad.x = killsColumn;
-	FontStrOpt("Kills", svec2i(0, y), opts);
+	FontStrOpt(TXT_HUD_HUD_KILLS, svec2i(0, y), opts);
 	y += FontH();
 	// Find the player(s) with the most lives and kills
 	int maxLives = 0;
@@ -269,13 +270,13 @@ static void DrawDeathmatchScores(HUD *hud)
 	opts.Mask = p->Lives == maxLives ? colorCyan : colorWhite;
 	opts.Pad.x = livesColumn;
 	char buf[32];
-	sprintf(buf, "%d", p->Lives);
+	sprintf(buf, TXT_HUD_HUD_FORMAT, p->Lives);
 	FontStrOpt(buf, svec2i(0, y), opts);
 
 	// kills; cyan if most kills
 	opts.Mask = (int)p->Stats.Kills == maxKills ? colorCyan : colorWhite;
 	opts.Pad.x = killsColumn;
-	sprintf(buf, "%d", p->Stats.Kills);
+	sprintf(buf, TXT_HUD_HUD_FORMAT, p->Stats.Kills);
 	FontStrOpt(buf, svec2i(0, y), opts);
 	y += FontH();
 	CA_FOREACH_END()
@@ -290,33 +291,33 @@ static void DrawMissionState(HUD *hud)
 	switch (hud->mission->state)
 	{
 	case MISSION_STATE_WAITING:
-		FontStrCenter("Waiting for players...");
+		FontStrCenter(TXT_HUD_HUD_WAITING_FOR_PLAYERS);
 		break;
 	case MISSION_STATE_PLAY:
 		if (numPlayersAlive == 0 && AreAllPlayersDeadAndNoLives())
 		{
 			if (gPlayerDatas.size == 0)
 			{
-				FontStrCenter("Waiting for players...");
+				FontStrCenter(TXT_HUD_HUD_WAITING_FOR_PLAYERS);
 			}
 			else if (!IsPVP(gCampaign.Entry.Mode))
 			{
-				FontStrCenter("Game Over!");
+				FontStrCenter(TXT_HUD_HUD_GAME_OVER);
 			}
 			else
 			{
-				FontStrCenter("All Kill!");
+				FontStrCenter(TXT_HUD_HUD_ALL_KILL);
 			}
 		}
 		else if (MissionNeedsMoreRescuesInExit(&gMission))
 		{
-			FontStrCenter("More rescues needed");
+			FontStrCenter(TXT_HUD_HUD_MORE_RESCUES_NEEDED);
 		}
 		break;
 	case MISSION_STATE_PICKUP: {
 		int timeLeft = gMission.pickupTime + PICKUP_LIMIT - gMission.time;
 		sprintf(
-			s, "Pickup in %d seconds\n",
+			s, TXT_HUD_HUD_PICKUP_IN_SECONDS,
 			(timeLeft + (FPS_FRAMELIMIT - 1)) / FPS_FRAMELIMIT);
 		FontStrCenter(s);
 	}
@@ -368,7 +369,7 @@ static void DrawMissionTime(HUD *hud)
 	char s[50];
 	// Draw elapsed mission time as MM:SS
 	int missionTimeSeconds = gMission.time / FPS_FRAMELIMIT;
-	sprintf(s, "%d:%02d", missionTimeSeconds / 60, missionTimeSeconds % 60);
+	sprintf(s, TXT_HUD_HUD_FORMAT_2, missionTimeSeconds / 60, missionTimeSeconds % 60);
 
 	FontOpts opts = FontOptsNew();
 	opts.HAlign = ALIGN_CENTER;
@@ -399,16 +400,16 @@ static void DrawObjectiveCounts(HUD *hud)
 	{
 		if (!(o->Flags & OBJECTIVE_UNKNOWNCOUNT))
 		{
-			sprintf(s, "%s: %d", ObjectiveTypeStr(o->Type), itemsLeft);
+			sprintf(s, TXT_HUD_HUD_FORMAT_3, ObjectiveTypeStr(o->Type), itemsLeft);
 		}
 		else
 		{
-			sprintf(s, "%s: ?", ObjectiveTypeStr(o->Type));
+			sprintf(s, TXT_HUD_HUD_FORMAT_4, ObjectiveTypeStr(o->Type));
 		}
 	}
 	else
 	{
-		strcpy(s, "Done");
+		strcpy(s, TXT_HUD_HUD_DONE);
 	}
 	FontStr(s, svec2i(x, y));
 

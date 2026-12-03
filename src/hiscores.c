@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "hiscores.h"
+#include <cdogs/text_catalog.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -210,20 +211,20 @@ static int DisplayEntry(
 {
 	char s[10];
 
-	sprintf(s, "%d.", idx + 1);
+	sprintf(s, TXT_HISCORES_FORMAT, idx + 1);
 	DisplayAt(x + INDEX_OFFSET - FontStrW(s), y, s, hilite);
-	sprintf(s, "%d", (int)e->Stats.Score);
+	sprintf(s, TXT_HISCORES_FORMAT_2, (int)e->Stats.Score);
 	DisplayAt(x + SCORE_OFFSET - FontStrW(s), y, s, hilite);
 	const int timeSeconds = e->Stats.TimeTicks / FPS_FRAMELIMIT;
 	const int centiseconds =
 		(e->Stats.TimeTicks - timeSeconds * FPS_FRAMELIMIT) * 100 /
 		FPS_FRAMELIMIT;
 	sprintf(
-		s, "%d:%02d.%02d", timeSeconds / 60, timeSeconds % 60, centiseconds);
+		s, TXT_HISCORES_FORMAT_3, timeSeconds / 60, timeSeconds % 60, centiseconds);
 	DisplayAt(x + TIME_OFFSET - FontStrW(s), y, s, hilite);
-	sprintf(s, "%d", (int)e->Stats.Kills);
+	sprintf(s, TXT_HISCORES_FORMAT_2, (int)e->Stats.Kills);
 	DisplayAt(x + KILLS_OFFSET - FontStrW(s), y, s, hilite);
-	sprintf(s, "%d%%", (int)(WeaponUsagesGetAccuracy(e->WeaponUsages) * 100));
+	sprintf(s, TXT_HISCORES_FORMAT_4, (int)(WeaponUsagesGetAccuracy(e->WeaponUsages) * 100));
 	DisplayAt(x + ACC_OFFSET - FontStrW(s), y, s, hilite);
 	const WeaponClass *wc = WeaponUsagesGetFavorite(e->WeaponUsages);
 	if (wc && wc->Icon)
@@ -246,23 +247,23 @@ static void DisplayPage(const CArray *entries)
 	int x = 60;
 	int y = 5 + FontH();
 
-	FontStr("High Scores:", svec2i(5, 5));
+	FontStr(TXT_HISCORES_HIGH_SCORES, svec2i(5, 5));
 
 	// Display headings
 	const char *s;
-	s = "Rank";
+	s = TXT_HISCORES_RANK;
 	DisplayAt(x + INDEX_OFFSET - FontStrW(s), y, s, false);
-	s = "Score";
+	s = TXT_HISCORES_SCORE;
 	DisplayAt(x + SCORE_OFFSET - FontStrW(s), y, s, false);
-	s = "Time";
+	s = TXT_HISCORES_TIME;
 	DisplayAt(x + TIME_OFFSET - FontStrW(s), y, s, false);
-	s = "Kills";
+	s = TXT_HISCORES_KILLS;
 	DisplayAt(x + KILLS_OFFSET - FontStrW(s), y, s, false);
-	s = "Acc.";
+	s = TXT_HISCORES_ACC;
 	DisplayAt(x + ACC_OFFSET - FontStrW(s), y, s, false);
-	s = "Fav.Gun";
+	s = TXT_HISCORES_FAV_GUN;
 	DisplayAt(x + FAV_WEP_OFFSET - FontStrW(s), y, s, false);
-	s = "Name";
+	s = TXT_HISCORES_NAME;
 	DisplayAt(x + NAME_OFFSET, y, s, false);
 	y += 5 + FontH();
 

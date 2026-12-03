@@ -47,6 +47,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "game.h"
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 
@@ -246,11 +247,11 @@ static void RunGameOnEnter(GameLoopData *data)
 		CA_FOREACH(const PlayerData, p, gPlayerDatas)
 		totalScores += p->Totals.Score;
 		CA_FOREACH_END()
-		sprintf(e.u.SetMessage.Message, "Round %d", totalScores + 1);
+		sprintf(e.u.SetMessage.Message, TXT_GAME_ROUND, totalScores + 1);
 	}
 	else if (IsPVP(rData->co->Entry.Mode))
 	{
-		strcpy(e.u.SetMessage.Message, "Fight!");
+		strcpy(e.u.SetMessage.Message, TXT_GAME_FIGHT);
 	}
 	else
 	{
@@ -266,7 +267,7 @@ static void RunGameOnExit(GameLoopData *data)
 {
 	RunGameData *rData = data->Data;
 
-	LOG(LM_MAIN, LL_INFO, "Game finished");
+	LOG(LM_MAIN, LL_INFO, TXT_GAME_GAME_FINISHED);
 
 	// Flush events
 	HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
@@ -579,7 +580,7 @@ static void NextLoop(RunGameData *rData, LoopRunner *l)
 			break;
 		}
 	}
-	LoopRunnerPush(l, ScreenLoading("Debriefing...", true, nextScreen, true));
+	LoopRunnerPush(l, ScreenLoading(TXT_GAME_DEBRIEFING, true, nextScreen, true));
 	if (!HasRounds(rData->co->Entry.Mode) && !rData->co->IsComplete)
 	{
 		rData->co->MissionIndex = rData->m->NextMission;

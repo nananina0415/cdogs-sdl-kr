@@ -404,14 +404,14 @@ static PickupEffect LoadPickupEffect(json_t *node, const int version)
 		break;
 	case PICKUP_MENU: {
 		json_t *menuNode = json_find_first_label(node, "Menu")->child;
-		LoadStr(&p.u.Menu.Text, menuNode, "Text");
+		LoadDisplayText(&p.u.Menu.Text, menuNode, "Text");
 		CArrayInit(&p.u.Menu.Items, sizeof(PickupMenuItem));
 		json_t *itemsNode = json_find_first_label(menuNode, "Items")->child;
 		for (json_t *item = itemsNode->child; item; item = item->next)
 		{
 			PickupMenuItem m;
 			PickupMenuItemInit(&m);
-			LoadStr(&m.Text, item, "Text");
+			LoadDisplayText(&m.Text, item, "Text");
 			json_t *effectsNode =
 				json_find_first_label(item, "Effects")->child;
 			for (json_t *child = effectsNode->child; child;

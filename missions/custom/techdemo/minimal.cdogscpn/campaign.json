@@ -1,7 +1,7 @@
 {
 	"Version": 3,
-	"Title": "Minimal",
+	"Title": "@cdogs:MINIMAL_CAMPAIGN_TITLE_01",
 	"Author": "Cong",
-	"Description": "Contains only one mission with no objectives, to test end screens etc.",
+	"Description": "@cdogs:MINIMAL_CAMPAIGN_DESCRIPTION_01",
 	"Missions": 1
 }

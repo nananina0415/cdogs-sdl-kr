@@ -50,6 +50,7 @@
 #define _DEFAULT_SOURCE
 
 #include "utils.h"
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -614,10 +615,10 @@ const char *HeadPartStr(const HeadPart hp)
 {
 	switch (hp)
 	{
-		T2S(HEAD_PART_HAIR, "Hair");
-		T2S(HEAD_PART_FACEHAIR, "Facial Hair");
-		T2S(HEAD_PART_HAT, "Hat");
-		T2S(HEAD_PART_GLASSES, "Glasses");
+		T2S(HEAD_PART_HAIR, TXT_HEAD_PART_HAIR);
+		T2S(HEAD_PART_FACEHAIR, TXT_HEAD_PART_FACIAL_HAIR);
+		T2S(HEAD_PART_HAT, TXT_HEAD_PART_HAT);
+		T2S(HEAD_PART_GLASSES, TXT_HEAD_PART_GLASSES);
 	default:
 		return "";
 	}

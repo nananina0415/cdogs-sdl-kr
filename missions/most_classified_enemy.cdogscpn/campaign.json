@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Most classified enemy",
+	"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_CAMPAIGN_TITLE_01",
 	"Author": "Sauer2",
-	"Description": "The government created you in a military lab. You are a mutant with powers that can be weaponized. But now they got afraid of that powers and aim to \"cut the funds\". You better escape before that happens.",
+	"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

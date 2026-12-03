@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "Crash Landing",
-		"Description": "Once the splitting headache dies down and you can see again, you stand up.  Agony.  It wears off though.  Always does.\n\n...\n\nThis doesn't look like the base on Tau Ceti e.  Asteroid must have passed through your beam the instant you transmitted -- one in a billion chance.",
+		"Title": "@cdogs:GRAVEINTENT_MISSIONS_TITLE_01",
+		"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_01",
 		"Type": "Cave",
 		"Width": 24,
 		"Height": 48,
 		"ExitStyle": "plate2",
 		"KeyStyle": "plain2",
 		"Objectives": [{
-			"Description": "Find out where you are",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_02",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -111,15 +111,15 @@
 		"DoorsEnabled": false
 	},
 	{
-		"Title": "Get the Hell out of Dodge",
-		"Description": "Underground.  It's cold, but not enough to kill you.  Lucky -- you only have a respirator.\n\nYour jumpgate must have gotten separated from you.  If you want to transmit a distress signal, you have to get to the surface first -- and that's the quickest way.\n\n...But what the hell are those sounds?",
+		"Title": "@cdogs:GRAVEINTENT_MISSIONS_TITLE_02",
+		"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_03",
 		"Type": "Cave",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate2",
 		"KeyStyle": "plain2",
 		"Objectives": [{
-			"Description": "Find your personal jumpgate",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_04",
 			"Type": "Collect",
 			"Pickup": "holo",
 			"Count": 1,
@@ -127,7 +127,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Eliminate threats",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_05",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 5,
@@ -227,15 +227,15 @@
 		"DoorsEnabled": true
 	},
 	{
-		"Title": "Emergence",
-		"Description": "Luckily, your jumpgate had enough charge left to get you a little higher in the caves.  Most people who take two jumps that quickly end up having an aneurysm.\n\nYou'll worry about it later.  These things would kill you quicker.\n\nThey look almost...",
+		"Title": "@cdogs:GRAVEINTENT_MISSIONS_TITLE_03",
+		"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_06",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 36,
 		"ExitStyle": "plate2",
 		"KeyStyle": "plain2",
 		"Objectives": [{
-			"Description": "Cut a path to the surface",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_07",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -375,15 +375,15 @@
 		}
 	},
 	{
-		"Title": "Rumble in the Dark",
-		"Description": "The air feels somehow lighter around here. The surface must be near.\n\nYou trace some unnatural tunnels into a small cavern. Before you can get closer to the rockfall leading up, you hear a dark murmur...",
+		"Title": "@cdogs:GRAVEINTENT_MISSIONS_TITLE_04",
+		"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_08",
 		"Type": "Cave",
 		"Width": 37,
 		"Height": 35,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Kill the guardian",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_09",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -391,7 +391,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Find access panels",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_10",
 			"Type": "Collect",
 			"Pickup": "circuit",
 			"Count": 3,
@@ -501,8 +501,8 @@
 		"DoorsEnabled": true
 	},
 	{
-		"Title": "The Long Black Road",
-		"Description": "You finally made it to the surface.  Not much lighter up here than it was down there, though.\n\nIs that a road...?  Funny, it almost looks like Earth out there.  Almost.  Maybe this used to be a colony, a long time ago.\n\nThose look like some buildings in the distance.  Might be an antenna you can patch into.",
+		"Title": "@cdogs:GRAVEINTENT_MISSIONS_TITLE_05",
+		"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_11",
 		"Type": "Static",
 		"Width": 20,
 		"Height": 100,
@@ -1021,15 +1021,15 @@
 		"AltFloorsEnabled": true
 	},
 	{
-		"Title": "Pandemonium",
-		"Description": "This... colony.  This was definitely a colony at some point.  It's barely recognizable now.  It's twisted, distorted.\n\nThere's no time to think though.  It's like every one of these corpses on the entire asteroid knows where you are.  You can't hide.  You can't rest.\n\nThose things only rise up around those... altars.  Destroying them might be worth a shot.\n\nMaybe afterwards you can stop to catch your breath.  You're so tired...",
+		"Title": "@cdogs:GRAVEINTENT_MISSIONS_TITLE_06",
+		"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_12",
 		"Type": "Classic",
 		"Width": 60,
 		"Height": 80,
 		"ExitStyle": "plate2",
 		"KeyStyle": "plain2",
 		"Objectives": [{
-			"Description": "Destroy all 6 demonic altars",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_13",
 			"Type": "Destroy",
 			"MapObject": "statue_behemoth",
 			"Count": 5,
@@ -1037,7 +1037,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Reclaim sacrificial blood",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_14",
 			"Type": "Collect",
 			"Pickup": "bottle",
 			"Count": 6,
@@ -1178,15 +1178,15 @@
 		}
 	},
 	{
-		"Title": "Nails in the Coffin",
-		"Description": "With every altar you destroy, it feels like daggers in your spine -- but it looks like those corpses feel it, too.  They stopped getting up, at least.  You slump to the floor in one of the dilapidated buildings, wheezing into your respirator.\n\nSlowly, barely perceptibly, the rubble on the floor starts to move...\n\nYou hear a nauseating, inhuman scream outside.",
+		"Title": "@cdogs:GRAVEINTENT_MISSIONS_TITLE_07",
+		"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_15",
 		"Type": "Classic",
 		"Width": 60,
 		"Height": 60,
 		"ExitStyle": "plate2",
 		"KeyStyle": "plain2",
 		"Objectives": [{
-			"Description": "Kill the Ur-Devil",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_16",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -1194,7 +1194,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy the Shrine of the Ur-Devil",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_17",
 			"Type": "Destroy",
 			"MapObject": "statue_behemoth",
 			"Count": 1,
@@ -1202,7 +1202,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Reclaim sacrificial blood",
+			"Description": "@cdogs:GRAVEINTENT_MISSIONS_DESCRIPTION_18",
 			"Type": "Collect",
 			"Pickup": "bottle",
 			"Count": 6,

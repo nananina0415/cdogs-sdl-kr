@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Static map",
+	"Title": "@cdogs:STATIC_CAMPAIGN_TITLE_01",
 	"Author": "Cong",
-	"Description": "A demo of a static map, not randomly generated",
+	"Description": "@cdogs:STATIC_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

@@ -24,6 +24,7 @@
     POSSIBILITY OF SUCH DAMAGE.
 */
 #include "namegen.h"
+#include <cdogs/text.h>
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -51,9 +52,8 @@ static void LoadFile(CArray *strings, const char *filename)
 	char buf[256];
 	while (fgets(buf, 256, file) != NULL)
 	{
-		char *str;
-		CSTRDUP(str, buf);
-		str[strlen(buf) - 1] = '\0';
+		buf[strlen(buf) - 1] = '\0';
+		char *str = TextCopyData(buf);
 		CArrayPushBack(strings, &str);
 	}
 	fclose(file);

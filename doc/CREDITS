@@ -1,60 +1,60 @@
-Visit the C-Dogs SDL Homepage!
+@cdogs:CREDITS_001
 	http://cxong.github.io/cdogs-sdl/
 
 Ronny Wester
-	That's me! I designed and coded this game and I did all the graphics too
+	@cdogs:CREDITS_005
 Lucas Martin-King
-	He procrastinated about releasing C-Dogs SDL! ...and cleaned up after Jeremy
+	@cdogs:CREDITS_007
 Jeremy Chin
-	He did all the hard porting work! ;)
+	@cdogs:CREDITS_009
 Cong Xu
-	Enhancements and new features
+	@cdogs:CREDITS_011
 Zombie
-	Created Campaign Dogs, the website to share custom campaigns
+	@cdogs:CREDITS_013
 Tobias Johansson
-	Made the Android port
+	@cdogs:CREDITS_015
 Clemens Hackenberg
-	Testing and bug reports, campaigns
+	@cdogs:CREDITS_017
 David Knight
-	Made the GCW-Zero port
+	@cdogs:CREDITS_019
 Justin Jacobs
-	Made the emscripten port
+	@cdogs:CREDITS_021
 Wuzzy
-	Gun descriptions, testing, campaigns
+	@cdogs:CREDITS_023
 Vadim Barkov
-	Automatic Windows and macOS deployment
+	@cdogs:CREDITS_025
 meZee
-	Travis CI deployment
+	@cdogs:CREDITS_027
 
 Joey Lau
-	My love. Although I had to alter the knife rating to survive the dogfights ;-)
+	@cdogs:CREDITS_030
 Jan-Olof Hendig
-	A friend with whom I've spent far too much time on the phone far too late
+	@cdogs:CREDITS_032
 Joakim Johansson
-	Friend and colleague. We keep each other sane...or is it the other way around?
+	@cdogs:CREDITS_034
 Victor Putz
-	Kindred spirit and a great guy to brainstorm with
+	@cdogs:CREDITS_036
 Ken Gorley
-	Found the 1st bug in the release: didn't work with a single joystick
+	@cdogs:CREDITS_038
 Adrian Stacey
-	Most helpful in tracking down the vsync bug
+	@cdogs:CREDITS_040
 Antti Hukkanen
-	Helped locate a bug when using maximum number of characters in a mission
+	@cdogs:CREDITS_042
 Tim McEvoy
-	Instrumental in getting the 1.05 crash bug fixed
+	@cdogs:CREDITS_044
 Daniel Jansson
-	Friend and fellow aikido instructor
+	@cdogs:CREDITS_046
 Chilok Lau
-	Joey's brother and a relentless game-player
+	@cdogs:CREDITS_048
 Niklas Wester
-	My LITTLE brother...yeah, I know he is taller...mumble, grumble...
+	@cdogs:CREDITS_050
 Anneli Löfgren
-	My mother. Hi Ma! Sorry, no launcher this time...
+	@cdogs:CREDITS_052
 Otto Chrons
-	Author of the DSMI sound and music library
+	@cdogs:CREDITS_054
 Ethan Brodsky
-	Author of free SB stuff. Helped me out when I got started
+	@cdogs:CREDITS_056
 Tech support at DPT
-	The best support staff I've ever come across. Kudos!
+	@cdogs:CREDITS_058
 Cyberdogs fans wherever
-	Thanks! Without your support this program would never have come about
+	@cdogs:CREDITS_060

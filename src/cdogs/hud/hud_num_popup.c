@@ -27,6 +27,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "hud_num_popup.h"
+#include <cdogs/text_catalog.h>
 
 #include "actors.h"
 #include "font.h"
@@ -200,7 +201,7 @@ static void DrawNumUpdate(const HUDNumPopup *p, FontOpts opts)
 
 	struct vec2i pos = svec2i_zero();
 	char s[50];
-	sprintf(s, "%s%d", p->Amount > 0 ? "+" : "", p->Amount);
+	sprintf(s, TXT_HUD_HUD_NUM_POPUP_FORMAT, p->Amount > 0 ? TXT_HUD_HUD_NUM_POPUP_FORMAT_2 : "", p->Amount);
 
 	// Now animate the popup based on its stage
 	int timer = p->TimerMax - p->Timer;

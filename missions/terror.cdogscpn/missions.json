@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "Work hazards",
-		"Description": "B.A.D. members are attacking an office complex. But they are not dealing with puny clerks now! The pen may be mightier than the sword in the long run, but for now let's teach these criminals what happens when combat veterans enter into the fray!",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_01",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_01",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 30,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Take out all the terrorists",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_02",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -139,15 +139,15 @@
 		}
 	},
 	{
-		"Title": "Storeroom plans",
-		"Description": "We have tracked a couple of known B.A.D. symphatizers to a remote, abandoned warehouse. They seem to be planning yet another atrocious act of violence - violence against innocents that is - and we must determine what that is. Your first priority is to gather information.",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_02",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_03",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Collect any documents you find",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_04",
 			"Type": "Collect",
 			"Pickup": "paper",
 			"Count": 8,
@@ -155,7 +155,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Reduce their financial funds",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_05",
 			"Type": "Collect",
 			"Pickup": "sack",
 			"Count": 3,
@@ -291,15 +291,15 @@
 		}
 	},
 	{
-		"Title": "Mayhem in the park",
-		"Description": "Good work, but no time to chat! I've just received a report that terrorists are butchering innocents in Glaive Park. What are you waiting for? Go, go, go!!",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_03",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_06",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 64,
 		"ExitStyle": "hazard",
 		"KeyStyle": "dungeon",
 		"Objectives": [{
-			"Description": "Eliminate the terrorist threat!",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_07",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -426,15 +426,15 @@
 		}
 	},
 	{
-		"Title": "B.A.D. storage raid",
-		"Description": "The documents you retrieved earlier have proved fruitful. With their help we have located an old building used as a storage facility by the Brotherhood. There are a lot of explosives in there and we want you to blow up a substantial part of them.",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_04",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_08",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Burn their fuel",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_09",
 			"Type": "Destroy",
 			"MapObject": "barrel",
 			"Count": 12,
@@ -442,7 +442,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Blow up their ammo",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_10",
 			"Type": "Destroy",
 			"MapObject": "box_metal_green",
 			"Count": 6,
@@ -450,7 +450,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Trash their laboratory setups",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_11",
 			"Type": "Destroy",
 			"MapObject": "table_lab",
 			"Count": 3,
@@ -458,7 +458,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Blow up their gunpowder",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_12",
 			"Type": "Destroy",
 			"MapObject": "barrel_skull",
 			"Count": 9,
@@ -466,7 +466,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Collect information",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_13",
 			"Type": "Collect",
 			"Pickup": "disk3",
 			"Count": 2,
@@ -598,15 +598,15 @@
 		}
 	},
 	{
-		"Title": "Hostage situation",
-		"Description": "B.A.D. members have taken an old man hostage. They demand an immediate end to 'the unprovoked violence against our organisation'. Yeah, right. Anyway, we must get the old guy out of there safely...feel up to it? No, you do not have a choice...",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_05",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_14",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Rescue the hostage",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_15",
 			"Type": "Rescue",
 			"Index": 27,
 			"Count": 1,
@@ -736,15 +736,15 @@
 		}
 	},
 	{
-		"Title": "Take out B.A.D. ring leader",
-		"Description": "Observers have spotted the local B.A.D. ring leader entering a building complex currently under surveillance. Eliminating him will quite likely cripple the local branch of B.A.D.",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_06",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_16",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Eliminate the ring leader",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_17",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -752,7 +752,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Collect information",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_18",
 			"Type": "Collect",
 			"Pickup": "disk1",
 			"Count": 2,
@@ -900,15 +900,15 @@
 		}
 	},
 	{
-		"Title": "B.A.D. retaliates",
-		"Description": "It would seem we underestimated the zealousness of these people. To avenge their fallen leader they have actually attacked a local police station. The frenzy and suicidal nature of the attackers are proving too much for the law enforcers to handle so we must assist...",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_07",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_19",
 		"Type": "Classic",
 		"Width": 36,
 		"Height": 36,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Wipe out the attacking terrorists",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_20",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 25,
@@ -1003,15 +1003,15 @@
 		}
 	},
 	{
-		"Title": "Rescue the chief of police",
-		"Description": "Unfortunately the terrorists managed to kidnap the chief of police, Robin Tataglia. They were tailed to this old factory. Get her out in one piece, please.",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_08",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_21",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 64,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Rescue chief Tataglia",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_22",
 			"Type": "Rescue",
 			"Index": 25,
 			"Count": 1,
@@ -1019,7 +1019,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Kill the B.A.D's hired mercenary",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_23",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -1156,15 +1156,15 @@
 		}
 	},
 	{
-		"Title": "Sack B.A.D. headquarters",
-		"Description": "We now have an explanation for the daring deeds of the local B.A.D. members. It seems as though we have been fortunate enough to stumble upon the B.A.D's core group. We have located the first of what we believe to be many underground complexes. Good riddance!",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_09",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_24",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
 		"ExitStyle": "plate",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Eliminate all ring leaders",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_25",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 2,
@@ -1172,7 +1172,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Blow up ammunition",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_26",
 			"Type": "Destroy",
 			"MapObject": "box_metal_green",
 			"Count": 12,
@@ -1180,7 +1180,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Burn the fuel",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_27",
 			"Type": "Destroy",
 			"MapObject": "barrel",
 			"Count": 10,
@@ -1188,7 +1188,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Blow up the gunpowder",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_28",
 			"Type": "Destroy",
 			"MapObject": "barrel_skull",
 			"Count": 15,
@@ -1311,15 +1311,15 @@
 		}
 	},
 	{
-		"Title": "Assassination attempt",
-		"Description": "...on the way back from the successful mission, B.A.D. springs a surprise upon our heroes: a sudden attack by hired mercenaries. Suddenly combat veterans face combat veterans in a bitter struggle to the end. Too bad most of the equipment is with another group...",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_10",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_29",
 		"Type": "Classic",
 		"Width": 32,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Defeat the mercenaries",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_30",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 6,
@@ -1415,15 +1415,15 @@
 		}
 	},
 	{
-		"Title": "Another B.A.D. stronghold...",
-		"Description": "Where have you been? Never mind, tell me later...we have found another of those underground bases of theirs. The last attack was a bit too successful, there was hardly anything left from which to learn anything. This time we're sending in a scout team first...you, that is...",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_11",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_31",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
 		"ExitStyle": "plate",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Scout the complex",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_32",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -1431,7 +1431,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Steal any documents",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_33",
 			"Type": "Collect",
 			"Pickup": "folder",
 			"Count": 5,
@@ -1439,7 +1439,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Destroy their missiles",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_34",
 			"Type": "Destroy",
 			"MapObject": "rocket",
 			"Count": 5,
@@ -1594,15 +1594,15 @@
 		}
 	},
 	{
-		"Title": "Trash the complex...",
-		"Description": "Ok, that will prove most valuable...now clean out this vermin-infested hellhole! Some of the information you retrieved hint that we may be closer to the source of these horrors than we first anticipated...",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_12",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_35",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
 		"ExitStyle": "plate",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Eliminate ring leaders",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_36",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 3,
@@ -1610,7 +1610,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Blow up ammo",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_37",
 			"Type": "Destroy",
 			"MapObject": "box_metal_green",
 			"Count": 5,
@@ -1618,7 +1618,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Burn the fuel",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_38",
 			"Type": "Destroy",
 			"MapObject": "barrel",
 			"Count": 12,
@@ -1626,7 +1626,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Blow up the gunpowder",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_39",
 			"Type": "Destroy",
 			"MapObject": "barrel_skull",
 			"Count": 9,
@@ -1634,7 +1634,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy their missiles",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_40",
 			"Type": "Destroy",
 			"MapObject": "rocket",
 			"Count": 5,
@@ -1775,15 +1775,15 @@
 		}
 	},
 	{
-		"Title": "Final showdown!",
-		"Description": "It seems we have cornered a rat! The leader of the Brotherhood is trapped in a room below us. The bad news is that he holds enough explosives to blow us all to really small pieces...he wants a duel...more bad news: he is believed to be cybernetically enhanced and immune to fire!",
+		"Title": "@cdogs:TERROR_MISSIONS_TITLE_13",
+		"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_41",
 		"Type": "Classic",
 		"Width": 24,
 		"Height": 16,
 		"ExitStyle": "plate",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Kill the cyborg boss",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_42",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -1791,7 +1791,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Get the detonator",
+			"Description": "@cdogs:TERROR_MISSIONS_DESCRIPTION_43",
 			"Type": "Collect",
 			"Pickup": "radio",
 			"Count": 1,

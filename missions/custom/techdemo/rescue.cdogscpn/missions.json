@@ -1,6 +1,6 @@
 {
 	"Missions": [{
-		"Title": "Rescue (no flags)",
+		"Title": "@cdogs:RESCUE_MISSIONS_TITLE_01",
 		"Description": "",
 		"Type": "Static",
 		"Width": 28,
@@ -12,7 +12,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Rescue (no flags)",
+			"Description": "@cdogs:RESCUE_MISSIONS_DESCRIPTION_01",
 			"Type": "Rescue",
 			"Index": 0,
 			"Count": 2,
@@ -77,7 +77,7 @@
 		}
 	},
 	{
-		"Title": "Rescue (prisoner)",
+		"Title": "@cdogs:RESCUE_MISSIONS_TITLE_02",
 		"Description": "",
 		"Type": "Static",
 		"Width": 28,
@@ -89,7 +89,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Rescue (prisoner)",
+			"Description": "@cdogs:RESCUE_MISSIONS_DESCRIPTION_02",
 			"Type": "Rescue",
 			"Index": 1,
 			"Count": 2,
@@ -154,7 +154,7 @@
 		}
 	},
 	{
-		"Title": "Rescue (follower)",
+		"Title": "@cdogs:RESCUE_MISSIONS_TITLE_03",
 		"Description": "",
 		"Type": "Static",
 		"Width": 28,
@@ -166,7 +166,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Rescue (follower)",
+			"Description": "@cdogs:RESCUE_MISSIONS_DESCRIPTION_03",
 			"Type": "Rescue",
 			"Index": 2,
 			"Count": 2,
@@ -231,7 +231,7 @@
 		}
 	},
 	{
-		"Title": "Rescue (both)",
+		"Title": "@cdogs:RESCUE_MISSIONS_TITLE_04",
 		"Description": "",
 		"Type": "Static",
 		"Width": 28,
@@ -243,7 +243,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Rescue (both)",
+			"Description": "@cdogs:RESCUE_MISSIONS_DESCRIPTION_04",
 			"Type": "Rescue",
 			"Index": 3,
 			"Count": 2,

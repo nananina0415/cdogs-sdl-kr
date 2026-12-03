@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "quick_play.h"
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 
@@ -39,14 +40,14 @@ QuickPlayQuantity missionSizes[NUM_MISSIONS] = {
 	QUICKPLAY_QUANTITY_SMALL, QUICKPLAY_QUANTITY_MEDIUM,
 	QUICKPLAY_QUANTITY_LARGE};
 const char *missionTitles[NUM_MISSIONS] = {
-	"Rumble in the Cyberpen",
-	"Revenge of the Cyberzombies",
-	"Rise of the Cyberdog",
+	TXT_QUICK_PLAY_RUMBLE_IN_THE_CYBERPEN,
+	TXT_QUICK_PLAY_REVENGE_OF_THE_CYBERZOMBIES,
+	TXT_QUICK_PLAY_RISE_OF_THE_CYBERDOG,
 };
 const char *missionDescriptions[NUM_MISSIONS] = {
-	"You are an elite Cyberdog. Your task is to kill your enemies!",
-	"The dastardly cyberzombies have gathered! Kill them before they get you!",
-	"End of the line! Kill the remaining enemies to defeat them once and for all!",
+	TXT_QUICK_PLAY_YOU_ARE_AN_ELITE_CYBERDOG_YOUR_TASK,
+	TXT_QUICK_PLAY_THE_DASTARDLY_CYBERZOMBIES_HAVE_GATHERED_KILL_THEM,
+	TXT_QUICK_PLAY_END_OF_THE_LINE_KILL_THE_REMAINING,
 };
 const int missionNumEnemies[NUM_MISSIONS] = {2, 4, 6};
 const int missionKillCountMin[NUM_MISSIONS] = {3, 5, 7};
@@ -261,7 +262,7 @@ void SetupQuickPlayCampaign(CampaignSetting *setting, const bool isBg)
 	SetupQuickPlayEnemies(c, &setting->characters, isBg);
 
 	CFREE(setting->Title);
-	CSTRDUP(setting->Title, "Quick play");
+	CSTRDUP(setting->Title, TXT_QUICK_PLAY_QUICK_PLAY);
 	CFREE(setting->Author);
 	CSTRDUP(setting->Author, "");
 	CFREE(setting->Description);
@@ -369,7 +370,7 @@ static void AddMission(
 	{
 		CArrayPushBack(&m.SpecialChars, &c);
 		Objective o;
-		CSTRDUP(o.Description, "Kill the enemies");
+		CSTRDUP(o.Description, TXT_QUICK_PLAY_KILL_THE_ENEMIES);
 		o.Type = OBJECTIVE_KILL;
 		o.u.Index = 0;
 		o.Count = RAND_INT(

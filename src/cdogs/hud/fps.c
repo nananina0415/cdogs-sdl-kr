@@ -27,6 +27,7 @@
     POSSIBILITY OF SUCH DAMAGE.
 */
 #include "fps.h"
+#include <cdogs/text_catalog.h>
 
 #include "font.h"
 #include "grafx.h"
@@ -52,7 +53,7 @@ void FPSCounterDraw(FPSCounter *counter)
 {
 	char s[50];
 	counter->framesDrawn++;
-	sprintf(s, "FPS: %d", counter->fps);
+	sprintf(s, TXT_HUD_FPS_FPS, counter->fps);
 
 	FontOpts opts = FontOptsNew();
 	opts.HAlign = ALIGN_END;

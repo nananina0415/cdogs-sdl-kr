@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "Maintain integrity",
-		"Description": "We were taken completely by surprise and Ogre troops have overrun several installations. We are falling back from this one right now. We will need to destroy several computer terminals lest they, and the information they contain, fall into enemy hands.",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_01",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_01",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Destroy all terminals",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_02",
 			"Type": "Destroy",
 			"MapObject": "terminal",
 			"Count": 5,
@@ -138,15 +138,15 @@
 		}
 	},
 	{
-		"Title": "Retrieve the stolen data",
-		"Description": "Intelligence reports that the Ogres managed to backup some of the data before you could get to the terminals. However, troops have intercepted and are now containing the Ogre forces in possession of the data. It's a stalemate at the moment. You will have to resolve the situation...",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_02",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_03",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Get the disks back",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_04",
 			"Type": "Collect",
 			"Pickup": "disk1",
 			"Count": 5,
@@ -271,15 +271,15 @@
 		}
 	},
 	{
-		"Title": "Intelligence gathering",
-		"Description": "This whole situation is decidedly odd. The Ogres have never been hostile towards the Confed before. Besides, these forces are far from the best of what the Ogre Empire can bring forth. We really need to find out what's going on. See what you can dig up.",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_03",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_05",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Find some documents",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_06",
 			"Type": "Collect",
 			"Pickup": "paper",
 			"Count": 2,
@@ -405,15 +405,15 @@
 		}
 	},
 	{
-		"Title": "Search'n'destroy",
-		"Description": "Intelligence are going through the data you brought back. Now I need you for something different. A particulary aggressive Ogre commander are giving us a lot of trouble in this area. We have established his current whereabouts, a nearby Ogre outpost. We need you to take him out.",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_04",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_07",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate",
 		"KeyStyle": "dungeon",
 		"Objectives": [{
-			"Description": "Kill Miihn-Bha'Stadh",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_08",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -545,15 +545,15 @@
 		}
 	},
 	{
-		"Title": "Gather more information",
-		"Description": "Intelligence has been all over the data you brought back. Something's not right here and we want to know what's up. Unfortunately, your data - while most valuable - leaves a lot of blanks to be filled. We need more data and you will have to get it for us.",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_05",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_09",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 64,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Steal Ogre documents",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_10",
 			"Type": "Collect",
 			"Pickup": "folder",
 			"Count": 2,
@@ -561,7 +561,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "...and any other data you can find",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_11",
 			"Type": "Collect",
 			"Pickup": "disk1",
 			"Count": 7,
@@ -688,15 +688,15 @@
 		}
 	},
 	{
-		"Title": "Locate the Ogre chemical weapons facility",
-		"Description": "The bio-weapons they are using are causing severe causalties amongst our troops. Our scientists are unable to come up with an antidote. They do tell us the stuff is rather unstable and cannot be stored for long. They must be manufacturing it in the vicinity. Try and find out where it is.",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_06",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_12",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 64,
 		"ExitStyle": "plate",
 		"KeyStyle": "dungeon",
 		"Objectives": [{
-			"Description": "Find the starmaps",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_13",
 			"Type": "Collect",
 			"Pickup": "blueprint",
 			"Count": 3,
@@ -827,15 +827,15 @@
 		}
 	},
 	{
-		"Title": "Wreck the Ogre laboratories",
-		"Description": "The data you brought back has provided us with the location of the Ogres bio-chemical weapons manufacturing plant. If you can disable this facility you will be saving many lives and help our efforts to restore piece to this region again.",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_07",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_14",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 64,
 		"ExitStyle": "plate",
 		"KeyStyle": "dungeon",
 		"Objectives": [{
-			"Description": "Destroy all laboratory equipment",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_15",
 			"Type": "Destroy",
 			"MapObject": "table_lab",
 			"Count": 7,
@@ -967,15 +967,15 @@
 		}
 	},
 	{
-		"Title": "Destroy their ammunition",
-		"Description": "The destruction of the bio-weapons lab was a substantial setback for the Ogre forces. Now, as they are forced to retreat, a major ammunitions depot has had most of its garrison transferred elsewhere. It is still heavily guarded, but it is too good a target to pass up.",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_08",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_16",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 64,
 		"ExitStyle": "plate",
 		"KeyStyle": "dungeon",
 		"Objectives": [{
-			"Description": "Destroy ammo containers",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_17",
 			"Type": "Destroy",
 			"MapObject": "box_metal_green",
 			"Count": 12,
@@ -983,7 +983,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy fuel barrels",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_18",
 			"Type": "Destroy",
 			"MapObject": "barrel",
 			"Count": 15,
@@ -1113,15 +1113,15 @@
 		}
 	},
 	{
-		"Title": "Retake installation",
-		"Description": "Your efforts have helped weaken the Ogre forces in the region and we are now recapturing our lost installations. At this very moment our troops are launching an assault. You are assigned the task of seeking out and eliminating the Ogre commanders. With them out of the picture, the rest should be an easy task.",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_09",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_19",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 64,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Take out as many squad leaders as possible",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_20",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 5,
@@ -1256,15 +1256,15 @@
 		}
 	},
 	{
-		"Title": "Counter strike",
-		"Description": "We have successfully recaptured all installations previously held by Ogre invaders. We are now on the offensive and our goal is now primarily to cripple the Ogre war machinery in this area. We have data on an Ogre depot that has been stripped of most of its defences...",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_10",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_21",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate",
 		"KeyStyle": "dungeon",
 		"Objectives": [{
-			"Description": "Eliminate enemy officers",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_22",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 5,
@@ -1272,7 +1272,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Blow up their gunpowder",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_23",
 			"Type": "Destroy",
 			"MapObject": "barrel_skull",
 			"Count": 10,
@@ -1280,7 +1280,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Burn their fuel",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_24",
 			"Type": "Destroy",
 			"MapObject": "barrel",
 			"Count": 8,
@@ -1288,7 +1288,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy their ammunition",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_25",
 			"Type": "Destroy",
 			"MapObject": "box_metal_green",
 			"Count": 12,
@@ -1420,15 +1420,15 @@
 		}
 	},
 	{
-		"Title": "Wet work",
-		"Description": "We now have the opportunity to strike a devastating blow to the Ogre war machinery! Intelligence has uncovered the current location of Ogre high command of this sector. The area has a high civilian presence, I will remind you that we do not wage war on civilians!",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_11",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_26",
 		"Type": "Classic",
 		"Width": 54,
 		"Height": 54,
 		"ExitStyle": "plate",
 		"KeyStyle": "dungeon",
 		"Objectives": [{
-			"Description": "Assassinate Ogre high command",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_27",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 4,
@@ -1566,15 +1566,15 @@
 		}
 	},
 	{
-		"Title": "Terror attack!",
-		"Description": "In retaliation for our attack against Ogre high command, Ogre forces are attacking a housing complex for the civilian workers who are repairing damages caused by this conflict. This is a breach of all protocols and thoroughly dishonorable and detestful act! Repel the attack!",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_12",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_28",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Eliminate all attackers",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_29",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 40,
@@ -1715,15 +1715,15 @@
 		}
 	},
 	{
-		"Title": "The defector",
-		"Description": "We have learned that a senior Ogre officer wishes to defect. Faced with the same questions we have been contemplating all along he did some research and believes this campaign to be an unauthorized action by a renegade faction within the Ogre fleet! This is a matter of crucial importance!",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_13",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_30",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate",
 		"KeyStyle": "dungeon",
 		"Objectives": [{
-			"Description": "Get the officer here safely",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_31",
 			"Type": "Rescue",
 			"Index": 29,
 			"Count": 1,
@@ -1865,15 +1865,15 @@
 		}
 	},
 	{
-		"Title": "Kidnapping attempt!",
-		"Description": "A party of Ogre Elite Warriors from the renegade faction is attempting to recapture the defecting officer. Apparently the information he holds can give them very big problems with their masters back home. You must foil their plans!",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_14",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_32",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 32,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Defeat the Ogre assault team",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_33",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 12,
@@ -2019,15 +2019,15 @@
 		}
 	},
 	{
-		"Title": "The Enemy Stronghold",
-		"Description": "Officer Naijz-Gaij has been in contact with his masters, who were more than slightly upset. As you've noticed Ogre Imperial forces have been arriving all day and are engaging the hostiles as we speak. We are now mounting a joint attack against the enemy headquarters. Ogre Imperials, wearing red body armor, are your allies in this venture.",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_15",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_34",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Eliminate all resistance",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_35",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 30,
@@ -2035,7 +2035,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Find the controls to the inner defenses",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_36",
 			"Type": "Collect",
 			"Pickup": "radio",
 			"Count": 1,
@@ -2200,15 +2200,15 @@
 		}
 	},
 	{
-		"Title": "The last stand of the renegades",
-		"Description": "Good work, you are truly an honor to this outfit! Now ready yourselves for action once more as we face the remains of the renegade forces. The renegade commanders are cornered and will not yield. Our Ogre liasons tell us these are some mighty heavy dudes. They must be crushed like the vermin they are, or they will surely rise again...",
+		"Title": "@cdogs:OGRE_MISSIONS_TITLE_16",
+		"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_37",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Annihilate the renegade commanders",
+			"Description": "@cdogs:OGRE_MISSIONS_DESCRIPTION_38",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,

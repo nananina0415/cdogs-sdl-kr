@@ -1,11 +1,11 @@
 {
 	"Version": 1,
-	"Title": "Objectives Test",
+	"Title": "@cdogs:TECHDEMO_OBJECTIVES_001",
 	"Author": "Cong",
-	"Description": "A single mission with all objective types, for testing of objectives.",
+	"Description": "@cdogs:TECHDEMO_OBJECTIVES_002",
 	"Missions": [{
-		"Title": "The Mission",
-		"Description": "Lots of objectives",
+		"Title": "@cdogs:TECHDEMO_OBJECTIVES_003",
+		"Description": "@cdogs:TECHDEMO_OBJECTIVES_004",
 		"Type": "Classic",
 		"Width": 28,
 		"Height": 28,
@@ -16,7 +16,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill",
+			"Description": "@cdogs:TECHDEMO_OBJECTIVES_005",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -24,7 +24,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Collect",
+			"Description": "@cdogs:TECHDEMO_OBJECTIVES_006",
 			"Type": "Collect",
 			"Index": 10,
 			"Count": 1,
@@ -32,7 +32,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy",
+			"Description": "@cdogs:TECHDEMO_OBJECTIVES_007",
 			"Type": "Destroy",
 			"Index": 29,
 			"Count": 1,
@@ -40,7 +40,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Rescue",
+			"Description": "@cdogs:TECHDEMO_OBJECTIVES_008",
 			"Type": "Rescue",
 			"Index": 1,
 			"Count": 1,
@@ -48,7 +48,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Explore",
+			"Description": "@cdogs:TECHDEMO_OBJECTIVES_009",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,

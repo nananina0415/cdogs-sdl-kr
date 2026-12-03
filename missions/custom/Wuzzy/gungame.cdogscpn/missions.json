@@ -1,7 +1,7 @@
 {
 	"Missions": [{
-		"Title": "Piecemarker Challenge",
-		"Description": "This mission involves the Piecemarker, a mediocre pistol. All pistols have a short range, perfect accuracy and they are rather slow.",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_01",
+		"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_01",
 		"Type": "Classic",
 		"Width": 70,
 		"Height": 35,
@@ -12,7 +12,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_02",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 10,
@@ -56,7 +56,7 @@
 		}
 	},
 	{
-		"Title": "PWN3r Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_02",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 48,
@@ -68,7 +68,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_03",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 10,
@@ -112,7 +112,7 @@
 		}
 	},
 	{
-		"Title": "Pn-21 Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_03",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 45,
@@ -124,7 +124,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_04",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 10,
@@ -168,7 +168,7 @@
 		}
 	},
 	{
-		"Title": "Seven-Seven Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_04",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 61,
@@ -180,7 +180,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_05",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -224,7 +224,7 @@
 		}
 	},
 	{
-		"Title": "JB007 Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_05",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 61,
@@ -236,7 +236,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_06",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -280,8 +280,8 @@
 		}
 	},
 	{
-		"Title": "Desert Hawk Challenge",
-		"Description": "The Desert Hawk is our strongest pistol and you can some serious damage with it. It is also quite fast for a pistol.",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_06",
+		"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_07",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 48,
@@ -292,7 +292,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies.",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_08",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -336,8 +336,8 @@
 		}
 	},
 	{
-		"Title": "Mag Challenge",
-		"Description": "You will use the Mag in this challenge, the first sub-machine gun. Sub-machine guns are fast guns with a good range but poor accuracy.",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_07",
+		"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_09",
 		"Type": "Classic",
 		"Width": 80,
 		"Height": 60,
@@ -348,7 +348,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 3,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_10",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -392,7 +392,7 @@
 		}
 	},
 	{
-		"Title": "MD5 Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_08",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 75,
@@ -404,7 +404,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 3,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_11",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -448,7 +448,7 @@
 		}
 	},
 	{
-		"Title": "Milit Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_09",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 80,
@@ -460,7 +460,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 3,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_12",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -504,7 +504,7 @@
 		}
 	},
 	{
-		"Title": "M500 Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_10",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 80,
@@ -516,7 +516,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 3,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_13",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -560,7 +560,7 @@
 		}
 	},
 	{
-		"Title": "Angry Rabbit Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_11",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 71,
@@ -572,7 +572,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 3,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_14",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -616,7 +616,7 @@
 		}
 	},
 	{
-		"Title": "X90 Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_12",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 80,
@@ -628,7 +628,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 3,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_15",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -672,8 +672,8 @@
 		}
 	},
 	{
-		"Title": "SG1 Challenge",
-		"Description": "The SG1 is a shotgun. This shotgun fires 5 bullets at once. Shotguns are most effective in a close range.",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_13",
+		"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_16",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
@@ -684,7 +684,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 3,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_17",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -728,8 +728,8 @@
 		}
 	},
 	{
-		"Title": "SG2 Challenge",
-		"Description": "The SG2 is a shotgun. It is faster and more damaging than the SG1 and quite a dangerous weapon.",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_14",
+		"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_18",
 		"Type": "Classic",
 		"Width": 62,
 		"Height": 62,
@@ -740,7 +740,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 3,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_19",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -784,7 +784,7 @@
 		}
 	},
 	{
-		"Title": "Poshlinov Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_15",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 62,
@@ -796,7 +796,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_20",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -840,7 +840,7 @@
 		}
 	},
 	{
-		"Title": "GS-49 Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_16",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 62,
@@ -852,7 +852,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_21",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -896,7 +896,7 @@
 		}
 	},
 	{
-		"Title": "STORM Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_17",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 50,
@@ -908,7 +908,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_22",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -952,7 +952,7 @@
 		}
 	},
 	{
-		"Title": "GH55b",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_18",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 65,
@@ -964,7 +964,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_23",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -1008,7 +1008,7 @@
 		}
 	},
 	{
-		"Title": "POW9 Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_19",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 62,
@@ -1020,7 +1020,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_24",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -1064,7 +1064,7 @@
 		}
 	},
 	{
-		"Title": "Raging Pitbull Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_20",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 40,
@@ -1076,7 +1076,7 @@
 		"KeyStyle": 0,
 		"DoorStyle": 0,
 		"Objectives": [{
-			"Description": "Kill all the enemies!",
+			"Description": "@cdogs:GUNGAME_MISSIONS_DESCRIPTION_25",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -1120,7 +1120,7 @@
 		}
 	},
 	{
-		"Title": "HITPRO Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_21",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 48,
@@ -1176,7 +1176,7 @@
 		}
 	},
 	{
-		"Title": "SNP6+ Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_22",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 40,
@@ -1232,7 +1232,7 @@
 		}
 	},
 	{
-		"Title": "1S1K Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_23",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 60,
@@ -1288,7 +1288,7 @@
 		}
 	},
 	{
-		"Title": "MG5000 Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_24",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 60,
@@ -1344,7 +1344,7 @@
 		}
 	},
 	{
-		"Title": "MG6000 Challenge",
+		"Title": "@cdogs:GUNGAME_MISSIONS_TITLE_25",
 		"Description": "",
 		"Type": "Classic",
 		"Width": 75,

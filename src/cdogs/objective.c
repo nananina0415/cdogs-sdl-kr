@@ -112,7 +112,7 @@ void ObjectiveSetDestroy(Objective *o, const MapObject *mo)
 void ObjectiveLoadJSON(Objective *o, json_t *node, const int version)
 {
 	memset(o, 0, sizeof *o);
-	o->Description = GetString(node, "Description");
+	o->Description = GetDisplayText(node, "Description");
 	JSON_UTILS_LOAD_ENUM(o->Type, node, "Type", StrObjectiveType);
 	if (version < 8)
 	{

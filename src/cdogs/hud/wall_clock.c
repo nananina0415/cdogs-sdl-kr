@@ -27,6 +27,7 @@
     POSSIBILITY OF SUCH DAMAGE.
 */
 #include "wall_clock.h"
+#include <cdogs/text_catalog.h>
 
 #include <time.h>
 
@@ -59,7 +60,7 @@ void WallClockUpdate(WallClock *wc, int ms)
 void WallClockDraw(WallClock *wc)
 {
 	char s[50];
-	sprintf(s, "%02d:%02d", wc->hours, wc->minutes);
+	sprintf(s, TXT_HUD_WALL_CLOCK_FORMAT, wc->hours, wc->minutes);
 
 	FontOpts opts = FontOptsNew();
 	opts.VAlign = ALIGN_END;

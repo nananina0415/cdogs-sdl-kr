@@ -13,6 +13,16 @@ include_directories(
 	. ../cdogs
 	${SDL2_INCLUDE_DIRS})
 
+add_executable(text_catalog_test text_catalog_test.c)
+target_link_libraries(text_catalog_test cdogs cdogs_proto ${EXTRA_LIBRARIES})
+add_test(NAME text_catalog_test COMMAND text_catalog_test)
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+	add_test(NAME text_catalog_regression
+		COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/text_catalog_regression.py")
+endif()
+
 add_executable(animated_counter_test
 	animated_counter_test.c
 	../animated_counter.h

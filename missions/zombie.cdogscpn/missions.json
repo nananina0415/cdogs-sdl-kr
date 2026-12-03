@@ -1,7 +1,7 @@
 {
 	"Missions": [{
-		"Title": "The gardens",
-		"Description": "Having arrived at the mansion where your friend was employed you will now need to determine what is going on.",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_01",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_01",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
@@ -12,7 +12,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Take a stroll through the garden...",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_02",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -72,8 +72,8 @@
 		}
 	},
 	{
-		"Title": "Cleanse the gardens",
-		"Description": "A chill runs down your spine after what you just witnessed. Some things are best left buried and corpses definitely belong in that category. Good thing you have more weapons in the car! As you are loading up you hear screams nearby...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_02",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_03",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
@@ -84,7 +84,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Rid the earth of this unholy menace",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_04",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 25,
@@ -147,8 +147,8 @@
 		}
 	},
 	{
-		"Title": "The entrance hall",
-		"Description": "Gritting your teeth, you enter the mansion proper. You are determined to see this through to the end, come what may. You remember the cut-off message on your machine and hurriedly push further thoughts about that from your mind. There is always hope...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_03",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_05",
 		"Type": "Classic",
 		"Width": 36,
 		"Height": 36,
@@ -159,7 +159,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Have a look around...",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_06",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -246,8 +246,8 @@
 		}
 	},
 	{
-		"Title": "A clue?",
-		"Description": "Your psyche is reeling from your experiences. You promise yourself to burn these clothes, new suit or not, should you have the luxury to worry about such things ever again. As despair sets in you stumble upon some offices. Maybe there is something here?",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_04",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_07",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
@@ -258,7 +258,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Search for clues",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_08",
 			"Type": "Collect",
 			"Pickup": "paper",
 			"Count": 3,
@@ -351,8 +351,8 @@
 		}
 	},
 	{
-		"Title": "Revelations",
-		"Description": "Your pulse is racing as you skim through the documents you found. Apparently the team had made some real progress in their research into the aging process. Some new experiments had been initiated in the basement laboratories...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_05",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_09",
 		"Type": "Classic",
 		"Width": 32,
 		"Height": 64,
@@ -363,7 +363,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Find a way into the basement",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_10",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -456,8 +456,8 @@
 		}
 	},
 	{
-		"Title": "The basement",
-		"Description": "The basement. You ignore the instinct to flee as you edge down the stairs. That's the reptile brain talking, you have a duty - an objective to accomplish!",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_06",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_11",
 		"Type": "Classic",
 		"Width": 32,
 		"Height": 64,
@@ -468,7 +468,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "alien",
 		"Objectives": [{
-			"Description": "Search the basement",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_12",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -476,7 +476,7 @@
 			"Flags": 8
 		},
 		{
-			"Description": "Clues!",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_13",
 			"Type": "Collect",
 			"Pickup": "folder",
 			"Count": 1,
@@ -484,7 +484,7 @@
 			"Flags": 5
 		},
 		{
-			"Description": "Clues!",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_14",
 			"Type": "Collect",
 			"Pickup": "blueprint",
 			"Count": 1,
@@ -492,7 +492,7 @@
 			"Flags": 5
 		},
 		{
-			"Description": "Clues!",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_15",
 			"Type": "Collect",
 			"Pickup": "disk1",
 			"Count": 2,
@@ -582,8 +582,8 @@
 		}
 	},
 	{
-		"Title": "The experiment logs",
-		"Description": "You have found references to an experiment log. Apparently everything about everything is stored...on computer media of some sort. Grimly you set off in search...if anything gets in your way, well, too bad for them...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_07",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_16",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 32,
@@ -594,7 +594,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "alien",
 		"Objectives": [{
-			"Description": "Find the log",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_17",
 			"Type": "Collect",
 			"Pickup": "cd",
 			"Count": 1,
@@ -602,7 +602,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Nope, just a Windows NT CD...",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_18",
 			"Type": "Collect",
 			"Pickup": "cd",
 			"Count": 10,
@@ -610,7 +610,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Nope, just dirty pictures...",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_19",
 			"Type": "Collect",
 			"Pickup": "disk3",
 			"Count": 2,
@@ -618,7 +618,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Nope, a copy of Tetris",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_20",
 			"Type": "Collect",
 			"Pickup": "disk1",
 			"Count": 1,
@@ -626,7 +626,7 @@
 			"Flags": 5
 		},
 		{
-			"Description": "Cool! A Calvin and Hobbes screensaver!",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_21",
 			"Type": "Collect",
 			"Pickup": "disk2",
 			"Count": 1,
@@ -720,8 +720,8 @@
 		}
 	},
 	{
-		"Title": "Sophie?",
-		"Description": "Wiping the sweat - and other liquids - off your fingers you sit down in front of a computer with your newfound prize. Suddenly an achingly familiar voice is heard. A woman screaming for help...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_08",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_22",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
@@ -732,7 +732,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "blast",
 		"Objectives": [{
-			"Description": "Save Sophie!",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_23",
 			"Type": "Rescue",
 			"Index": 10,
 			"Count": 1,
@@ -826,8 +826,8 @@
 		}
 	},
 	{
-		"Title": "Progress is made",
-		"Description": "Having rescued your friend from the clutches of the devil-spawn creatures you feel new resolve fill your weary body. As Sophie's nimble fingers fly over the keyboard searching for information you decide to do some work of your own...thanks to Sophie you know have additional weaponry as well.",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_09",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_24",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
@@ -838,7 +838,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "blast",
 		"Objectives": [{
-			"Description": "Purge!",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_25",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 30,
@@ -846,7 +846,7 @@
 			"Flags": 9
 		},
 		{
-			"Description": "Blueprints of the mansion...could come in handy",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_26",
 			"Type": "Collect",
 			"Pickup": "blueprint",
 			"Count": 1,
@@ -936,8 +936,8 @@
 		}
 	},
 	{
-		"Title": "More basements?",
-		"Description": "Sophie tells you that the CD contains no information about the new series of experiments in the lower basements. You stifle a groan as you realize what this means...deeper, darker basements. At least Sophie hasn't been killed by some big guy with an axe or something like that...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_10",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_27",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
@@ -948,7 +948,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "blast",
 		"Objectives": [{
-			"Description": "Search the lower basements",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_28",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -956,7 +956,7 @@
 			"Flags": 8
 		},
 		{
-			"Description": "Find records of the experiment",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_29",
 			"Type": "Collect",
 			"Pickup": "folder",
 			"Count": 1,
@@ -1055,8 +1055,8 @@
 		}
 	},
 	{
-		"Title": "Truth revealed",
-		"Description": "You realize the news are bad almost immediately. These are official government documents. Deep top secret shit indeed. This is bad. This is worse than bad. And to make matters worse you hear steps in the stairs...from downstairs!",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_11",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_30",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
@@ -1067,7 +1067,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "blast",
 		"Objectives": [{
-			"Description": "Eliminate the threat",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_31",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 8,
@@ -1075,7 +1075,7 @@
 			"Flags": 9
 		},
 		{
-			"Description": "More proof!",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_32",
 			"Type": "Collect",
 			"Pickup": "folder",
 			"Count": 2,
@@ -1178,8 +1178,8 @@
 		}
 	},
 	{
-		"Title": "Only forward...",
-		"Description": "Bad news first: those were definitely black ops wetwork personnel...high stakes and major players in other words. The documents you are reading do however indicate that this is the work of a renegade faction...probably quite illegal...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_12",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_33",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
@@ -1190,7 +1190,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "blast",
 		"Objectives": [{
-			"Description": "Search the laboratories",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_34",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -1198,7 +1198,7 @@
 			"Flags": 8
 		},
 		{
-			"Description": "Find some hard evidence",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_35",
 			"Type": "Collect",
 			"Pickup": "folder",
 			"Count": 2,
@@ -1206,7 +1206,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "One of those scientist bastards got what he deserved!",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_36",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 2,
@@ -1306,8 +1306,8 @@
 		}
 	},
 	{
-		"Title": "Fresh meat...",
-		"Description": "As you reach the inner laboratory you realize with a sickening feeling that you are facing Sophie's former colleagues...now newly undead. Their skins still retain some traces of the newly lost life...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_13",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_37",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
@@ -1318,7 +1318,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "blast",
 		"Objectives": [{
-			"Description": "Lay these poor souls to rest",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_38",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 19,
@@ -1418,8 +1418,8 @@
 		}
 	},
 	{
-		"Title": "They are truly mad...",
-		"Description": "As the last of the newly resurrected zombies find peace at your hands you hear manic laughter and a closing door. A low-keyed hum is suddenly everywhere...whatever they are up to is bound to be bad...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_14",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_39",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 48,
@@ -1430,7 +1430,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "blast",
 		"Objectives": [{
-			"Description": "Destroy all laboratory equipment",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_40",
 			"Type": "Destroy",
 			"MapObject": "table_lab",
 			"Count": 9,
@@ -1438,7 +1438,7 @@
 			"Flags": 8
 		},
 		{
-			"Description": "Die, you scum!",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_41",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 4,
@@ -1531,8 +1531,8 @@
 		}
 	},
 	{
-		"Title": "Uh-oh...",
-		"Description": "You got to the equipment a little too late. Something new slithered into the hallway just as you entered the last laboratory. You vaguely recall something Sophie mentioned about clones...there were several classes or something...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_15",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_42",
 		"Type": "Classic",
 		"Width": 32,
 		"Height": 32,
@@ -1543,7 +1543,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "blast",
 		"Objectives": [{
-			"Description": "Destroy the clones",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_43",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 5,
@@ -1632,8 +1632,8 @@
 		}
 	},
 	{
-		"Title": "The trouble with clones is that there are always more...",
-		"Description": "Yes, now you recall...there were A, B and C clones. You don't know which those were, nor which these are...not that you care much...hmm, these seem fireproof though...",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_16",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_44",
 		"Type": "Classic",
 		"Width": 32,
 		"Height": 32,
@@ -1644,7 +1644,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "blast",
 		"Objectives": [{
-			"Description": "Destroy the clones",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_45",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 3,
@@ -1727,8 +1727,8 @@
 		}
 	},
 	{
-		"Title": "The clone that wouldn't go away...",
-		"Description": "This last clone just will not stop! It pursues you still and nothing you have will even dent it...you hear Sophie shouting somewhere...something about sunlight...isn't there a skylight here somewhere?",
+		"Title": "@cdogs:ZOMBIE_MISSIONS_TITLE_17",
+		"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_46",
 		"Type": "Classic",
 		"Width": 32,
 		"Height": 64,
@@ -1739,7 +1739,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "alien",
 		"Objectives": [{
-			"Description": "Destroy the C clone",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_47",
 			"Type": "Rescue",
 			"Index": 35,
 			"Count": 1,
@@ -1747,7 +1747,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Find the skylight and think of something...",
+			"Description": "@cdogs:ZOMBIE_MISSIONS_DESCRIPTION_48",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,

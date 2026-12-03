@@ -27,6 +27,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "equip_menu.h"
+#include <cdogs/text.h>
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 
@@ -38,10 +40,10 @@
 
 #include "material.h"
 
-#define NO_GUN_LABEL "(None)"
-#define AMMO_LABEL "Ammo..."
-#define UTIL_LABEL "Utilities..."
-#define END_MENU_LABEL "(End)"
+#define NO_GUN_LABEL TXT_EQUIP_MENU_NONE
+#define AMMO_LABEL TXT_EQUIP_MENU_AMMO
+#define UTIL_LABEL TXT_EQUIP_MENU_UTILITIES
+#define END_MENU_LABEL TXT_EQUIP_MENU_END
 #define EQUIP_MENU_WIDTH 80
 #define EQUIP_MENU_SLOT_HEIGHT 40
 #define UTIL_MENU_SLOT_HEIGHT 12
@@ -204,13 +206,13 @@ static void DrawEquipSlot(
 			ALIGN_CENTER, ALIGN_START, svec2i(EQUIP_MENU_WIDTH / 2, FontH()),
 			svec2i(2, 2), selected ? colorGray : colorDarkGray};
 		char buf[256];
-		sprintf(buf, "$%d", pData->guns[slot]->Price);
+		sprintf(buf, TXT_EQUIP_MENU_FORMAT, pData->guns[slot]->Price);
 		FontStrOpt(buf, svec2i_add(pos, svec2i(0, FontH() + 2)), foptsP);
 	}
 
 	y += h - FontH() - 1;
 	const char *gunName =
-		pData->guns[slot] ? pData->guns[slot]->name : NO_GUN_LABEL;
+		pData->guns[slot] ? TextItemName(pData->guns[slot]->name) : NO_GUN_LABEL;
 	const FontOpts fopts2 = {
 		align, ALIGN_START, svec2i(EQUIP_MENU_WIDTH / 2, FontH()),
 		svec2i(3, 0), color};
@@ -257,19 +259,19 @@ static void DrawEquipMenu(
 					ALIGN_START, ALIGN_START, svec2i_zero(), svec2i_zero(),
 					costDiff > 0 ? colorRed : colorGreen};
 				char buf[256];
-				sprintf(buf, "%s%d", costDiff < 0 ? "+" : "", -costDiff);
+				sprintf(buf, TXT_EQUIP_MENU_FORMAT_2, costDiff < 0 ? TXT_EQUIP_MENU_FORMAT_3 : "", -costDiff);
 				FontStrOpt(buf, fpos, foptsD);
 			}
 		}
 	}
 
-	DrawEquipSlot(d, g, 0, "I", svec2i(pos.x, y), ALIGN_START);
+	DrawEquipSlot(d, g, 0, TXT_EQUIP_MENU_I, svec2i(pos.x, y), ALIGN_START);
 	DrawEquipSlot(
-		d, g, 1, "II", svec2i(pos.x + EQUIP_MENU_WIDTH / 2, y), ALIGN_END);
+		d, g, 1, TXT_EQUIP_MENU_II, svec2i(pos.x + EQUIP_MENU_WIDTH / 2, y), ALIGN_END);
 	y += h;
-	DrawEquipSlot(d, g, MELEE_SLOT, "Melee", svec2i(pos.x, y), ALIGN_START);
+	DrawEquipSlot(d, g, MELEE_SLOT, TXT_EQUIP_MENU_MELEE, svec2i(pos.x, y), ALIGN_START);
 	DrawEquipSlot(
-		d, g, 3, "Bombs", svec2i(pos.x + EQUIP_MENU_WIDTH / 2, y), ALIGN_END);
+		d, g, 3, TXT_EQUIP_MENU_BOMBS, svec2i(pos.x + EQUIP_MENU_WIDTH / 2, y), ALIGN_END);
 	y += h + 8;
 	if (d->ammoSlot >= 0)
 	{
@@ -518,7 +520,7 @@ void EquipMenuCreate(
 	menu->display.Dir = DIRECTION_DOWN;
 	menu->PlayerUID = playerUID;
 	PlayerData *pData = PlayerDataGetByUID(playerUID);
-	menu->Cash = AnimatedCounterNew("Cash: $", pData->Totals.Score);
+	menu->Cash = AnimatedCounterNew(TXT_EQUIP_MENU_CASH, pData->Totals.Score);
 	menu->Cash.incRatio = 0.2f;
 	menu->slotBGSprites =
 		PicManagerGetSprites(&gPicManager, "hud/gun_slot_bg");

@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "They are destroying our base!",
-		"Description": "All of a sudden aliens started popping out of nowhere all over the place. Fortunately they seem quite disorganized or we would surely have lost the base by now. We must eliminate this attacking force, though...",
+		"Title": "@cdogs:BEM_MISSIONS_TITLE_01",
+		"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_01",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Defeat the attack",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_02",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -137,15 +137,15 @@
 		}
 	},
 	{
-		"Title": "What are they up to now?",
-		"Description": "Now the goggle-eyes are rampaging through a suburb! They are killing innocent civilians for no reason...we have got to stop them!",
+		"Title": "@cdogs:BEM_MISSIONS_TITLE_02",
+		"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_03",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Eliminate the monsters",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_04",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -281,15 +281,15 @@
 		}
 	},
 	{
-		"Title": "Rescue threatened scientists",
-		"Description": "There may be some fiendish plot behind this madness after all. Our foes are attacking a little known laboratory doing research on our big-eyed opponents. The other attacks may have been diversions. Still, you never know with these critters. Enough already, we must save the staff...",
+		"Title": "@cdogs:BEM_MISSIONS_TITLE_03",
+		"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_05",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Eradicate the attacking force",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_06",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 25,
@@ -423,15 +423,15 @@
 		}
 	},
 	{
-		"Title": "Enough is enough!",
-		"Description": "We are now in a position where we may repay the B.E.M.s for their actions. We have uncovered a B.E.M. ship carrying an arsenal of rockets which they are probably planning to unleash on us at the earliest moment possible. Now, wouldn't it be nice if they were to detonate onboard instead?",
+		"Title": "@cdogs:BEM_MISSIONS_TITLE_04",
+		"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_07",
 		"Type": "Classic",
 		"Width": 30,
 		"Height": 64,
 		"ExitStyle": "hazard",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "Blow up the rockets",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_08",
 			"Type": "Destroy",
 			"MapObject": "rocket",
 			"Count": 20,
@@ -568,15 +568,15 @@
 		}
 	},
 	{
-		"Title": "They are robbing a BANK???",
-		"Description": "They never cease to amaze me. Now they are robbing banks too...the shrink department guys think it may be something they have picked up from television broadcasts...you know, the archetypical bad guy so to speak. Anyway, we can't have bubble-eyes stealing citizens' savings, can we?",
+		"Title": "@cdogs:BEM_MISSIONS_TITLE_05",
+		"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_09",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 32,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Fend off the \"bank-robbers from space\"",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_10",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 25,
@@ -584,7 +584,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Safeguard any loot you come across",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_11",
 			"Type": "Collect",
 			"Pickup": "sack",
 			"Count": 6,
@@ -712,15 +712,15 @@
 		}
 	},
 	{
-		"Title": "Retrieve the stolen money",
-		"Description": "Despite your valiant, and ultimately successful, efforts, the buggers took off with a considerable amount of dough. Now, the city can do without that kind of strain on the treasury...soooo...we will just have to retrieve the funds won't we?",
+		"Title": "@cdogs:BEM_MISSIONS_TITLE_06",
+		"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_12",
 		"Type": "Classic",
 		"Width": 32,
 		"Height": 64,
 		"ExitStyle": "hazard",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "Find as much money as possible",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_13",
 			"Type": "Collect",
 			"Pickup": "sack",
 			"Count": 32,
@@ -857,15 +857,15 @@
 		}
 	},
 	{
-		"Title": "On the offensive...",
-		"Description": "Okeeey...our top minds have come up with a plan to put an end to this nonsense. These B.E.M. fellows, they're highly hierarchical you see...so we take out the head and the body crumbles, see? You don't? Well, shut up and follow orders then, will'ya?",
+		"Title": "@cdogs:BEM_MISSIONS_TITLE_07",
+		"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_14",
 		"Type": "Classic",
 		"Width": 32,
 		"Height": 64,
 		"ExitStyle": "hazard",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "Steal B.E.M. technology",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_15",
 			"Type": "Collect",
 			"Pickup": "pci_card",
 			"Count": 5,
@@ -873,7 +873,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Any gadget may prove helpful...",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_16",
 			"Type": "Collect",
 			"Pickup": "holo",
 			"Count": 2,
@@ -881,7 +881,7 @@
 			"Flags": 5
 		},
 		{
-			"Description": "Data files are good, too",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_17",
 			"Type": "Collect",
 			"Pickup": "disk2",
 			"Count": 5,
@@ -889,7 +889,7 @@
 			"Flags": 5
 		},
 		{
-			"Description": "Blueprints are a great help!",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_18",
 			"Type": "Collect",
 			"Pickup": "blueprint",
 			"Count": 2,
@@ -1026,15 +1026,15 @@
 		}
 	},
 	{
-		"Title": "Board and seize an enemy vessel",
-		"Description": "The B.E.M. scout vessel 'Har-Har-Har' - they must be doing this just to taunt us I'm sure - is vulnerable to a quick assault by a small elite force...hey, come back here...no, you may go to the bathroom afterwards!",
+		"Title": "@cdogs:BEM_MISSIONS_TITLE_08",
+		"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_19",
 		"Type": "Classic",
 		"Width": 32,
 		"Height": 64,
 		"ExitStyle": "hazard",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "Eliminate the crew members",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_20",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 30,
@@ -1042,7 +1042,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Seize the remote to the bridge controls",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_21",
 			"Type": "Collect",
 			"Pickup": "radio",
 			"Count": 1,
@@ -1173,15 +1173,15 @@
 		}
 	},
 	{
-		"Title": "Mister Congeniality he\/she\/it ain't...",
-		"Description": "Actually, that remote was for the self-destruction mechanism, but you'd only have been nervous had you known. What's with the sour faces? It ended well, didn't it? Anyway, I've got a treat for you. You have been chosen to put an end to this conflict by nailing the head S.O.B. itself!",
+		"Title": "@cdogs:BEM_MISSIONS_TITLE_09",
+		"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_22",
 		"Type": "Classic",
 		"Width": 24,
 		"Height": 24,
 		"ExitStyle": "hazard",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "Kill the Big Bug-Eye!",
+			"Description": "@cdogs:BEM_MISSIONS_DESCRIPTION_23",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,

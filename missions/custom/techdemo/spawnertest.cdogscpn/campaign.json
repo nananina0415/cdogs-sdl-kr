@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Spawner Test",
+	"Title": "@cdogs:SPAWNERTEST_CAMPAIGN_TITLE_01",
 	"Author": "Cong",
-	"Description": "Testing some spawners",
+	"Description": "@cdogs:SPAWNERTEST_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": true,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": true,

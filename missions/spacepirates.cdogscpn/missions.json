@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "Defense of the Prodigy IV",
-		"Description": "Defeat the attackers. Also, it's your duty to find out more about the unknown ship.",
+		"Title": "@cdogs:SPACEPIRATES_MISSIONS_TITLE_01",
+		"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 33,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Defeat the attackers!",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_02",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 16,
@@ -16,7 +16,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Get information from hologram chat.",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_03",
 			"Type": "Collect",
 			"Pickup": "holo",
 			"Count": 1,
@@ -24,7 +24,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Better grab the engine keychain...",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_04",
 			"Type": "Collect",
 			"Pickup": "chip3",
 			"Count": 1,
@@ -554,15 +554,15 @@
 		}]
 	},
 	{
-		"Title": "Pirate ship beaming deck",
-		"Description": "Antares III warns you: Those are pirates, selling their prisoners as slaves. Since they got three of your crew members, you decide to pay them a visit and beam up into their ship...",
+		"Title": "@cdogs:SPACEPIRATES_MISSIONS_TITLE_02",
+		"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_05",
 		"Type": "Classic",
 		"Width": 41,
 		"Height": 25,
 		"ExitStyle": "plate",
 		"KeyStyle": "dungeon",
 		"Objectives": [{
-			"Description": "Get rid of the cyborg guards!",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_06",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 3,
@@ -570,7 +570,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Find the switch to the bridge.",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_07",
 			"Type": "Collect",
 			"Pickup": "radio",
 			"Count": 1,
@@ -578,7 +578,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "They will never sit in peace again!",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_08",
 			"Type": "Destroy",
 			"MapObject": "chair",
 			"Count": 1,
@@ -684,15 +684,15 @@
 		}
 	},
 	{
-		"Title": "The bridge",
-		"Description": "You enter the bridge. Now it is important to distract the pirates by destroying their stuff. It may help that you found some new weapon: the needler",
+		"Title": "@cdogs:SPACEPIRATES_MISSIONS_TITLE_03",
+		"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_09",
 		"Type": "Classic",
 		"Width": 42,
 		"Height": 41,
 		"ExitStyle": "plate",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Kill 3 of their main officers!",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_10",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 5,
@@ -700,7 +700,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy some security cams...",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_11",
 			"Type": "Destroy",
 			"MapObject": "column",
 			"Count": 9,
@@ -708,7 +708,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Smash some computers!",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_12",
 			"Type": "Destroy",
 			"MapObject": "terminal",
 			"Count": 4,
@@ -820,15 +820,15 @@
 		}
 	},
 	{
-		"Title": "The pirate king",
-		"Description": "As you enter a room, you hear a voice \"You'll never make it alive from my ship!\" That's your chance to take out the captain!",
+		"Title": "@cdogs:SPACEPIRATES_MISSIONS_TITLE_04",
+		"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_13",
 		"Type": "Static",
 		"Width": 33,
 		"Height": 29,
 		"ExitStyle": "plate",
 		"KeyStyle": "dungeon",
 		"Objectives": [{
-			"Description": "Finish him!",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_14",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -1057,15 +1057,15 @@
 		}]
 	},
 	{
-		"Title": "To the rescue",
-		"Description": "Get your team members out of there. You already freed two, so that's one to go.",
+		"Title": "@cdogs:SPACEPIRATES_MISSIONS_TITLE_05",
+		"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_15",
 		"Type": "Static",
 		"Width": 42,
 		"Height": 35,
 		"ExitStyle": "plate",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Rescue sergeant Grenn",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_16",
 			"Type": "Rescue",
 			"Index": 17,
 			"Count": 1,
@@ -1073,7 +1073,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Rig their ship by stealing an important device.",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_17",
 			"Type": "Collect",
 			"Pickup": "circuit",
 			"Count": 1,
@@ -1081,7 +1081,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Waste the guards!",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_18",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 16,
@@ -1471,8 +1471,8 @@
 		}]
 	},
 	{
-		"Title": "The escape",
-		"Description": "It seems, the pirates have realized that they have no chance, so they are trying to go out with you. Get out there fast!",
+		"Title": "@cdogs:SPACEPIRATES_MISSIONS_TITLE_06",
+		"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_19",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 48,
@@ -1578,15 +1578,15 @@
 		}
 	},
 	{
-		"Title": "Xurion pt. 1",
-		"Description": "You aren't finished, yet. Two crew members already got sold to Xurian slavers and you must go after them!",
+		"Title": "@cdogs:SPACEPIRATES_MISSIONS_TITLE_07",
+		"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_20",
 		"Type": "Classic",
 		"Width": 36,
 		"Height": 42,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Check the perimeter",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_21",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 20,
@@ -1594,7 +1594,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Better destroy those predator alien pods...",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_22",
 			"Type": "Destroy",
 			"MapObject": "egg",
 			"Count": 2,
@@ -1602,7 +1602,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Kill the slaver guards",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_23",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -1720,15 +1720,15 @@
 		}
 	},
 	{
-		"Title": "Xurion pt. 2",
-		"Description": "To free your crew members, more information about the terrain is required. Find maps or geospatial data.",
+		"Title": "@cdogs:SPACEPIRATES_MISSIONS_TITLE_08",
+		"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_24",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 55,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Find maps",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_25",
 			"Type": "Collect",
 			"Pickup": "starmap",
 			"Count": 3,
@@ -1736,7 +1736,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Find a geolocator",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_26",
 			"Type": "Collect",
 			"Pickup": "radio2",
 			"Count": 2,
@@ -1744,7 +1744,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Find navigational data",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_27",
 			"Type": "Collect",
 			"Pickup": "chip2",
 			"Count": 5,
@@ -1752,7 +1752,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Waste more enemies",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_28",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 15,
@@ -1876,15 +1876,15 @@
 		}
 	},
 	{
-		"Title": "Xurion pt. 3",
-		"Description": "You got into the slaver base, but it looks your crew members already freed themselves. Just wipe out the remaining slavers and destroy their weaponry.",
+		"Title": "@cdogs:SPACEPIRATES_MISSIONS_TITLE_09",
+		"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_29",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "Kill the slavers",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_30",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 25,
@@ -1892,7 +1892,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy their weapons",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_31",
 			"Type": "Destroy",
 			"MapObject": "rocket",
 			"Count": 10,
@@ -2169,15 +2169,15 @@
 		}]
 	},
 	{
-		"Title": "Till you drop",
-		"Description": "You have a little party, awaiting shore leave...",
+		"Title": "@cdogs:SPACEPIRATES_MISSIONS_TITLE_10",
+		"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_32",
 		"Type": "Static",
 		"Width": 33,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Your last chance to collect points... err I mean stuff.",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_33",
 			"Type": "Collect",
 			"Pickup": "bottle_orange",
 			"Count": 11,
@@ -2185,7 +2185,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Nice music.",
+			"Description": "@cdogs:SPACEPIRATES_MISSIONS_DESCRIPTION_34",
 			"Type": "Collect",
 			"Pickup": "bd",
 			"Count": 4,

@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "events.h"
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 #include <stdlib.h>
@@ -497,21 +498,21 @@ void InputGetButtonNameColor(
 			strcpy(buf, "down");
 			return;
 		case CMD_BUTTON1:
-			strcpy(buf, "A");
+			strcpy(buf, TXT_EVENTS_A);
 			return;
 		case CMD_BUTTON2:
-			strcpy(buf, "B");
+			strcpy(buf, TXT_EVENTS_B);
 			return;
 		case CMD_GRENADE:
 			*color = colorGray;
-			strcpy(buf, "R");
+			strcpy(buf, TXT_EVENTS_R);
 			return;
 		case CMD_MAP:
 			*color = colorGray;
-			strcpy(buf, "L");
+			strcpy(buf, TXT_EVENTS_L);
 			return;
 		case CMD_ESC:
-			strcpy(buf, "SELECT");
+			strcpy(buf, TXT_EVENTS_SELECT);
 			return;
 		default:
 			CASSERT(false, "unknown button");

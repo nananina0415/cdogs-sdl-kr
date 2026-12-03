@@ -27,6 +27,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "ammo_menu.h"
+#include <cdogs/text.h>
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 
@@ -329,7 +331,7 @@ static void DrawAmmoMenuItem(
 			true,
 			canSell ? (sellSelected ? colorRed : colorMaroon) : colorGray,
 			SDL_FLIP_NONE);
-		FontStrOpt("Sell", sellPos, foptsSell);
+		FontStrOpt(TXT_AMMO_MENU_SELL, sellPos, foptsSell);
 
 		x -= BUTTON_BG_W + 3;
 		const bool buySelected =
@@ -345,7 +347,7 @@ static void DrawAmmoMenuItem(
 			true,
 			canBuy ? (buySelected ? colorGreen : colorOfficeGreen) : colorGray,
 			SDL_FLIP_NONE);
-		FontStrOpt("Buy", buyPos, foptsBuy);
+		FontStrOpt(TXT_AMMO_MENU_BUY, buyPos, foptsBuy);
 	}
 
 	y = bgPos.y;
@@ -355,7 +357,7 @@ static void DrawAmmoMenuItem(
 		ALIGN_START, ALIGN_START, bgSize, svec2i(2, 2), color};
 
 	// Name
-	FontStrOpt(a ? a->Name : "Back", svec2i(x, y), fopts);
+	FontStrOpt(a ? TextItemName(a->Name) : TXT_AMMO_MENU_BACK, svec2i(x, y), fopts);
 
 	// Price
 	if (a && a->Price > 0)
@@ -364,7 +366,7 @@ static void DrawAmmoMenuItem(
 			ALIGN_END, ALIGN_START, bgSize, svec2i(8, 2),
 			enabled ? (selected ? colorRed : colorGray) : colorDarkGray};
 		char buf[256];
-		sprintf(buf, "$%d", a->Price);
+		sprintf(buf, TXT_AMMO_MENU_FORMAT, a->Price);
 		FontStrOpt(buf, svec2i(x, y), foptsP);
 	}
 
@@ -388,11 +390,11 @@ static void DrawAmmoMenuItem(
 		char buf[256];
 		if (a->Max > 0)
 		{
-			sprintf(buf, "%d/%d", ammoAmount, a->Max);
+			sprintf(buf, TXT_AMMO_MENU_FORMAT_2, ammoAmount, a->Max);
 		}
 		else
 		{
-			sprintf(buf, "%d", ammoAmount);
+			sprintf(buf, TXT_AMMO_MENU_FORMAT_3, ammoAmount);
 		}
 		const FontOpts foptsA = {
 			ALIGN_END, ALIGN_START, bgSize, svec2i(8, 2), color};

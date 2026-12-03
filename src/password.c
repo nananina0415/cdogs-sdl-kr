@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "password.h"
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 #include <stdio.h>
@@ -85,7 +86,7 @@ static void MenuCreateLevelSelect(
 {
 	const Mission *m = CArrayGet(&co->Setting.Missions, i);
 	char buf[CDOGS_FILENAME_MAX];
-	sprintf(buf, "%d: %s", i + 1, m->Title);
+	sprintf(buf, TXT_PASSWORD_FORMAT, i + 1, m->Title);
 	menu_t *l = MenuCreateReturn(buf, i);
 	MenuAddSubmenu(levelSelect, l);
 }
@@ -103,11 +104,11 @@ static void MenuCreateStart(LevelSelectionData *data)
 		data->save->NextMission < (int)gCampaign.Setting.Missions.size;
 	if (canContinue)
 	{
-		sprintf(buf, "Continue (Mission %d)", data->save->NextMission + 1);
+		sprintf(buf, TXT_PASSWORD_CONTINUE_MISSION, data->save->NextMission + 1);
 	}
 	else
 	{
-		strcpy(buf, "Continue");
+		strcpy(buf, TXT_PASSWORD_CONTINUE);
 	}
 	menu_t *menuContinue = MenuCreateReturn(buf, RETURN_CODE_CONTINUE);
 	menuContinue->isDisabled = !canContinue;
@@ -115,7 +116,7 @@ static void MenuCreateStart(LevelSelectionData *data)
 
 	// Create level select menus
 	menu_t *levelSelect = MenuCreateNormal(
-		"Level select...", "Select Level", MENU_TYPE_NORMAL, 0);
+		TXT_PASSWORD_LEVEL_SELECT, TXT_PASSWORD_SELECT_LEVEL, MENU_TYPE_NORMAL, 0);
 	levelSelect->u.normal.maxItems = 20;
 	if (data->save)
 	{
@@ -144,11 +145,11 @@ static void MenuCreateStart(LevelSelectionData *data)
 	MenuAddSubmenu(ms->root, levelSelect);
 
 	MenuAddSubmenu(
-		ms->root, MenuCreateReturn("Start campaign", RETURN_CODE_START));
+		ms->root, MenuCreateReturn(TXT_PASSWORD_START_CAMPAIGN, RETURN_CODE_START));
 
 	data->hData = HighScoresDataLoad(&gCampaign, &gGraphicsDevice);
 	menu_t *highScoresMenu = MenuCreateCustom(
-		"High Scores", HighScoresDrawFunc, NULL, &data->hData);
+		TXT_PASSWORD_HIGH_SCORES, HighScoresDrawFunc, NULL, &data->hData);
 	highScoresMenu->isDisabled = data->hData.scores.size == 0;
 	MenuAddSubmenu(ms->root, highScoresMenu);
 

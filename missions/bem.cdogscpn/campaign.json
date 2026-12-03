@@ -1,8 +1,8 @@
 {
 	"Version": 15,
-	"Title": "Bug-Eyed Monsters",
+	"Title": "@cdogs:BEM_CAMPAIGN_TITLE_01",
 	"Author": "Ronny Wester",
-	"Description": "These irrational foes pop up now and again. Unpredictable and vicious, their primary goal seems to be to make a nuisance of themselves rather than actually attaining any specific goals.",
+	"Description": "@cdogs:BEM_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

@@ -36,6 +36,7 @@
 #include "pic_manager.h"
 #include <cdogs/sys_config.h>
 #include "weapon.h"
+#include "text.h"
 
 void AddIntPair(json_t *parent, const char *name, int number)
 {
@@ -222,6 +223,24 @@ void LoadStr(char **value, json_t *node, const char *name)
 char *GetString(const json_t *node, const char *name)
 {
 	return json_unescape(json_find_first_label(node, name)->child->text);
+}
+static char *CopyDisplayText(const json_t *value)
+{
+	char *raw = json_unescape(value->text);
+	char *text = TextCopyData(raw);
+	CFREE(raw);
+	return text;
+}
+char *GetDisplayText(const json_t *node, const char *name)
+{
+	return CopyDisplayText(json_find_first_label(node, name)->child);
+}
+void LoadDisplayText(char **value, json_t *node, const char *name)
+{
+	if (TryLoadValue(&node, name))
+	{
+		*value = CopyDisplayText(node);
+	}
 }
 void LoadSoundFromNode(Mix_Chunk **value, json_t *node, const char *name)
 {

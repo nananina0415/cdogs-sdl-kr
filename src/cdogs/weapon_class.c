@@ -191,7 +191,7 @@ static void LoadWeaponClass(WeaponClass *wc, json_t *node, const int version)
 	}
 
 	tmp = NULL;
-	LoadStr(&tmp, node, "Description");
+	LoadDisplayText(&tmp, node, "Description");
 	if (tmp != NULL)
 	{
 		CFREE(wc->Description);

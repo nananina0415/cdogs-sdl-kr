@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "Countermeasures",
-		"Description": "Fighting the robots makes no sense. Focus on obtaining data drives your coworkers left at their workplace. At least one of them probably contains a virus that can shut down the bots.",
+		"Title": "@cdogs:DEVHELL_MISSIONS_TITLE_01",
+		"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 64,
 		"Height": 53,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Collect the data drives",
+			"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_02",
 			"Type": "Collect",
 			"Pickup": "disk3",
 			"Count": 9,
@@ -16,7 +16,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "The Game.png",
+			"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_03",
 			"Type": "Collect",
 			"Pickup": "disk2",
 			"Count": 1,
@@ -24,7 +24,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Can't hurt to have the bot blueprints...",
+			"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_04",
 			"Type": "Collect",
 			"Pickup": "folder2",
 			"Count": 1,
@@ -525,15 +525,15 @@
 		}]
 	},
 	{
-		"Title": "Strange noises",
-		"Description": "The software doesn't disable the robots. Instead they disappear, as well as your coworkers. You hear a strange noise from the basement...",
+		"Title": "@cdogs:DEVHELL_MISSIONS_TITLE_02",
+		"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_05",
 		"Type": "Static",
 		"Width": 40,
 		"Height": 40,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Explore the basement",
+			"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_06",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -541,7 +541,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Defend yourself",
+			"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_07",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 9,
@@ -549,7 +549,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "What a weird device.",
+			"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_08",
 			"Type": "Collect",
 			"Pickup": "radio2",
 			"Count": 1,
@@ -910,15 +910,15 @@
 		}]
 	},
 	{
-		"Title": "Enter the portal",
-		"Description": "As it seems, you have opened a portal from hell in the server room. Since you're not willing to leave it open, you grab some guns and jump into it...",
+		"Title": "@cdogs:DEVHELL_MISSIONS_TITLE_03",
+		"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_09",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Defend yourself!",
+			"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_10",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -1019,15 +1019,15 @@
 		}
 	},
 	{
-		"Title": "The dimension linker",
-		"Description": "Turns out that those demons were planning an invasion, using the so called dimension linker. Better steal the linker from them.",
+		"Title": "@cdogs:DEVHELL_MISSIONS_TITLE_04",
+		"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_11",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Get the dimension linker!",
+			"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_12",
 			"Type": "Collect",
 			"Pickup": "radio2",
 			"Count": 1,
@@ -1130,15 +1130,15 @@
 		}
 	},
 	{
-		"Title": "There is always that one guy.",
-		"Description": "Out of the sudden, some kind of demon overlord grabs the device. Get it back!",
+		"Title": "@cdogs:DEVHELL_MISSIONS_TITLE_05",
+		"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_13",
 		"Type": "Static",
 		"Width": 24,
 		"Height": 24,
 		"ExitStyle": "plate",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Get the device from its cold, dead hands.",
+			"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_14",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -1276,15 +1276,15 @@
 		}]
 	},
 	{
-		"Title": "Strange noises",
-		"Description": "The portal is closed, the device is smashed, everything seems fine. Suddenly, bright schemes appear, shouting \"Nothing shall leave hell alive!\"",
+		"Title": "@cdogs:DEVHELL_MISSIONS_TITLE_06",
+		"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_15",
 		"Type": "Static",
 		"Width": 40,
 		"Height": 40,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Convince them otherwise!",
+			"Description": "@cdogs:DEVHELL_MISSIONS_DESCRIPTION_16",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 7,

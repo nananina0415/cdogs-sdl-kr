@@ -24,6 +24,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "briefing_screens.h"
+#include <cdogs/text_catalog.h>
 
 #include <cdogs/draw/draw.h>
 #include <cdogs/draw/draw_actor.h>
@@ -122,7 +123,7 @@ static GameLoopResult CampaignIntroUpdate(GameLoopData *data, LoopRunner *l)
 		LoopRunnerPush(
 			l,
 			ScreenLoading(
-				"Loading campaign...", true,
+				TXT_BRIEFING_SCREENS_LOADING_CAMPAIGN, true,
 				NumPlayersSelection(&gGraphicsDevice, &gEventHandlers), true));
 	}
 	return UPDATE_RESULT_OK;
@@ -141,7 +142,7 @@ static void CampaignIntroDraw(GameLoopData *data)
 	CMALLOC(buf, strlen(sData->c->Title) + strlen(sData->c->Author) + 16);
 	if (strlen(sData->c->Author))
 	{
-		sprintf(buf, "%s by %s", sData->c->Title, sData->c->Author);
+		sprintf(buf, TXT_BRIEFING_SCREENS_BY, sData->c->Title, sData->c->Author);
 	}
 	else
 	{
@@ -344,7 +345,7 @@ void MissionBriefingTitle(MissionBriefingData *mData,
     const struct MissionOptions *m, const int y) {
   CMALLOC(mData->Title, strlen(m->missionData->Title) + 32);
   sprintf(
-    mData->Title, "Mission %d: %s", m->index + 1,
+    mData->Title, TXT_BRIEFING_SCREENS_MISSION, m->index + 1,
     m->missionData->Title);
   mData->TitleOpts = FontOptsNew();
   mData->TitleOpts.HAlign = ALIGN_CENTER;
@@ -435,12 +436,12 @@ GameLoopData *ScreenMissionSummary(
 	// Use return code 0 for whether to continue the game
 	if (completed)
 	{
-		MenuAddSubmenu(mData->ms.root, MenuCreateReturn("Continue", 0));
+		MenuAddSubmenu(mData->ms.root, MenuCreateReturn(TXT_BRIEFING_SCREENS_CONTINUE, 0));
 	}
 	else
 	{
-		MenuAddSubmenu(mData->ms.root, MenuCreateReturn("Replay mission", 0));
-		MenuAddSubmenu(mData->ms.root, MenuCreateReturn("Back to menu", 1));
+		MenuAddSubmenu(mData->ms.root, MenuCreateReturn(TXT_BRIEFING_SCREENS_REPLAY_MISSION, 0));
+		MenuAddSubmenu(mData->ms.root, MenuCreateReturn(TXT_BRIEFING_SCREENS_BACK_TO_MENU, 1));
 	}
 	mData->ms.allowAborts = true;
 	MenuAddExitType(&mData->ms, MENU_TYPE_RETURN);
@@ -538,12 +539,12 @@ static void MissionSummaryOnEnter(GameLoopData *data)
 		if (accessBonus > 0)
 		{
 			mData->AccessBonus =
-				AnimatedCounterNew("Access bonus: ", accessBonus);
+				AnimatedCounterNew(TXT_BRIEFING_SCREENS_ACCESS_BONUS, accessBonus);
 		}
 		int seconds;
 		const int timeBonus = GetTimeBonus(mData->m, &seconds);
 		char buf[256];
-		sprintf(buf, "Time bonus: %d secs x 25 = ", seconds);
+		sprintf(buf, TXT_BRIEFING_SCREENS_TIME_BONUS_SECS_X_25, seconds);
 		mData->TimeBonus = AnimatedCounterNew(buf, timeBonus);
 	}
 
@@ -555,44 +556,44 @@ static void MissionSummaryOnEnter(GameLoopData *data)
 		continue;
 	}
 	mData->pDatas[idx].Pd = pd;
-	mData->pDatas[idx].Score = AnimatedCounterNew("Score: ", pd->Stats.Score);
-	mData->pDatas[idx].Total = AnimatedCounterNew("Total: ", pd->Totals.Score);
+	mData->pDatas[idx].Score = AnimatedCounterNew(TXT_BRIEFING_SCREENS_SCORE, pd->Stats.Score);
+	mData->pDatas[idx].Total = AnimatedCounterNew(TXT_BRIEFING_SCREENS_TOTAL, pd->Totals.Score);
 	mData->pDatas[idx].Time =
-		AnimatedCounterNew("Time: ", mData->m->time / FPS_FRAMELIMIT);
+		AnimatedCounterNew(TXT_BRIEFING_SCREENS_TIME, mData->m->time / FPS_FRAMELIMIT);
 	mData->pDatas[idx].TimeTotal = AnimatedCounterNew(
-		"Total Time: ", pd->Totals.TimeTicks / FPS_FRAMELIMIT);
+		TXT_BRIEFING_SCREENS_TOTAL_TIME, pd->Totals.TimeTicks / FPS_FRAMELIMIT);
 	if (pd->survived)
 	{
 		const int healthBonus = GetHealthBonus(pd);
 		if (healthBonus != 0)
 		{
 			mData->pDatas[idx].HealthResurrection =
-				AnimatedCounterNew("Health bonus: ", healthBonus);
+				AnimatedCounterNew(TXT_BRIEFING_SCREENS_HEALTH_BONUS, healthBonus);
 		}
 		const int resurrectionFee = GetResurrectionFee(pd);
 		if (resurrectionFee != 0)
 		{
 			mData->pDatas[idx].HealthResurrection =
-				AnimatedCounterNew("Resurrection fee: ", resurrectionFee);
+				AnimatedCounterNew(TXT_BRIEFING_SCREENS_RESURRECTION_FEE, resurrectionFee);
 		}
 
 		const int butcherPenalty = GetButcherPenalty(pd);
 		if (butcherPenalty != 0)
 		{
 			mData->pDatas[idx].ButcherNinjaFriendly =
-				AnimatedCounterNew("Butcher penalty: ", butcherPenalty);
+				AnimatedCounterNew(TXT_BRIEFING_SCREENS_BUTCHER_PENALTY, butcherPenalty);
 		}
 		const int ninjaBonus = GetNinjaBonus(pd);
 		if (ninjaBonus != 0)
 		{
 			mData->pDatas[idx].ButcherNinjaFriendly =
-				AnimatedCounterNew("Ninja bonus: ", ninjaBonus);
+				AnimatedCounterNew(TXT_BRIEFING_SCREENS_NINJA_BONUS, ninjaBonus);
 		}
 		const int friendlyBonus = GetFriendlyBonus(pd);
 		if (friendlyBonus != 0)
 		{
 			mData->pDatas[idx].ButcherNinjaFriendly =
-				AnimatedCounterNew("Friendly bonus: ", friendlyBonus);
+				AnimatedCounterNew(TXT_BRIEFING_SCREENS_FRIENDLY_BONUS, friendlyBonus);
 		}
 	}
 	idx++;
@@ -774,7 +775,7 @@ static void MissionSummaryMenuDraw(
 	// Objective completion text
 	char s[100];
 	sprintf(
-		s, "Objective %d: %d of %d, %d required", idx, o->done, o->Count,
+		s, TXT_BRIEFING_SCREENS_OBJECTIVE_OF_REQUIRED, idx, o->done, o->Count,
 		o->Required);
 	FontOpts opts = FontOptsNew();
 	opts.Area = g->cachedConfig.Res;
@@ -794,22 +795,22 @@ static void MissionSummaryMenuDraw(
 	if (!ObjectiveIsComplete(o))
 	{
 		opts.Mask = colorRed;
-		FontStrOpt("Failed", svec2i_zero(), opts);
+		FontStrOpt(TXT_BRIEFING_SCREENS_FAILED, svec2i_zero(), opts);
 	}
 	else if (ObjectiveIsPerfect(o) && AreAnySurvived())
 	{
 		opts.Mask = colorGreen;
 		char buf[16];
-		sprintf(buf, "Perfect: %d", PERFECT_BONUS);
+		sprintf(buf, TXT_BRIEFING_SCREENS_PERFECT, PERFECT_BONUS);
 		FontStrOpt(buf, svec2i_zero(), opts);
 	}
 	else if (ObjectiveIsRequired(o))
 	{
-		FontStrOpt("Done", svec2i_zero(), opts);
+		FontStrOpt(TXT_BRIEFING_SCREENS_DONE, svec2i_zero(), opts);
 	}
 	else
 	{
-		FontStrOpt("Bonus!", svec2i_zero(), opts);
+		FontStrOpt(TXT_BRIEFING_SCREENS_BONUS, svec2i_zero(), opts);
 	}
 
 	pos.y += 15;
@@ -877,11 +878,11 @@ static void DrawPlayerSummary(
 
 	if (data->Pd->survived)
 	{
-		FontStr("Completed mission", textPos);
+		FontStr(TXT_BRIEFING_SCREENS_COMPLETED_MISSION, textPos);
 	}
 	else
 	{
-		FontStrMask("Failed mission", textPos, colorRed);
+		FontStrMask(TXT_BRIEFING_SCREENS_FAILED_MISSION, textPos, colorRed);
 	}
 
 	textPos.y += 2 * FontH();
@@ -894,7 +895,7 @@ static void DrawPlayerSummary(
 	AnimatedCounterTimeDraw(&data->TimeTotal, textPos);
 	textPos.y += FontH();
 	sprintf(
-		s, "Missions: %d", data->Pd->missions + (data->Pd->survived ? 1 : 0));
+		s, TXT_BRIEFING_SCREENS_MISSIONS, data->Pd->missions + (data->Pd->survived ? 1 : 0));
 	FontStr(s, textPos);
 	textPos.y += FontH();
 

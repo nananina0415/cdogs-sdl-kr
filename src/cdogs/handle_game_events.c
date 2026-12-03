@@ -26,6 +26,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "handle_game_events.h"
+#include <cdogs/text.h>
+#include <cdogs/text_catalog.h>
 
 #include "actor_fire.h"
 #include "actor_placement.h"
@@ -274,7 +276,7 @@ static void HandleGameEvent(
 			s.u.AddParticle.Pos = a->Pos;
 			s.u.AddParticle.Z = BULLET_Z * Z_FACTOR;
 			s.u.AddParticle.DZ = 3;
-			sprintf(s.u.AddParticle.Text, "+%d", (int)e.u.Heal.Amount);
+			sprintf(s.u.AddParticle.Text, TXT_HANDLE_GAME_EVENTS_FORMAT, (int)e.u.Heal.Amount);
 			GameEventsEnqueue(&gGameEvents, s);
 		}
 	}
@@ -302,8 +304,8 @@ static void HandleGameEvent(
 			s.u.AddParticle.DZ = 10;
 			const Ammo *ammo = AmmoGetById(&gAmmo, e.u.AddAmmo.Ammo.Id);
 			sprintf(
-				s.u.AddParticle.Text, "+%d %s", (int)e.u.AddAmmo.Ammo.Amount,
-				ammo->Name);
+				s.u.AddParticle.Text, TXT_HANDLE_GAME_EVENTS_FORMAT_2, (int)e.u.AddAmmo.Ammo.Amount,
+				TextItemName(ammo->Name));
 			GameEventsEnqueue(&gGameEvents, s);
 		}
 	}
@@ -379,8 +381,8 @@ static void HandleGameEvent(
 			s.u.AddParticle.Z = BULLET_Z * Z_FACTOR;
 			s.u.AddParticle.DZ = 4;
 			sprintf(
-				s.u.AddParticle.Text, "+%d %s", (int)e.u.PlayerAddLives.Lives,
-				e.u.PlayerAddLives.Lives > 1 ? "Lives" : "Life");
+				s.u.AddParticle.Text, TXT_HANDLE_GAME_EVENTS_FORMAT_2, (int)e.u.PlayerAddLives.Lives,
+				e.u.PlayerAddLives.Lives > 1 ? TXT_HANDLE_GAME_EVENTS_LIVES : TXT_HANDLE_GAME_EVENTS_LIFE);
 			GameEventsEnqueue(&gGameEvents, s);
 		}
 	}
@@ -502,7 +504,7 @@ static void HandleGameEvent(
 			SoundPlay(sd, StrSound("objective_complete"));
 			if (camera != NULL)
 			{
-				HUDDisplayMessage(&camera->HUD, "Objective complete", 2000);
+				HUDDisplayMessage(&camera->HUD, TXT_HANDLE_GAME_EVENTS_OBJECTIVE_COMPLETE, 2000);
 			}
 		}
 		else if (prevDone == 0 && !ObjectiveIsRequired(o))
@@ -511,7 +513,7 @@ static void HandleGameEvent(
 			SoundPlay(sd, StrSound("hidden_objective"));
 			if (camera != NULL)
 			{
-				HUDDisplayMessage(&camera->HUD, "Hidden objective found", 2000);
+				HUDDisplayMessage(&camera->HUD, TXT_HANDLE_GAME_EVENTS_HIDDEN_OBJECTIVE_FOUND, 2000);
 			}
 		}
 		// Display a text update effect for the objective
@@ -537,7 +539,7 @@ static void HandleGameEvent(
 			s.u.AddParticle.Pos = pos;
 			s.u.AddParticle.Z = BULLET_Z * Z_FACTOR;
 			s.u.AddParticle.DZ = 10;
-			sprintf(s.u.AddParticle.Text, "+key");
+			sprintf(s.u.AddParticle.Text, TXT_HANDLE_GAME_EVENTS_KEY);
 			GameEventsEnqueue(&gGameEvents, s);
 		}
 
@@ -559,7 +561,7 @@ static void HandleGameEvent(
 			}
 			if (camera != NULL)
 			{
-				HUDDisplayMessage(&camera->HUD, "Mission complete", -1);
+				HUDDisplayMessage(&camera->HUD, TXT_HANDLE_GAME_EVENTS_MISSION_COMPLETE, -1);
 			}
 		}
 		gMission.MissionCompleted = true;

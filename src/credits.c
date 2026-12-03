@@ -27,6 +27,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "credits.h"
+#include <cdogs/text.h>
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 #include <stdio.h>
@@ -80,8 +82,8 @@ void LoadCredits(
 		else
 		{
 			credit_t credit;
-			CSTRDUP(credit.name, nameBuf);
-			CSTRDUP(credit.message, buf + 1);
+			credit.name = TextCopyData(nameBuf);
+			credit.message = TextCopyData(buf + 1);
 			CArrayPushBack(&displayer->credits, &credit);
 			nameOrMessageCounter = 0;
 		}
@@ -115,7 +117,7 @@ void ShowCredits(credits_displayer_t *displayer)
 			CArrayGet(&displayer->credits, displayer->creditsIndex);
 		int y = gGraphicsDevice.cachedConfig.Res.y - 50;
 
-		FontStrMask("Credits:", svec2i(16, y), displayer->textColor);
+		FontStrMask(TXT_CREDITS_CREDITS, svec2i(16, y), displayer->textColor);
 		y += FontH() + 2;
 		FontStrMask(credits->name, svec2i(20, y), displayer->nameColor);
 		y += FontH();

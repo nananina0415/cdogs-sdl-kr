@@ -1,7 +1,7 @@
 {
 	"Version": 14,
-	"Title": "Chambers of the deceased",
+	"Title": "@cdogs:ZOMBIE_CAMPAIGN_TITLE_01",
 	"Author": "Ronny Wester",
-	"Description": "Your answering machine has a message from an old friend. In a quivering voice she tells of an experiment gone awry. Someone or something is out of control. Then the message is abruptly cut off...",
+	"Description": "@cdogs:ZOMBIE_CAMPAIGN_DESCRIPTION_01",
 	"Missions": 17
 }

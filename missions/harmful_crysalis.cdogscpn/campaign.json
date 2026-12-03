@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Harmful Crysalis",
+	"Title": "@cdogs:HARMFUL_CRYSALIS_CAMPAIGN_TITLE_01",
 	"Author": "Sauer2",
-	"Description": "You are a miner, looking to mine the rare mineral phleboltinum on Xurion.",
+	"Description": "@cdogs:HARMFUL_CRYSALIS_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

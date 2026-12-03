@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "pause_menu.h"
+#include <cdogs/text_catalog.h>
 #include "game.h"
 
 #include <cdogs/draw/drawtools.h>
@@ -41,7 +42,7 @@ void PauseMenuInit(
 		MenuCreateNormal("", "", MENU_TYPE_NORMAL, 0);
 	// A bit counterintuitive, but QUIT means we want to quit this menu, also
 	// this item will get auto selected when pressing escape
-	MenuAddSubmenu(pm->ms.root, MenuCreate("Resume", MENU_TYPE_QUIT));
+	MenuAddSubmenu(pm->ms.root, MenuCreate(TXT_PAUSE_MENU_RESUME, MENU_TYPE_QUIT));
 	MenuAddSubmenu(pm->ms.root, MenuCreateSeparator(""));
 	const struct MissionOptions *m = ((RunGameData *)gfxChangeData)->m;
 	if (m->missionData->Description && strlen(m->missionData->Description) > 0)
@@ -51,15 +52,15 @@ void PauseMenuInit(
 		pm->bData.gfxChangeData = gfxChangeData;
 
 		MenuAddSubmenu(
-			pm->ms.root, MenuCreateBriefing("Briefing...", &pm->bData, m));
+			pm->ms.root, MenuCreateBriefing(TXT_PAUSE_MENU_BRIEFING, &pm->bData, m));
 	}
 	pm->oData.config = &gConfig;
 	pm->oData.gfxChangeCallback = gfxChangeCallback;
 	pm->oData.gfxChangeData = gfxChangeData;
 	pm->oData.ms = &pm->ms;
-	MenuAddSubmenu(pm->ms.root, MenuCreateOptions("Options...", &pm->oData));
+	MenuAddSubmenu(pm->ms.root, MenuCreateOptions(TXT_PAUSE_MENU_OPTIONS, &pm->oData));
 	MenuAddSubmenu(pm->ms.root, MenuCreateSeparator(""));
-	MenuAddSubmenu(pm->ms.root, MenuCreateReturn("Quit", 0));
+	MenuAddSubmenu(pm->ms.root, MenuCreateReturn(TXT_PAUSE_MENU_QUIT, 0));
 	MenuAddExitType(&pm->ms, MENU_TYPE_RETURN);
 	pm->ms.allowAborts = true;
 	pm->handlers = handlers;
@@ -190,20 +191,20 @@ void PauseMenuDraw(const PauseMenu *pm)
 			svec2i_subtract(
 				pm->g->cachedConfig.Res,
 				FontStrSize(
-					ARROW_LEFT "Paused" ARROW_RIGHT
-							   "\nFoobar\nPlease reconnect controller")),
+					ARROW_LEFT TXT_PAUSE_MENU_PAUSED ARROW_RIGHT
+							   TXT_PAUSE_MENU_FOOBAR_PLEASE_RECONNECT_CONTROLLER)),
 			2);
 		const int x = pos.x;
-		FontStr(ARROW_LEFT "Paused" ARROW_RIGHT, pos);
+		FontStr(ARROW_LEFT TXT_PAUSE_MENU_PAUSED ARROW_RIGHT, pos);
 
 		pos.y += FontH();
-		pos = FontStr("Press ", pos);
+		pos = FontStr(TXT_PAUSE_MENU_PRESS, pos);
 		pos = DrawButton(INPUT_DEVICE_KEYBOARD, 0, CMD_ESC, pos);
-		FontStr(" to quit", pos);
+		FontStr(TXT_PAUSE_MENU_TO_QUIT, pos);
 
 		pos.x = x;
 		pos.y += FontH();
-		FontStr("Please reconnect controller", pos);
+		FontStr(TXT_PAUSE_MENU_PLEASE_RECONNECT_CONTROLLER, pos);
 	}
 	else if (pm->pausingDevice != INPUT_DEVICE_UNSET)
 	{

@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "Exploration",
-		"Description": "First, you need to check the viability of this area for mining. You can't shake the feeling someone has been here before...",
+		"Title": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_TITLE_01",
+		"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 52,
 		"Height": 52,
 		"ExitStyle": "hazard",
 		"KeyStyle": "card",
 		"Objectives": [{
-			"Description": "Map the area",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_02",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 107,
@@ -16,7 +16,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Analyse some rocks with your mining equipment",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_03",
 			"Type": "Destroy",
 			"MapObject": "phleboltinum",
 			"Count": 9,
@@ -24,7 +24,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Pick up some ore samples",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_04",
 			"Type": "Collect",
 			"Pickup": "sample",
 			"Count": 3,
@@ -288,15 +288,15 @@
 		}]
 	},
 	{
-		"Title": "Hideout",
-		"Description": "Looks like you stumbled upon some old depot. You decide to explore it a little bit further.",
+		"Title": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_TITLE_02",
+		"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_05",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard2",
 		"KeyStyle": "card",
 		"Objectives": [{
-			"Description": "Explore the base",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_06",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 128,
@@ -304,7 +304,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "A map with potential tritium deposits.",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_07",
 			"Type": "Collect",
 			"Pickup": "starmap",
 			"Count": 1,
@@ -312,7 +312,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "A roguelike with 50 species and 60 classes.",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_08",
 			"Type": "Collect",
 			"Pickup": "chip3",
 			"Count": 1,
@@ -320,7 +320,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "What the hell are those... ?!",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_09",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 2,
@@ -742,15 +742,15 @@
 		}]
 	},
 	{
-		"Title": "Caves",
-		"Description": "The handful of smugglers you meet don't put up much of a fight. Most of them seem to be focussing their attention to some hole in the ground. \"There are monsters in here! They attacked us!\", one of them warns you. You decide to find out what is behind all of this. You pick up some weapons from the smugglers and enter the tunnels...",
+		"Title": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_TITLE_03",
+		"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_10",
 		"Type": "Cave",
 		"Width": 48,
 		"Height": 32,
 		"ExitStyle": "plate",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Explore the caves",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_11",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -758,7 +758,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Mining time!",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_12",
 			"Type": "Destroy",
 			"MapObject": "phleboltinum",
 			"Count": 4,
@@ -766,7 +766,7 @@
 			"Flags": 9
 		},
 		{
-			"Description": "You can't believe somebody 3D-printed a save logo...",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_13",
 			"Type": "Collect",
 			"Pickup": "disk1",
 			"Count": 1,
@@ -774,7 +774,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Huh, the smugglers were right after all...",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_14",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 20,
@@ -909,15 +909,15 @@
 		"DoorsEnabled": true
 	},
 	{
-		"Title": "Sewers",
-		"Description": "Just as you wonder where the abominations came from, you overlook a drain and fall down a pipe. This seems to be some kind of defunct sewer. You survived the fall without injuries, but unfortunately you lost most of your weapons. Since you can't reach the opening on the top - makes you wonder how the bugmen did this - the only way out is somewhere else...",
+		"Title": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_TITLE_04",
+		"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_15",
 		"Type": "Static",
 		"Width": 95,
 		"Height": 140,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "The Game 32k (disk 1\/13)",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_16",
 			"Type": "Collect",
 			"Pickup": "cd",
 			"Count": 1,
@@ -925,7 +925,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Vandalism with a rocket...",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_17",
 			"Type": "Destroy",
 			"MapObject": "rocket2",
 			"Count": 2,
@@ -1556,15 +1556,15 @@
 		}]
 	},
 	{
-		"Title": "Lab",
-		"Description": "The tunnel seems to end at some kind of crazy science lab where something went horribly wrong. You are mostly terrified about how they placed a storm drain into this room...",
+		"Title": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_TITLE_05",
+		"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_18",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate",
 		"KeyStyle": "card",
 		"Objectives": [{
-			"Description": "Explore this place",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_19",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -1572,7 +1572,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Better destroy those eggs",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_20",
 			"Type": "Destroy",
 			"MapObject": "egg2",
 			"Count": 19,
@@ -1580,7 +1580,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Find out what happened",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_21",
 			"Type": "Collect",
 			"Pickup": "folder",
 			"Count": 1,
@@ -2181,15 +2181,15 @@
 		}]
 	},
 	{
-		"Title": "Mad scientist",
-		"Description": "You hear a call for help. Looks like one of the amoral scientist responsible for those creatures is still alive and has barricaded himself in one of the labs. You decide to get him; in any case he might have an explanation...",
+		"Title": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_TITLE_06",
+		"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_22",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Find and save that guy",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_23",
 			"Type": "Rescue",
 			"Index": 18,
 			"Count": 1,
@@ -2741,15 +2741,15 @@
 		}]
 	},
 	{
-		"Title": "Killswitch",
-		"Description": "The mad Dr pretty much confirms that he and his team created those monsters. However, it might possible to stop those insectoids and their eggs by increasing the temperature by 5 degrees, if someone managed to obtain the temperature control. You, that is. At least, the scientist is able to provide you some weaponry.",
+		"Title": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_TITLE_07",
+		"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_24",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 64,
 		"ExitStyle": "hazard",
 		"KeyStyle": "card",
 		"Objectives": [{
-			"Description": "Get the control",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_25",
 			"Type": "Collect",
 			"Pickup": "radio2",
 			"Count": 1,
@@ -2926,15 +2926,15 @@
 		}
 	},
 	{
-		"Title": "Containment unit",
-		"Description": "As temperature rises, you hear a loud BANG and armed forces storm the building, killing the scientist. Before you escape the labs, you decide to secure enough video footage to reveal the purpose of this place to the public.",
+		"Title": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_TITLE_08",
+		"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_26",
 		"Type": "Classic",
 		"Width": 68,
 		"Height": 60,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Collect video footage",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_27",
 			"Type": "Collect",
 			"Pickup": "chip3",
 			"Count": 5,
@@ -2942,7 +2942,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Make sure remaining bugmonsters don't flee",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_28",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 10,
@@ -3101,15 +3101,15 @@
 		}
 	},
 	{
-		"Title": "Rooftops",
-		"Description": "The containment unit has block the doors. The only way out is the spaceship platform...",
+		"Title": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_TITLE_09",
+		"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_29",
 		"Type": "Static",
 		"Width": 92,
 		"Height": 106,
 		"ExitStyle": "hazard2",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "This must be the bugmen queen.",
+			"Description": "@cdogs:HARMFUL_CRYSALIS_MISSIONS_DESCRIPTION_30",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,

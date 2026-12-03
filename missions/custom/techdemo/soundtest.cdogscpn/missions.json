@@ -1,7 +1,7 @@
 {
 	"Missions": [{
-		"Title": "Sound Test",
-		"Description": "Some characters shooting in various rooms, to test the sound capabilities of C-Dogs.",
+		"Title": "@cdogs:SOUNDTEST_MISSIONS_TITLE_01",
+		"Description": "@cdogs:SOUNDTEST_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 38,
 		"Height": 38,

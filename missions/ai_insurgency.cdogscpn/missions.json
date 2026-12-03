@@ -1,7 +1,7 @@
 {
 	"Missions": [{
-		"Title": "Ascension Inc.",
-		"Description": "For now, bring the blueprints to our analysts and technical experts, so they can estimate the thread.",
+		"Title": "@cdogs:AI_INSURGENCY_MISSIONS_TITLE_01",
+		"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 37,
 		"Height": 48,
@@ -12,7 +12,7 @@
 		"KeyStyle": "cube",
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Collect the blueprints",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_02",
 			"Type": "Collect",
 			"Pickup": "blueprint",
 			"Count": 7,
@@ -20,7 +20,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Acquire more data",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_03",
 			"Type": "Collect",
 			"Pickup": "disk2",
 			"Count": 3,
@@ -28,7 +28,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Collect a prototype",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_04",
 			"Type": "Collect",
 			"Pickup": "circuit",
 			"Count": 1,
@@ -36,7 +36,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Kill mysterious attackers",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_05",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 4,
@@ -394,8 +394,8 @@
 		}
 	},
 	{
-		"Title": "Good old terrorism",
-		"Description": "As you leave the companies building you noticed that the estate nearby is getting attacked.",
+		"Title": "@cdogs:AI_INSURGENCY_MISSIONS_TITLE_02",
+		"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_06",
 		"Type": "Classic",
 		"Width": 60,
 		"Height": 60,
@@ -406,7 +406,7 @@
 		"KeyStyle": "plain",
 		"DoorStyle": "alien",
 		"Objectives": [{
-			"Description": "Kill the attackers",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_07",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 25,
@@ -414,7 +414,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Pick up some soda",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_08",
 			"Type": "Collect",
 			"Pickup": "bottle2",
 			"Count": 3,
@@ -560,8 +560,8 @@
 		}
 	},
 	{
-		"Title": "Diversion",
-		"Description": "You find out that the terrorists only attacked the civilians to distract you from an assault on your base. But since your fellow soldiers are tougher than nails, the fight isn't over, yet.",
+		"Title": "@cdogs:AI_INSURGENCY_MISSIONS_TITLE_03",
+		"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_09",
 		"Type": "Static",
 		"Width": 35,
 		"Height": 33,
@@ -572,7 +572,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Defeat the remaining intruders",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_10",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 10,
@@ -580,7 +580,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Secure your base",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_11",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -588,7 +588,7 @@
 			"Flags": 16
 		},
 		{
-			"Description": "At least your gamer hardware is not damaged!",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_12",
 			"Type": "Collect",
 			"Pickup": "pci_card",
 			"Count": 1,
@@ -784,8 +784,8 @@
 		}
 	},
 	{
-		"Title": "The warehouse",
-		"Description": "The terrorists kidnapped an AI expert and stole an experimental AI engine you got from Ascension Inc. It's a good thing you bugged the disk so you know where it got. Get some men and storm the terrorists warehouse!",
+		"Title": "@cdogs:AI_INSURGENCY_MISSIONS_TITLE_04",
+		"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_13",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
@@ -796,7 +796,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "dungeon2",
 		"Objectives": [{
-			"Description": "Subdue the terrorists",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_14",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 23,
@@ -804,7 +804,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Reclaim AI engine",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_15",
 			"Type": "Collect",
 			"Pickup": "disk1",
 			"Count": 1,
@@ -812,7 +812,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy AI engine copies",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_16",
 			"Type": "Destroy",
 			"MapObject": "server_blink",
 			"Count": 3,
@@ -955,8 +955,8 @@
 		}
 	},
 	{
-		"Title": "Model X-Vanguard",
-		"Description": "You didn't find the AI expert. As you are about to leave, you hear a noise like [TARGETING PROTOCOL LOADED]. Go check it out...",
+		"Title": "@cdogs:AI_INSURGENCY_MISSIONS_TITLE_05",
+		"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_17",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
@@ -967,7 +967,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "dungeon2",
 		"Objectives": [{
-			"Description": "Get rid of that thing!",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_18",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -1146,8 +1146,8 @@
 		}
 	},
 	{
-		"Title": "Treason",
-		"Description": "That thing was designed to stop armored vehicles, you're lucky to survive. On the plus side, you found evidence that your AI expert is behind this attack. He belongs to a cult that wants to enable free AI that most likely will go insane after a while. He's most likely at home; haul his sorry ass over here!",
+		"Title": "@cdogs:AI_INSURGENCY_MISSIONS_TITLE_06",
+		"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_19",
 		"Type": "Static",
 		"Width": 39,
 		"Height": 31,
@@ -1158,7 +1158,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Arrest the AI expert",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_20",
 			"Type": "Rescue",
 			"Index": 38,
 			"Count": 1,
@@ -1330,8 +1330,8 @@
 		}
 	},
 	{
-		"Title": "AI unleashed",
-		"Description": "That bastard cyanide pilled himself away during interrogation! But worse, before you captured him, he uploaded that AI into ten of those killer machines in an abandoned factory. As expected, they've become insane and would kill everyone if they ever left the building. It's your job to stop them!",
+		"Title": "@cdogs:AI_INSURGENCY_MISSIONS_TITLE_07",
+		"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_21",
 		"Type": "Static",
 		"Width": 73,
 		"Height": 75,
@@ -1342,7 +1342,7 @@
 		"KeyStyle": "office",
 		"DoorStyle": "office",
 		"Objectives": [{
-			"Description": "Take out the killer machines",
+			"Description": "@cdogs:AI_INSURGENCY_MISSIONS_DESCRIPTION_22",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 10,

@@ -5,7 +5,7 @@
       "Pic": "pistol",
       "Name": "Marine Pistol",
       "Icon": "pistol",
-      "Description": "Standard issue sidearm, low rate of fire and damage. Recommend engaging at a distance.",
+      "Description": "@cdogs:DOOM_E1M1_GUNS_DESCRIPTION_01",
       "Bullet": "10mm",
       "Cost": 0,
       "Lock": 18,

@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Doom",
+	"Title": "@cdogs:DOOM_CAMPAIGN_TITLE_01",
 	"Author": "Cong",
-	"Description": "Stuck on Mars for insubordination, you are a marine who has just arrived at the dullest assignment in the system. They say your employer, UAC, are performing secret experiments to do with teleportation, but what could go wrong with that?",
+	"Description": "@cdogs:DOOM_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": true,
 	"SkipWeaponMenu": true,
 	"RandomPickups": false,

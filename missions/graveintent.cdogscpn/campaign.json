@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Grave Intent",
+	"Title": "@cdogs:GRAVEINTENT_CAMPAIGN_TITLE_01",
 	"Author": "clovehoof",
-	"Description": "\"Millions are screaming, the dead are still living.  This Earth has died, yet no one has seen.\"\n  --Electric Wizard",
+	"Description": "@cdogs:GRAVEINTENT_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

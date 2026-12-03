@@ -1,7 +1,7 @@
 {
 	"Version": 7,
-	"Title": "Rescue objectives",
+	"Title": "@cdogs:RESCUE_CAMPAIGN_TITLE_01",
 	"Author": "",
-	"Description": "Tests various rescue objectives with different character flags",
+	"Description": "@cdogs:RESCUE_CAMPAIGN_DESCRIPTION_01",
 	"Missions": 4
 }

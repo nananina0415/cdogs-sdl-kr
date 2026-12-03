@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Sand",
+	"Title": "@cdogs:SAND_CAMPAIGN_TITLE_01",
 	"Author": "Cong",
-	"Description": "The treacherous Clan Tantalus are amassing an army of super solders. You are an elite Kardausar soldier of the Emperor; travel to the harsh planet of Sand, the Tantalus fief, and carry out His will.",
+	"Description": "@cdogs:SAND_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"SkipWeaponMenu": false,
 	"BuyAndSell": false,

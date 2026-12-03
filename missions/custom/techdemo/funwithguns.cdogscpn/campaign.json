@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Fun with Guns",
+	"Title": "@cdogs:FUNWITHGUNS_CAMPAIGN_TITLE_01",
 	"Author": "Cong",
-	"Description": "This campaign is a demonstration of the custom weapons available in C-Dogs SDL. Check out the campaign files to see how the weapons were made!",
+	"Description": "@cdogs:FUNWITHGUNS_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

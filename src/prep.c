@@ -47,6 +47,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "prep.h"
+#include <cdogs/text.h>
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 #include <stdio.h>
@@ -150,7 +152,7 @@ GameLoopData *ScreenWaitForCampaignDef(void)
 	char ipbuf[64];
 	enet_address_get_host_ip(&gNetClient.peer->address, ipbuf, sizeof ipbuf);
 	sprintf(
-		buf, "Connecting to %s:%u...", ipbuf, gNetClient.peer->address.port);
+		buf, TXT_PREP_CONNECTING_TO, ipbuf, gNetClient.peer->address.port);
 	return ScreenWait(buf, CheckCampaignDefComplete, NULL);
 }
 static GameLoopResult CheckCampaignDefComplete(void *data, LoopRunner *l)
@@ -187,12 +189,12 @@ GameLoopData *NumPlayersSelection(
 		ms, handlers, graphics, svec2i_zero(), graphics->cachedConfig.Res);
 	ms->allowAborts = true;
 	ms->root = ms->current =
-		MenuCreateNormal("", "Select number of players", MENU_TYPE_NORMAL, 0);
-	MenuAddSubmenu(ms->current, MenuCreateReturn("(No local players)", 0));
+		MenuCreateNormal("", TXT_PREP_SELECT_NUMBER_OF_PLAYERS, MENU_TYPE_NORMAL, 0);
+	MenuAddSubmenu(ms->current, MenuCreateReturn(TXT_PREP_NO_LOCAL_PLAYERS, 0));
 	for (int i = 0; i < MAX_LOCAL_PLAYERS; i++)
 	{
 		char buf[2];
-		sprintf(buf, "%d", i + 1);
+		sprintf(buf, TXT_PREP_FORMAT, i + 1);
 		MenuAddSubmenu(ms->current, MenuCreateReturn(buf, i + 1));
 	}
 	MenuAddExitType(ms, MENU_TYPE_RETURN);
@@ -452,7 +454,7 @@ static GameLoopResult PlayerSelectionUpdate(GameLoopData *data, LoopRunner *l)
 		if (p->inputDevice != INPUT_DEVICE_UNSET)
 		{
 			hasAtLeastOneInput = true;
-			if (strcmp(pData->menus[idx].ms.current->name, "Done") != 0)
+			if (strcmp(pData->menus[idx].ms.current->name, TXT_PREP_DONE) != 0)
 			{
 				isDone = false;
 			}
@@ -477,7 +479,7 @@ static GameLoopResult PlayerSelectionUpdate(GameLoopData *data, LoopRunner *l)
 				hasAIPlayers = true;
 				PlayerTrySetInputDevice(p, INPUT_DEVICE_AI, 0);
 				pData->menus[idx].ms.current =
-					MenuGetSubmenuByName(pData->menus[idx].ms.root, "Done");
+					MenuGetSubmenuByName(pData->menus[idx].ms.root, TXT_PREP_DONE);
 			}
 		}
 		if (hasAIPlayers && pData->endCounter < 70)
@@ -549,13 +551,13 @@ static void PlayerSelectionDraw(GameLoopData *data)
 				break;
 			}
 			// Prompt to press fire for each input device
-			int promptW = FontStrW("Press  to join...") + (12 + 4) * 2;
+			int promptW = FontStrW(TXT_PREP_PRESS_TO_JOIN) + (12 + 4) * 2;
 			if (gEventHandlers.joysticks.size > 0)
 			{
 				promptW += 12 + 4;
 			}
 			struct vec2i pos = svec2i(center.x - promptW / 2, center.y - 4);
-			pos = FontStr("Press ", pos);
+			pos = FontStr(TXT_PREP_PRESS, pos);
 			if (gEventHandlers.joysticks.size > 0)
 			{
 				pos = DrawButton(INPUT_DEVICE_JOYSTICK, 0, CMD_BUTTON1, pos);
@@ -564,7 +566,7 @@ static void PlayerSelectionDraw(GameLoopData *data)
 			pos = DrawButton(INPUT_DEVICE_KEYBOARD, 0, CMD_BUTTON1, pos);
 			pos = FontStr("/", pos);
 			pos = DrawButton(INPUT_DEVICE_KEYBOARD, 1, CMD_BUTTON1, pos);
-			pos = FontStr(" to join...", pos);
+			pos = FontStr(TXT_PREP_TO_JOIN, pos);
 		}
 	}
 
@@ -631,7 +633,7 @@ GameLoopData *GameOptions(const GameMode gm)
 		I("Dogfight.FirstTo");
 		I("Game.HealthPickups");
 		I("Game.RandomSeed");
-		MenuAddSubmenu(ms->root, MenuCreateAllowedWeapons("Weapons...", data));
+		MenuAddSubmenu(ms->root, MenuCreateAllowedWeapons(TXT_PREP_WEAPONS, data));
 		MenuAddSubmenu(ms->root, MenuCreateSeparator(""));
 #ifndef CDOGS_OFFLINE
 		I("StartServer");
@@ -645,7 +647,7 @@ GameLoopData *GameOptions(const GameMode gm)
 		I("Deathmatch.Lives");
 		I("Game.HealthPickups");
 		I("Game.RandomSeed");
-		MenuAddSubmenu(ms->root, MenuCreateAllowedWeapons("Weapons...", data));
+		MenuAddSubmenu(ms->root, MenuCreateAllowedWeapons(TXT_PREP_WEAPONS, data));
 		MenuAddSubmenu(ms->root, MenuCreateSeparator(""));
 #ifndef CDOGS_OFFLINE
 		I("StartServer");
@@ -671,7 +673,7 @@ GameLoopData *GameOptions(const GameMode gm)
 	}
 #undef I
 	MenuAddSubmenu(ms->root, MenuCreateSeparator(""));
-	MenuAddSubmenu(ms->root, MenuCreateReturn("Done", 0));
+	MenuAddSubmenu(ms->root, MenuCreateReturn(TXT_PREP_DONE, 0));
 	MenuAddExitType(ms, MENU_TYPE_RETURN);
 
 	return GameLoopDataNew(
@@ -792,24 +794,24 @@ static menu_t *MenuCreateAllowedWeapons(
 	// Create a menu to choose allowable weapons for this map
 	// The weapons will be chosen from the available weapons
 	menu_t *m =
-		MenuCreateNormal(name, "Available Weapons:", MENU_TYPE_OPTIONS, 0);
+		MenuCreateNormal(name, TXT_PREP_AVAILABLE_WEAPONS, MENU_TYPE_OPTIONS, 0);
 	m->customPostInputData = data;
 	for (int i = 0; i < (int)data->weapons->size; i++)
 	{
 		const WeaponClass **wc = CArrayGet(data->weapons, i);
 		MenuAddSubmenu(
 			m,
-			MenuCreateOptionToggle((*wc)->name, CArrayGet(&data->allowed, i)));
+			MenuCreateOptionToggle(TextItemName((*wc)->name), CArrayGet(&data->allowed, i)));
 	}
 	MenuAddSubmenu(m, MenuCreateSeparator(""));
-	MenuAddSubmenu(m, MenuCreateBack("Done"));
+	MenuAddSubmenu(m, MenuCreateBack(TXT_PREP_DONE));
 	return m;
 }
 
 static GameLoopResult CheckGameStart(void *data, LoopRunner *l);
 GameLoopData *ScreenWaitForGameStart(void)
 {
-	return ScreenWait("Waiting for game start...", CheckGameStart, NULL);
+	return ScreenWait(TXT_PREP_WAITING_FOR_GAME_START, CheckGameStart, NULL);
 }
 static GameLoopResult CheckGameStart(void *data, LoopRunner *l)
 {
@@ -840,7 +842,7 @@ bail:
 	}
 	LoopRunnerPush(
 		l, ScreenLoading(
-			   "Starting game...", true, RunGame(&gCampaign, &gMission, &gMap),
+			   TXT_PREP_STARTING_GAME, true, RunGame(&gCampaign, &gMission, &gMap),
 			   true));
 	return UPDATE_RESULT_OK;
 }

@@ -47,6 +47,7 @@
     POSSIBILITY OF SUCH DAMAGE.
 */
 #include "gamedata.h"
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 #include <stdlib.h>
@@ -98,7 +99,7 @@ bool CampaignLoad(Campaign *co, const CampaignEntry *entry)
 		if (MapNewLoad(buf, &co->Setting))
 		{
 			LOG(LM_MAIN, LL_ERROR, "failed to load campaign %s!", buf);
-			CASSERT(false, "Failed to load campaign");
+			CASSERT(false, TXT_GAMEDATA_FAILED_TO_LOAD_CAMPAIGN);
 		}
 		else
 		{

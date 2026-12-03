@@ -1,7 +1,7 @@
 {
 	"Missions": [{
-		"Title": "Go for it!",
-		"Description": "Enjoy the carnage!",
+		"Title": "@cdogs:TEMPLE_OF_CARNAGE_MISSIONS_TITLE_01",
+		"Description": "@cdogs:TEMPLE_OF_CARNAGE_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 70,
 		"Height": 70,

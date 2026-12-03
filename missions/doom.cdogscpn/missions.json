@@ -1,6 +1,6 @@
 {
 	"Missions": [{
-		"Title": "Hangar",
+		"Title": "@cdogs:DOOM_MISSIONS_TITLE_01",
 		"Description": "",
 		"Type": "Static",
 		"Width": 100,
@@ -763,7 +763,7 @@
 		"AltFloorsEnabled": true
 	},
 	{
-		"Title": "Nuclear Plant",
+		"Title": "@cdogs:DOOM_MISSIONS_TITLE_02",
 		"Description": "",
 		"Type": "Static",
 		"Width": 88,
@@ -1941,7 +1941,7 @@
 		"AltFloorsEnabled": true
 	},
 	{
-		"Title": "Toxin Refinery",
+		"Title": "@cdogs:DOOM_MISSIONS_TITLE_03",
 		"Description": "",
 		"Type": "Static",
 		"Width": 98,
@@ -3322,7 +3322,7 @@
 		"AltFloorsEnabled": true
 	},
 	{
-		"Title": "Command Control",
+		"Title": "@cdogs:DOOM_MISSIONS_TITLE_04",
 		"Description": "",
 		"Type": "Static",
 		"Width": 88,
@@ -4557,7 +4557,7 @@
 		"AltFloorsEnabled": true
 	},
 	{
-		"Title": "Phobos Lab",
+		"Title": "@cdogs:DOOM_MISSIONS_TITLE_05",
 		"Description": "",
 		"Type": "Static",
 		"Width": 88,
@@ -5918,7 +5918,7 @@
 		"AltFloorsEnabled": true
 	},
 	{
-		"Title": "Central Processing",
+		"Title": "@cdogs:DOOM_MISSIONS_TITLE_06",
 		"Description": "",
 		"Type": "Static",
 		"Width": 99,
@@ -7509,7 +7509,7 @@
 		"AltFloorsEnabled": true
 	},
 	{
-		"Title": "Computer Station",
+		"Title": "@cdogs:DOOM_MISSIONS_TITLE_07",
 		"Description": "",
 		"Type": "Static",
 		"Width": 88,
@@ -8902,7 +8902,7 @@
 		"AltFloorsEnabled": true
 	},
 	{
-		"Title": "Phobos Anomaly",
+		"Title": "@cdogs:DOOM_MISSIONS_TITLE_08",
 		"Description": "",
 		"Type": "Static",
 		"Width": 158,
@@ -8910,7 +8910,7 @@
 		"ExitStyle": "hazard",
 		"KeyStyle": "chip",
 		"Objectives": [{
-			"Description": "Kill the Barons",
+			"Description": "@cdogs:DOOM_MISSIONS_DESCRIPTION_01",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 2,
@@ -9772,7 +9772,7 @@
 		"AltFloorsEnabled": true
 	},
 	{
-		"Title": "Military Base",
+		"Title": "@cdogs:DOOM_MISSIONS_TITLE_09",
 		"Description": "",
 		"Type": "Static",
 		"Width": 68,

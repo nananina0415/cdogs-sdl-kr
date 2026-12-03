@@ -12,13 +12,13 @@
       "SwitchSound": "mini_cells_pickup",
       "Sound": "mining_laser",
       "SoundLockLength": 8,
-      "Description": "A laser that is strong enough to melt rocks."
+      "Description": "@cdogs:HARMFUL_CRYSALIS_GUNS_DESCRIPTION_01"
     },
     {
       "Pic": "chainsaw",
       "Icon": "chainsaw",
       "Name": "Rocksaw",
-      "Description": "A chainsaw specialized to crack rocks.",
+      "Description": "@cdogs:HARMFUL_CRYSALIS_GUNS_DESCRIPTION_02",
       "Bullet": "chainsaw",
       "Cost": 0,
       "Sound": "",

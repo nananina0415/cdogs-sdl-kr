@@ -1,8 +1,8 @@
 {
 	"Version": 15,
-	"Title": "Temple of Carnage",
+	"Title": "@cdogs:TEMPLE_OF_CARNAGE_CAMPAIGN_TITLE_01",
 	"Author": "Sauer2",
-	"Description": "A temple for the deities of massacre!",
+	"Description": "@cdogs:TEMPLE_OF_CARNAGE_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": true,

@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Antares III Conspiracy",
+	"Title": "@cdogs:ANTARES3CONSP_CAMPAIGN_TITLE_01",
 	"Author": "Sauer2",
-	"Description": "You are an MP officer on Antares III, a small colony on the planet Jugular 5. This seems like a routine mission: A helpful citizen claims that he has recovered a smuggler spot in a cave on a walk. Check that out.",
+	"Description": "@cdogs:ANTARES3CONSP_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

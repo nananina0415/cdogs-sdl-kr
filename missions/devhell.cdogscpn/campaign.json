@@ -1,8 +1,8 @@
 {
 	"Version": 16,
-	"Title": "Development Hell",
+	"Title": "@cdogs:DEVHELL_CAMPAIGN_TITLE_01",
 	"Author": "Sauer2",
-	"Description": "You work for a military data center in a desert nearby Texas. Suddenly all security bots run amok and start to kill all researchers.",
+	"Description": "@cdogs:DEVHELL_CAMPAIGN_DESCRIPTION_01",
 	"Ammo": false,
 	"WeaponPersist": false,
 	"SkipWeaponMenu": false,

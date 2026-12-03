@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "Entrance",
-		"Description": "Now that we have arrived at the trouble spot we need to know what's going on. Group Alpha will perform a routine reconnaissance sweep of the ground floor of the facility.",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_01",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_01",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Scan the first floor",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_02",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -139,15 +139,15 @@
 		}
 	},
 	{
-		"Title": "The log files",
-		"Description": "Ok, the surroundings are - relatively - safe. God knows what has gotten into the science people, they act more nutty than usual. Can't get anything useful out of them. It looks as though we are going to find out for ourselves. To that end I'm sending you after the station logs. They are kept on writable compact discs. Find them and bring them back.",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_02",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_03",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Get the log CDs",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_04",
 			"Type": "Collect",
 			"Pickup": "cd",
 			"Count": 5,
@@ -275,15 +275,15 @@
 		}
 	},
 	{
-		"Title": "Rescue effort",
-		"Description": "Good work bringing back those log files! While you were out the comms people picked up some interesting signals. It appears as though at least one of the research guys is still comparatively sane and, quite understandably, scared witless. Well, he's trapped on the level below so you will just have to go down there and get him...",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_03",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_05",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Rescue the trapped scientist",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_06",
 			"Type": "Rescue",
 			"Index": 13,
 			"Count": 1,
@@ -403,15 +403,15 @@
 		}
 	},
 	{
-		"Title": "The basement",
-		"Description": "The science geek you pulled out is more coherent than the rest...but is not making more sense. \"Monsters in the basement\"...yeah, right. Xenophobia and paranoia if you ask me. Anyway, do me a favor and check EVERY inch of that basement. Ok, forget the favor...it's an ORDER!",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_04",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_07",
 		"Type": "Classic",
 		"Width": 50,
 		"Height": 50,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Search the basement...",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_08",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -522,15 +522,15 @@
 		}
 	},
 	{
-		"Title": "The laboratory",
-		"Description": "Miss Science Geek insists there are bogeymen under the bed. She claims the first encounters with the xenomorphs - her words - was while experimenting with a new plasma-wave modulator - no, I don't know what that is. The gizmo is in the laboratory, section seven. Go fetch will'ya",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_05",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_09",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 32,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Get the plasma-wave modulator",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_10",
 			"Type": "Collect",
 			"Pickup": "holo",
 			"Count": 1,
@@ -648,15 +648,15 @@
 		}
 	},
 	{
-		"Title": "The other laboratory",
-		"Description": "Thanks...for the holographic projection unit. Looks like we gave you wrong directions there...you went to the wrong lab. Sorry about that. Anyway, the real McCoy apparently looks like a computer circuit board or something.",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_06",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_11",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Get the REAL plasma-wave modulator!",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_12",
 			"Type": "Collect",
 			"Pickup": "pci_card",
 			"Count": 1,
@@ -775,15 +775,15 @@
 		}
 	},
 	{
-		"Title": "Aliens?",
-		"Description": "Now don't you start as well! You're sure? Hmm...we have lost contacts with two scout teams. I put that down to the rock walls or possibly some more loonie science geeks wielding kitchen utensils but...what was that?...what IS that? Aaaah...get them, get them, get them!!",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_07",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_13",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 40,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Repel xenomorph attack!",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_14",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 25,
@@ -916,15 +916,15 @@
 		}
 	},
 	{
-		"Title": "Let's evaluate the situation",
-		"Description": "We are obviously faced with a hostile contact of unknown specifications here. The immediate threat has been neutralized, now we need to retake the initiative. Phase one:",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_08",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_15",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 40,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Secure the basement",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_16",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -932,7 +932,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Eliminate any hostile threat you encounter",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_17",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 13,
@@ -1043,15 +1043,15 @@
 		}
 	},
 	{
-		"Title": "Caverns...",
-		"Description": "OK, we have found an entrance to a deeper level. It seems these are old tunnels that were excavated but never used in the construction of the facilities. We have to assume the xenomorphs came through those tunnels.",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_09",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_18",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Scout the tunnels",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_19",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -1185,15 +1185,15 @@
 		}
 	},
 	{
-		"Title": "Establish a perimeter",
-		"Description": "Right, our course of action is clear. We press forward, push the xenomorphs back and eliminate the hostile presence on this rock. What do you mean 'maybe it's their rock'? Are you some kind of xenomorph sympathizer maybe? How would you like to lead this assault?",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_10",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_20",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Eliminate all xenomorphs",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_21",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 46,
@@ -1334,15 +1334,15 @@
 		}
 	},
 	{
-		"Title": "Push forward",
-		"Description": "Ha! The bastards are on the run...ha-ha-ha...watch them scurry...ha-ha. Forward! Rampage, burn and pillage. Ha-ha, this is what war is all about...glorious victory! Ha-ha-ha!",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_11",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_22",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Push forward",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_23",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -1491,15 +1491,15 @@
 		}
 	},
 	{
-		"Title": "A strategic edge!",
-		"Description": "Hit them where it hurts! That's what my papa always did, he-he. We will take out those eggs...that should teach 'em a lesson..he-he-he. Don't look at me that way soldier! I'll have you court-martialled I will! Go. Go, go, GOOO!!",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_12",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_24",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Destroy all alien eggs",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_25",
 			"Type": "Destroy",
 			"MapObject": "egg",
 			"Count": 30,
@@ -1644,8 +1644,8 @@
 		}
 	},
 	{
-		"Title": "Oh shit!",
-		"Description": "Destroying their eggs REALLY pissed them off...boy, are we in trouble now. I don't care what the commander says - he's lost it anyway - I'm outta here...",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_13",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_26",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 48,
@@ -1794,15 +1794,15 @@
 		}
 	},
 	{
-		"Title": "Traitors? Us?",
-		"Description": "The commander has lost it big-time. He will waste every soul in the squadron if he carries on like this. We need to get in touch with HQ fast!",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_14",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_27",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Get the satellite linkup control",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_28",
 			"Type": "Collect",
 			"Pickup": "radio",
 			"Count": 1,
@@ -1942,15 +1942,15 @@
 		}
 	},
 	{
-		"Title": "Relieve the commander of his duties",
-		"Description": "HQ shares your concerns regarding the mental state of the commander. You are now in charge and have full authority to resolve the situation as you see fit. Unfortunately the men are divided. Some have discarded their berets and joined you, others remain misguidedly loyal to the insane commander. There is only one way to solve this...",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_15",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_29",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Retire the former commander",
+			"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_30",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,
@@ -2090,8 +2090,8 @@
 		}
 	},
 	{
-		"Title": "Get out...",
-		"Description": "The aliens are everywhere. Run for your lives!",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_16",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_31",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
@@ -2236,8 +2236,8 @@
 		}
 	},
 	{
-		"Title": "Keep running...",
-		"Description": "Head for the ship...no time to waste... Yikes! Looks like the commander was stopped just in time - there is enough firepower here to stirfry the entire rock!",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_17",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_32",
 		"Type": "Classic",
 		"Width": 64,
 		"Height": 32,
@@ -2390,8 +2390,8 @@
 		}
 	},
 	{
-		"Title": "The exit",
-		"Description": "Almost there. Go for the launch pad. Go, go, go...",
+		"Title": "@cdogs:DISTRESS_MISSIONS_TITLE_18",
+		"Description": "@cdogs:DISTRESS_MISSIONS_DESCRIPTION_33",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,

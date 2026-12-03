@@ -1,14 +1,14 @@
 {
 	"Missions": [{
 		"Title": "",
-		"Description": "Retrieve at least 6 objects",
+		"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_01",
 		"Type": "Classic",
 		"Width": 100,
 		"Height": 100,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Retrieve objects",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_02",
 			"Type": "Collect",
 			"Pickups": ["folder",
 			"disk1",
@@ -20,7 +20,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Demolition",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_03",
 			"Type": "Destroy",
 			"MapObjects": ["crate",
 			"box",
@@ -194,14 +194,14 @@
 	},
 	{
 		"Title": "",
-		"Description": "Retrieve at least 8 objects",
+		"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_04",
 		"Type": "Classic",
 		"Width": 100,
 		"Height": 100,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Retrieve objects",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_05",
 			"Type": "Collect",
 			"Pickups": ["folder",
 			"disk1",
@@ -213,7 +213,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Demolition",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_06",
 			"Type": "Destroy",
 			"MapObjects": ["crate",
 			"box",
@@ -396,14 +396,14 @@
 	},
 	{
 		"Title": "",
-		"Description": "Retrieve at least 10 objects",
+		"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_07",
 		"Type": "Classic",
 		"Width": 100,
 		"Height": 100,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Retrieve objects",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_08",
 			"Type": "Collect",
 			"Pickups": ["folder",
 			"disk1",
@@ -415,7 +415,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Demolition",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_09",
 			"Type": "Destroy",
 			"MapObjects": ["crate",
 			"box",
@@ -593,14 +593,14 @@
 	},
 	{
 		"Title": "",
-		"Description": "Retrieve at least 12 objects",
+		"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_10",
 		"Type": "Classic",
 		"Width": 100,
 		"Height": 100,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Retrieve objects",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_11",
 			"Type": "Collect",
 			"Pickups": ["folder",
 			"disk1",
@@ -612,7 +612,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Demolition",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_12",
 			"Type": "Destroy",
 			"MapObjects": ["crate",
 			"box",
@@ -791,14 +791,14 @@
 	},
 	{
 		"Title": "",
-		"Description": "Eliminate at least 70 enemies, Blow up 1 reactor",
+		"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_13",
 		"Type": "Classic",
 		"Width": 100,
 		"Height": 100,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Retrieve objects",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_14",
 			"Type": "Collect",
 			"Pickups": ["folder",
 			"disk1",
@@ -810,7 +810,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Kill enemies",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_15",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 90,
@@ -818,7 +818,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy the reactor",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_16",
 			"Type": "Destroy",
 			"MapObjects": ["reactor"],
 			"Count": 1,
@@ -826,7 +826,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Demolition",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_17",
 			"Type": "Destroy",
 			"MapObjects": ["crate",
 			"box",
@@ -1004,14 +1004,14 @@
 	},
 	{
 		"Title": "",
-		"Description": "Retrieve at least 8 objects, Eliminate at least 40 enemies",
+		"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_18",
 		"Type": "Classic",
 		"Width": 100,
 		"Height": 100,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Retrieve objects",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_19",
 			"Type": "Collect",
 			"Pickups": ["folder",
 			"disk1",
@@ -1023,7 +1023,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Kill enemies",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_20",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 100,
@@ -1031,7 +1031,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Demolition",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_21",
 			"Type": "Destroy",
 			"MapObjects": ["crate",
 			"box",
@@ -1210,14 +1210,14 @@
 	},
 	{
 		"Title": "",
-		"Description": "Retrieve at least 18 objects, Blow up 2 reactors",
+		"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_22",
 		"Type": "Classic",
 		"Width": 100,
 		"Height": 100,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Retrieve objects",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_23",
 			"Type": "Collect",
 			"Pickups": ["folder",
 			"disk1",
@@ -1229,7 +1229,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy reactors",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_24",
 			"Type": "Destroy",
 			"MapObjects": ["reactor"],
 			"Count": 2,
@@ -1237,7 +1237,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Demolition",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_25",
 			"Type": "Destroy",
 			"MapObjects": ["crate",
 			"box",
@@ -1420,14 +1420,14 @@
 	},
 	{
 		"Title": "",
-		"Description": "Eliminate at least 100 enemies, Blow up 2 reactors",
+		"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_26",
 		"Type": "Classic",
 		"Width": 100,
 		"Height": 100,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Retrieve objects",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_27",
 			"Type": "Collect",
 			"Pickups": ["folder",
 			"disk1",
@@ -1439,7 +1439,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Kill enemies",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_28",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 140,
@@ -1447,7 +1447,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy reactors",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_29",
 			"Type": "Destroy",
 			"MapObjects": ["reactor"],
 			"Count": 2,
@@ -1455,7 +1455,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Demolition",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_30",
 			"Type": "Destroy",
 			"MapObjects": ["crate",
 			"box",
@@ -1635,14 +1635,14 @@
 	},
 	{
 		"Title": "",
-		"Description": "Retrieve at least 22 objects",
+		"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_31",
 		"Type": "Classic",
 		"Width": 100,
 		"Height": 100,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Retrieve objects",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_32",
 			"Type": "Collect",
 			"Pickups": ["folder",
 			"disk1",
@@ -1654,7 +1654,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Demolition",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_33",
 			"Type": "Destroy",
 			"MapObjects": ["crate",
 			"box",
@@ -1831,15 +1831,15 @@
 		}
 	},
 	{
-		"Title": "The Final Showdown!",
-		"Description": "Retrieve at least 24 objects",
+		"Title": "@cdogs:CYBERDOGS_MISSIONS_TITLE_01",
+		"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_34",
 		"Type": "Classic",
 		"Width": 100,
 		"Height": 100,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Retrieve objects",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_35",
 			"Type": "Collect",
 			"Pickups": ["folder",
 			"disk1",
@@ -1851,7 +1851,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Demolition",
+			"Description": "@cdogs:CYBERDOGS_MISSIONS_DESCRIPTION_36",
 			"Type": "Destroy",
 			"MapObjects": ["crate",
 			"box",

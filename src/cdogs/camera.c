@@ -25,6 +25,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "camera.h"
+#include <cdogs/text_catalog.h>
 
 #include "actors.h"
 #include "draw/draw.h"
@@ -481,14 +482,14 @@ void CameraDrawMode(const Camera *camera)
 		deviceIndex = p->deviceIndex;
 	}
 	struct vec2i pos = svec2i(
-		(w - FontStrW("foo/bar to follow player, baz to free-look")) / 2,
+		(w - FontStrW(TXT_CAMERA_SPECTATOR_HINT_WIDTH)) / 2,
 		h - FontH());
 	pos = DrawButton(inputDevice, deviceIndex, CMD_BUTTON1, pos);
 	pos = FontStrMask("/", pos, colorYellow);
 	pos = DrawButton(inputDevice, deviceIndex, CMD_BUTTON2, pos);
-	pos = FontStrMask(" to follow player, ", pos, colorYellow);
+	pos = FontStrMask(TXT_CAMERA_FOLLOW_PLAYER, pos, colorYellow);
 	pos = DrawDirectionButtons(inputDevice, deviceIndex, pos);
-	FontStrMask(" to free-look", pos, colorYellow);
+	FontStrMask(TXT_CAMERA_FREE_LOOK, pos, colorYellow);
 }
 
 bool CameraIsSingleScreen(void)

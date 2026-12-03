@@ -1,14 +1,14 @@
 {
 	"Missions": [{
-		"Title": "First escape",
-		"Description": "Get out of the bio wing. But be careful, they already sent \"problem solvers\" to deal with you.",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_01",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 33,
 		"Height": 33,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Defend yourself, if required",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_02",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 9,
@@ -376,15 +376,15 @@
 		}]
 	},
 	{
-		"Title": "Restricted area",
-		"Description": "You are looking for clues, but it seems you have to look in another facility. To get there, you must trespass a restricted area, with the special unit still on your tail.",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_02",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_03",
 		"Type": "Static",
 		"Width": 24,
 		"Height": 48,
 		"ExitStyle": "plate",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Get rid of the \"cleaners\".",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_04",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 4,
@@ -392,7 +392,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "This building plan might help...",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_05",
 			"Type": "Collect",
 			"Pickup": "starmap",
 			"Count": 1,
@@ -400,7 +400,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Blow up that warhead as distraction.",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_06",
 			"Type": "Destroy",
 			"MapObject": "rocket",
 			"Count": 1,
@@ -714,15 +714,15 @@
 		}]
 	},
 	{
-		"Title": "The archives",
-		"Description": "You break into the archives, looking for more information about yourself. Watch out, there are guards everywhere!",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_03",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_07",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "Get data",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_08",
 			"Type": "Collect",
 			"Pickup": "disk1",
 			"Count": 3,
@@ -730,7 +730,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Get more data",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_09",
 			"Type": "Collect",
 			"Pickup": "disk2",
 			"Count": 4,
@@ -738,7 +738,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Get additional data",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_10",
 			"Type": "Collect",
 			"Pickup": "disk3",
 			"Count": 3,
@@ -746,7 +746,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Your guess...",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_11",
 			"Type": "Collect",
 			"Pickup": "paper",
 			"Count": 5,
@@ -754,7 +754,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Get rid of the containment special force.",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_12",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 6,
@@ -1288,15 +1288,15 @@
 		}]
 	},
 	{
-		"Title": "Classified information",
-		"Description": "You read the documents. It turns out you are one of many experiments in this base. Other projects are \"The Fallen\", \"Project Nexus\", \"Project Brutus\" and \"The Specters\". You decide to check this out and leave the archives through the service tunnels.",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_04",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_13",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "Looks like some experiments already killed someone.",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_14",
 			"Type": "Destroy",
 			"MapObject": "egg",
 			"Count": 9,
@@ -1304,7 +1304,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "What a weird device...",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_15",
 			"Type": "Collect",
 			"Pickup": "plasma_globe",
 			"Count": 1,
@@ -1312,7 +1312,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Explose the tunnels.",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_16",
 			"Type": "Explore",
 			"Index": 0,
 			"Count": 100,
@@ -1320,7 +1320,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Some used quantum defraggulator.",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_17",
 			"Type": "Collect",
 			"Pickup": "radio",
 			"Count": 1,
@@ -1328,7 +1328,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "Nice poster that looks like a map.",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_18",
 			"Type": "Collect",
 			"Pickup": "starmap",
 			"Count": 1,
@@ -1740,8 +1740,8 @@
 		}]
 	},
 	{
-		"Title": "Weaponry research test facility",
-		"Description": "To get to \"The Fallen\" you have to cross the weapon research facility. Be careful, silent alarm has been activated since you left your lab.",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_05",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_19",
 		"Type": "Static",
 		"Width": 60,
 		"Height": 40,
@@ -2248,15 +2248,15 @@
 		}]
 	},
 	{
-		"Title": "The Fallen",
-		"Description": "As you meet \"The Fallen\" you notice: Those are braindead, zombie-like creatures. There is nothing you can do for them. You decide to pit them against your followers by creating a diversion.",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_06",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_20",
 		"Type": "Classic",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "hazard",
 		"KeyStyle": "plain",
 		"Objectives": [{
-			"Description": "Check what's in those crates",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_21",
 			"Type": "Destroy",
 			"MapObject": "box",
 			"Count": 9,
@@ -2264,7 +2264,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Smash to distract",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_22",
 			"Type": "Destroy",
 			"MapObject": "box",
 			"Count": 10,
@@ -2374,15 +2374,15 @@
 		}
 	},
 	{
-		"Title": "Cyberwarfare labs",
-		"Description": "Your distraction more or less worked. To get to \"Project Brutus\" you need to pass the cyberwarfare wing, a giant data center.",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_07",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_23",
 		"Type": "Static",
 		"Width": 54,
 		"Height": 54,
 		"ExitStyle": "hazard",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "I wonder what this will get on CyberBay...",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_24",
 			"Type": "Collect",
 			"Pickup": "pci_card",
 			"Count": 3,
@@ -2390,7 +2390,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "What a fine brand of liqueur.",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_25",
 			"Type": "Collect",
 			"Pickup": "bottle2",
 			"Count": 1,
@@ -2398,7 +2398,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Bindows XD Disk 1\/3",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_26",
 			"Type": "Collect",
 			"Pickup": "cd",
 			"Count": 1,
@@ -2406,7 +2406,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "It's those guys again...",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_27",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 17,
@@ -3025,15 +3025,15 @@
 		}]
 	},
 	{
-		"Title": "Project Brutus",
-		"Description": "As you enter the room, you get attacked by the project, an attempt to create a neurologically linked cyborg.",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_08",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_28",
 		"Type": "Classic",
 		"Width": 33,
 		"Height": 30,
 		"ExitStyle": "hazard",
 		"KeyStyle": "cube",
 		"Objectives": [{
-			"Description": "Get rid of the cyborgs",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_29",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 10,
@@ -3041,7 +3041,7 @@
 			"Flags": 0
 		},
 		{
-			"Description": "Destroy their mainframe",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_30",
 			"Type": "Destroy",
 			"MapObject": "cabinet_server",
 			"Count": 3,
@@ -3143,15 +3143,15 @@
 		}
 	},
 	{
-		"Title": "Heavy armory",
-		"Description": "To get to project Nexus and \"The Specters\" you need to pass the heavy armory. You might want to be careful there.",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_09",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_31",
 		"Type": "Static",
 		"Width": 49,
 		"Height": 51,
 		"ExitStyle": "plate",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Exploding things is just fun!",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_32",
 			"Type": "Destroy",
 			"MapObject": "box_metal_green",
 			"Count": 11,
@@ -3159,7 +3159,7 @@
 			"Flags": 1
 		},
 		{
-			"Description": "I wonder who left this here...",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_33",
 			"Type": "Collect",
 			"Pickup": "disk2",
 			"Count": 6,
@@ -3554,15 +3554,15 @@
 		}]
 	},
 	{
-		"Title": "Nexus",
-		"Description": "There is no sign of a \"Specter\". One scientist says the last one alive fled from the death squads. However, Nexus is still here and you better rescue it.",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_10",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_34",
 		"Type": "Static",
 		"Width": 48,
 		"Height": 48,
 		"ExitStyle": "plate",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Rescue Nexus",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_35",
 			"Type": "Rescue",
 			"Index": 62,
 			"Count": 1,
@@ -3570,7 +3570,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Decimate death squad",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_36",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 11,
@@ -3578,7 +3578,7 @@
 			"Flags": 9
 		},
 		{
-			"Description": "That wasn't edible after all...",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_37",
 			"Type": "Collect",
 			"Pickup": "bottle_orange",
 			"Count": 1,
@@ -3586,7 +3586,7 @@
 			"Flags": 9
 		},
 		{
-			"Description": "Bindows XD Disk 2\/3",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_38",
 			"Type": "Collect",
 			"Pickup": "cd",
 			"Count": 1,
@@ -4013,15 +4013,15 @@
 		}]
 	},
 	{
-		"Title": "Run for it",
-		"Description": "Chaos is everywhere. You decide to use that opportunity to get to the heliport. Apparently you know how to fly such a thing. How convenient!",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_11",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_39",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 90,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Take Nexus along",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_40",
 			"Type": "Rescue",
 			"Index": 62,
 			"Count": 1,
@@ -4029,7 +4029,7 @@
 			"Flags": 4
 		},
 		{
-			"Description": "Would be a dick move to take her stuff but let her to die...",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_41",
 			"Type": "Collect",
 			"Pickup": "sack",
 			"Count": 1,
@@ -4418,15 +4418,15 @@
 		}]
 	},
 	{
-		"Title": "The last specter",
-		"Description": "As you are about to enter the heli, you hear the SHHK-SHHK of a shotgun. \"So you and your friendos want to use the chopter? It's you or me, bucko!\" So be it.",
+		"Title": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_TITLE_12",
+		"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_42",
 		"Type": "Static",
 		"Width": 30,
 		"Height": 30,
 		"ExitStyle": "hazard",
 		"KeyStyle": "office",
 		"Objectives": [{
-			"Description": "Kill the \"Specter\" so you all can enter the chopper!",
+			"Description": "@cdogs:MOST_CLASSIFIED_ENEMY_MISSIONS_DESCRIPTION_43",
 			"Type": "Kill",
 			"Index": 0,
 			"Count": 1,

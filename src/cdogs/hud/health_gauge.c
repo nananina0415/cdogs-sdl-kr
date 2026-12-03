@@ -27,6 +27,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "health_gauge.h"
+#include <cdogs/text_catalog.h>
 
 #include "gamedata.h"
 #include "gauge.h"
@@ -133,7 +134,7 @@ void HealthGaugeDraw(
 
 	// Draw health number label
 	char s[50];
-	sprintf(s, "%d", actor->health);
+	sprintf(s, TXT_HUD_HEALTH_GAUGE_FORMAT, actor->health);
 	FontOpts fOpts = opts;
 	fOpts.Area = svec2i(width, 11);
 	fOpts.Pad = svec2i(2, 1);

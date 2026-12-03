@@ -26,6 +26,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "player_hud.h"
+#include <cdogs/text.h>
+#include <cdogs/text_catalog.h>
 
 #include "actors.h"
 #include "automap.h"
@@ -211,7 +213,7 @@ static void DrawPlayerStatus(
 	if (p != NULL && p->pilotUID != p->uid)
 	{
 		// Actor is a vehicle
-		sprintf(buf, "%s (%s)", data->name, ActorGetCharacter(p)->Class->Name);
+		sprintf(buf, TXT_HUD_PLAYER_HUD_FORMAT, data->name, TextItemName(ActorGetCharacter(p)->Class->Name));
 	}
 	else
 	{
@@ -295,11 +297,11 @@ static void DrawScore(
 		if (gCampaign.Setting.Ammo)
 		{
 			// Display money instead of ammo
-			sprintf(s, "$%d", score);
+			sprintf(s, TXT_HUD_PLAYER_HUD_FORMAT_2, score);
 		}
 		else
 		{
-			sprintf(s, "%d", score);
+			sprintf(s, TXT_HUD_PLAYER_HUD_FORMAT_3, score);
 		}
 	}
 	else
@@ -399,7 +401,7 @@ static void DrawWeaponStatus(
 
 		// Include ammo counter
 		char buf[128];
-		sprintf(buf, "%d", amount);
+		sprintf(buf, TXT_HUD_PLAYER_HUD_FORMAT_3, amount);
 
 		// If low / no ammo, draw text with different colours, flashing
 		const int fps = ConfigGetInt(&gConfig, "Game.FPS");
@@ -541,11 +543,11 @@ static void DrawGrenadeStatus(
 		char buf[256];
 		if (amount >= 0)
 		{
-			sprintf(buf, " x %d", amount);
+			sprintf(buf, TXT_HUD_PLAYER_HUD_X, amount);
 		}
 		else
 		{
-			sprintf(buf, " x 99");
+			sprintf(buf, TXT_HUD_PLAYER_HUD_X_99);
 		}
 		FontOpts opts = FontOptsNew();
 		opts.HAlign = ALIGN_END;
@@ -758,7 +760,7 @@ static void DrawObjectiveCompass(
 			continue;
 		DrawCompassArrow(
 			g, r, MapGetExitPos(&gMap, _ca_index), playerPos, colorGreen,
-			"Exit");
+			TXT_HUD_PLAYER_HUD_EXIT);
 		CA_FOREACH_END()
 	}
 

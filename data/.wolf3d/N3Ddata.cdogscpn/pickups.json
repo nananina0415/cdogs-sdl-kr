@@ -101,9 +101,9 @@
       "Effects": [{
         "Type": "Menu",
         "Menu": {
-          "Text": "This pickup is a template only; the first Item is the correct effects, the second the wrong effects.",
+          "Text": "@cdogs:N3DDATA_PICKUPS_001",
           "Items": [{
-            "Text": "correct",
+            "Text": "@cdogs:N3DDATA_PICKUPS_002",
             "Effects": [{
               "Type": "Score",
               "Score": 1000
@@ -119,7 +119,7 @@
               "Sound": "bonus"
             }]
           }, {
-            "Text": "wrong",
+            "Text": "@cdogs:N3DDATA_PICKUPS_003",
             "Effects": [{
               "Type": "Health",
               "Health": 4

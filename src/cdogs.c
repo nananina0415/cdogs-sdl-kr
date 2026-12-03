@@ -47,6 +47,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include <assert.h>
+#include <cdogs/text_catalog.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -188,14 +189,14 @@ int main(int argc, char *argv[])
 	}
 	FontLoadFromJSON(&gFont, "graphics/font.png", "graphics/font.json");
 	LoadingScreenInit(&gLoadingScreen, &gGraphicsDevice);
-	LoadingScreenDraw(&gLoadingScreen, "Loading graphics...", 0.0f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_GRAPHICS, 0.0f);
 	PicManagerLoad(&gPicManager);
 
 	GetDataFilePath(buf, "");
 	LOG(LM_MAIN, LL_INFO, "data dir(%s)", buf);
 	LOG(LM_MAIN, LL_INFO, "config dir(%s)", GetConfigFilePath(""));
 
-	LoadingScreenDraw(&gLoadingScreen, "Loading autosaves...", 0.09f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_AUTOSAVES, 0.09f);
 	AutosaveInit(&gAutosave);
 #ifndef __EMSCRIPTEN__
 	AutosaveLoad(&gAutosave, GetConfigFilePath(AUTOSAVE_FILE));
@@ -203,7 +204,7 @@ int main(int argc, char *argv[])
 
 #ifndef CDOGS_OFFLINE
 	LoadingScreenDraw(
-		&gLoadingScreen, "Initializing network client...", 0.18f);
+		&gLoadingScreen, TXT_CDOGS_INITIALIZING_NETWORK_CLIENT, 0.18f);
 #ifndef __EMSCRIPTEN__
 	if (enet_initialize() != 0)
 	{
@@ -215,7 +216,7 @@ int main(int argc, char *argv[])
 #endif
 #endif
 
-	LoadingScreenDraw(&gLoadingScreen, "Initializing sound device...", 0.25f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_INITIALIZING_SOUND_DEVICE, 0.25f);
 	SoundInitialize(&gSoundDevice, "sounds");
 	if (!gSoundDevice.isInitialised)
 	{
@@ -227,40 +228,40 @@ int main(int argc, char *argv[])
 #ifndef CDOGS_OFFLINE
 	NetServerInit(&gNetServer);
 #endif
-	LoadingScreenDraw(&gLoadingScreen, "Loading character sprites...", 0.34f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_CHARACTER_SPRITES, 0.34f);
 	CharSpriteClassesInit(&gCharSpriteClasses);
 
-	LoadingScreenDraw(&gLoadingScreen, "Loading particles...", 0.42f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_PARTICLES, 0.42f);
 	ParticleClassesInit(&gParticleClasses, "data/particles.json");
-	LoadingScreenDraw(&gLoadingScreen, "Loading ammo...", 0.5f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_AMMO, 0.5f);
 	AmmoInitialize(&gAmmo, "data/ammo.json");
 	LoadingScreenDraw(
-		&gLoadingScreen, "Loading bullets and weapons...", 0.58f);
+		&gLoadingScreen, TXT_CDOGS_LOADING_BULLETS_AND_WEAPONS, 0.58f);
 	BulletAndWeaponInitialize(
 		&gBulletClasses, &gWeaponClasses, "data/bullets.json",
 		"data/guns.json");
-	LoadingScreenDraw(&gLoadingScreen, "Loading character classes...", 0.66f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_CHARACTER_CLASSES, 0.66f);
 	CharacterClassesInitialize(
 		&gCharacterClasses, "data/character_classes.json");
 #ifndef __EMSCRIPTEN__
-	LoadingScreenDraw(&gLoadingScreen, "Loading player templates...", 0.75f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_PLAYER_TEMPLATES, 0.75f);
 	PlayerTemplatesLoad(&gPlayerTemplates, &gCharacterClasses);
 #endif
-	LoadingScreenDraw(&gLoadingScreen, "Loading pickups...", 0.86f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_PICKUPS, 0.86f);
 	PickupClassesInit(
 		&gPickupClasses, "data/pickups.json", &gAmmo, &gWeaponClasses);
-	LoadingScreenDraw(&gLoadingScreen, "Loading map objects...", 0.92f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_MAP_OBJECTS, 0.92f);
 	MapObjectsInit(
 		&gMapObjects, "data/map_objects.json", &gAmmo, &gWeaponClasses);
 	CollisionSystemInit(&gCollisionSystem);
 	CampaignInit(&gCampaign);
 	PlayerDataInit(&gPlayerDatas);
 
-	LoadingScreenDraw(&gLoadingScreen, "Loading main menu...", 1.0f);
+	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_MAIN_MENU, 1.0f);
 	LoopRunner l = LoopRunnerNew();
 	LoopRunnerPush(&l, MainMenu(&gGraphicsDevice, &l));
 	LoopRunnerPush(
-		&l, ScreenLoading("Loading main menu...", false, NULL, false));
+		&l, ScreenLoading(TXT_CDOGS_LOADING_MAIN_MENU, false, NULL, false));
 #ifndef CDOGS_OFFLINE
 	if (connectAddr.host != 0)
 	{
@@ -279,7 +280,7 @@ int main(int argc, char *argv[])
 		// Attempt to pre-load campaign if requested
 		if (loadCampaign != NULL)
 		{
-			LOG(LM_MAIN, LL_INFO, "Loading campaign %s...", loadCampaign);
+			LOG(LM_MAIN, LL_INFO, TXT_CDOGS_LOADING_CAMPAIGN, loadCampaign);
 			gCampaign.Entry.Mode =
 				strstr(loadCampaign, "/" CDOGS_DOGFIGHT_DIR "/") != NULL
 					? GAME_MODE_DOGFIGHT
@@ -295,7 +296,7 @@ int main(int argc, char *argv[])
 		}
 		else if (gEventHandlers.DemoQuitTimer > 0)
 		{
-			LOG(LM_MAIN, LL_INFO, "Loading demo...");
+			LOG(LM_MAIN, LL_INFO, TXT_CDOGS_LOADING_DEMO);
 			gCampaign.Entry.Mode = GAME_MODE_QUICK_PLAY;
 			if (!CampaignLoad(&gCampaign, &gCampaign.Entry))
 			{
@@ -303,7 +304,7 @@ int main(int argc, char *argv[])
 			}
 		}
 	}
-	LOG(LM_MAIN, LL_INFO, "Starting game");
+	LOG(LM_MAIN, LL_INFO, TXT_CDOGS_STARTING_GAME);
 	LoopRunnerRun(&l);
 	LoopRunnerTerminate(&l);
 

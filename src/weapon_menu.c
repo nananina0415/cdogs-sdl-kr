@@ -27,6 +27,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "weapon_menu.h"
+#include <cdogs/text.h>
+#include <cdogs/text_catalog.h>
 
 #include <assert.h>
 
@@ -38,7 +40,7 @@
 
 #include "equip_menu.h"
 
-#define NO_GUN_LABEL "(None)"
+#define NO_GUN_LABEL TXT_WEAPON_MENU_NONE
 #define EQUIP_MENU_SLOT_HEIGHT 40
 #define WEAPON_MENU_MAX_ROWS 4
 #define GUN_BG_W 40
@@ -384,7 +386,7 @@ static void DrawGun(
 			ALIGN_CENTER, ALIGN_START, bgSize, svec2i(2, 2),
 			enabled ? (selected ? colorRed : colorGray) : colorDarkGray};
 		char buf[256];
-		sprintf(buf, "$%d", wc->Price);
+		sprintf(buf, TXT_WEAPON_MENU_FORMAT, wc->Price);
 		FontStrOpt(buf, bgPos, foptsP);
 	}
 
@@ -415,7 +417,7 @@ static void DrawGun(
 
 	const FontOpts fopts = {
 		ALIGN_CENTER, ALIGN_END, bgSize, svec2i(2, 2), color};
-	const char *gunName = wc ? wc->name : NO_GUN_LABEL;
+	const char *gunName = wc ? TextItemName(wc->name) : NO_GUN_LABEL;
 	FontStrOpt(gunName, bgPos, fopts);
 }
 

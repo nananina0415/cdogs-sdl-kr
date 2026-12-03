@@ -57,6 +57,8 @@ void LoadIntArray(CArray *a, const json_t *node, const char *name);
 // remember to free
 void LoadStr(char **value, json_t *node, const char *name);
 char *GetString(const json_t *node, const char *name);
+void LoadDisplayText(char **value, json_t *node, const char *name);
+char *GetDisplayText(const json_t *node, const char *name);
 
 void LoadSoundFromNode(Mix_Chunk **value, json_t *node, const char *name);
 // Load a const Pic * based on a name

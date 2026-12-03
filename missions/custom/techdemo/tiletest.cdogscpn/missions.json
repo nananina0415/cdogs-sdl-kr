@@ -1,7 +1,7 @@
 {
 	"Missions": [{
 		"Title": "",
-		"Description": "Steel walls and Recessed floors",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_01",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
@@ -59,7 +59,7 @@
 	},
 	{
 		"Title": "",
-		"Description": "Brick walls and tiled floors",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_02",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
@@ -117,7 +117,7 @@
 	},
 	{
 		"Title": "",
-		"Description": "Carbon walls and dirt floors",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_03",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
@@ -175,7 +175,7 @@
 	},
 	{
 		"Title": "",
-		"Description": "Steelwood walls and flat floors",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_04",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
@@ -233,7 +233,7 @@
 	},
 	{
 		"Title": "",
-		"Description": "Stone walls and striped floors",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_05",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
@@ -291,7 +291,7 @@
 	},
 	{
 		"Title": "",
-		"Description": "Plasteel walls and small square floor",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_06",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
@@ -349,7 +349,7 @@
 	},
 	{
 		"Title": "",
-		"Description": "Granite walls and stone floors",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_07",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
@@ -407,7 +407,7 @@
 	},
 	{
 		"Title": "",
-		"Description": "Wood floors",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_08",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
@@ -465,7 +465,7 @@
 	},
 	{
 		"Title": "",
-		"Description": "Big grid floors",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_09",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
@@ -523,7 +523,7 @@
 	},
 	{
 		"Title": "",
-		"Description": "Grid floors",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_10",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
@@ -581,7 +581,7 @@
 	},
 	{
 		"Title": "",
-		"Description": "Checker rooms",
+		"Description": "@cdogs:TILETEST_MISSIONS_DESCRIPTION_11",
 		"Type": "Static",
 		"Width": 16,
 		"Height": 16,
