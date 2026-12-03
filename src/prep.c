@@ -152,7 +152,7 @@ GameLoopData *ScreenWaitForCampaignDef(void)
 	char ipbuf[64];
 	enet_address_get_host_ip(&gNetClient.peer->address, ipbuf, sizeof ipbuf);
 	sprintf(
-		buf, TXT_PREP_CONNECTING_TO, ipbuf, gNetClient.peer->address.port);
+		buf, TextUI(TXT_PREP_CONNECTING_TO), ipbuf, gNetClient.peer->address.port);
 	return ScreenWait(buf, CheckCampaignDefComplete, NULL);
 }
 static GameLoopResult CheckCampaignDefComplete(void *data, LoopRunner *l)
@@ -194,7 +194,7 @@ GameLoopData *NumPlayersSelection(
 	for (int i = 0; i < MAX_LOCAL_PLAYERS; i++)
 	{
 		char buf[2];
-		sprintf(buf, TXT_PREP_FORMAT, i + 1);
+		sprintf(buf, TextUI(TXT_PREP_FORMAT), i + 1);
 		MenuAddSubmenu(ms->current, MenuCreateReturn(buf, i + 1));
 	}
 	MenuAddExitType(ms, MENU_TYPE_RETURN);
@@ -551,13 +551,13 @@ static void PlayerSelectionDraw(GameLoopData *data)
 				break;
 			}
 			// Prompt to press fire for each input device
-			int promptW = FontStrW(TXT_PREP_PRESS_TO_JOIN) + (12 + 4) * 2;
+			int promptW = FontStrW(TextUI(TXT_PREP_PRESS_TO_JOIN)) + (12 + 4) * 2;
 			if (gEventHandlers.joysticks.size > 0)
 			{
 				promptW += 12 + 4;
 			}
 			struct vec2i pos = svec2i(center.x - promptW / 2, center.y - 4);
-			pos = FontStr(TXT_PREP_PRESS, pos);
+			pos = FontStr(TextUI(TXT_PREP_PRESS), pos);
 			if (gEventHandlers.joysticks.size > 0)
 			{
 				pos = DrawButton(INPUT_DEVICE_JOYSTICK, 0, CMD_BUTTON1, pos);
@@ -566,7 +566,7 @@ static void PlayerSelectionDraw(GameLoopData *data)
 			pos = DrawButton(INPUT_DEVICE_KEYBOARD, 0, CMD_BUTTON1, pos);
 			pos = FontStr("/", pos);
 			pos = DrawButton(INPUT_DEVICE_KEYBOARD, 1, CMD_BUTTON1, pos);
-			pos = FontStr(TXT_PREP_TO_JOIN, pos);
+			pos = FontStr(TextUI(TXT_PREP_TO_JOIN), pos);
 		}
 	}
 
@@ -801,7 +801,7 @@ static menu_t *MenuCreateAllowedWeapons(
 		const WeaponClass **wc = CArrayGet(data->weapons, i);
 		MenuAddSubmenu(
 			m,
-			MenuCreateOptionToggle(TextItemName((*wc)->name), CArrayGet(&data->allowed, i)));
+			MenuCreateOptionToggle((*wc)->name, CArrayGet(&data->allowed, i)));
 	}
 	MenuAddSubmenu(m, MenuCreateSeparator(""));
 	MenuAddSubmenu(m, MenuCreateBack(TXT_PREP_DONE));

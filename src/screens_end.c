@@ -24,6 +24,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "screens_end.h"
+#include <cdogs/text.h>
 #include <cdogs/text_catalog.h>
 
 #include <cdogs/events.h>
@@ -200,16 +201,16 @@ static void PlayerListCustomDraw(
 	const PlayerList *pl = data;
 
 	// First draw the headers
-	const int xStart = pos.x + 80 + (size.x - 320) / 2;
+	const int xStart = pos.x + 40 + (size.x - 320) / 2;
 	int x = xStart;
 	int y = pos.y;
-	FontStrMask(TXT_SCREENS_END_PLAYER, svec2i(x, y), colorPurple);
+	FontStrMask(TextUI(TXT_SCREENS_END_PLAYER), svec2i(x, y), colorPurple);
 	x += 68;
-	FontStrMask(TXT_SCREENS_END_SCORE, svec2i(x, y), colorPurple);
-	x += 32;
-	FontStrMask(TXT_SCREENS_END_KILLS, svec2i(x, y), colorPurple);
-	x += 32;
-	FontStrMask(TXT_SCREENS_END_TIME, svec2i(x, y), colorPurple);
+	FontStrMask(TextUI(TXT_SCREENS_END_SCORE), svec2i(x, y), colorPurple);
+	x += 48;
+	FontStrMask(TextUI(TXT_SCREENS_END_KILLS), svec2i(x, y), colorPurple);
+	x += 48;
+	FontStrMask(TextUI(TXT_SCREENS_END_TIME), svec2i(x, y), colorPurple);
 	y += FontH() * 2 + PLAYER_LIST_ROW_HEIGHT + 4;
 	// Then draw the player list
 	int maxScore = -1;
@@ -240,32 +241,32 @@ static void PlayerListCustomDraw(
 		// Draw score
 		x += 68;
 		char buf[256];
-		sprintf(buf, TXT_SCREENS_END_FORMAT, p->Totals.Score);
+		sprintf(buf, TextUI(TXT_SCREENS_END_FORMAT), p->Totals.Score);
 		FontStrMask(buf, svec2i(x, y), textColor);
 
 		// Draw kills
-		x += 32;
-		sprintf(buf, TXT_SCREENS_END_FORMAT, p->Totals.Kills);
+		x += 48;
+		sprintf(buf, TextUI(TXT_SCREENS_END_FORMAT), p->Totals.Kills);
 		FontStrMask(buf, svec2i(x, y), textColor);
 
 		// Draw time
-		x += 32;
+		x += 48;
 		const int timeSeconds = p->Totals.TimeTicks / FPS_FRAMELIMIT;
-		sprintf(buf, TXT_SCREENS_END_FORMAT_2, timeSeconds / 60, timeSeconds % 60);
+		sprintf(buf, TextUI(TXT_SCREENS_END_FORMAT_2), timeSeconds / 60, timeSeconds % 60);
 		FontStrMask(buf, svec2i(x, y), textColor);
 
 		// Draw winner/award text
-		x += 32;
+		x += 48;
 		if (pl->showWinners && GetModeScore(p) == maxScore)
 		{
-			FontStrMask(TXT_SCREENS_END_WINNER, svec2i(x, y), colorGreen);
+			FontStrMask(TextUI(TXT_SCREENS_END_WINNER), svec2i(x, y), colorGreen);
 		}
 		else if (
 			pl->showLastMan && p->Lives > 0 &&
 			gCampaign.Entry.Mode == GAME_MODE_DEATHMATCH)
 		{
 			// Only show last man standing on deathmatch mode
-			FontStrMask(TXT_SCREENS_END_LAST_MAN_STANDING, svec2i(x, y), colorGreen);
+			FontStrMask(TextUI(TXT_SCREENS_END_LAST_MAN_STANDING), svec2i(x, y), colorGreen);
 		}
 
 		y += PLAYER_LIST_ROW_HEIGHT;
@@ -280,9 +281,9 @@ static void PlayerListCustomDraw(
 	if (pl->scroll < PlayerListMaxScroll(pl))
 	{
 		FontStr(
-			TXT_SCREENS_END_V,
+			TextUI(TXT_SCREENS_END_V),
 			svec2i(
-				CENTER_X(pos, size, FontStrW(TXT_SCREENS_END_V)), pos.y + size.y - FontH()));
+				CENTER_X(pos, size, FontStrW(TextUI(TXT_SCREENS_END_V))), pos.y + size.y - FontH()));
 	}
 
 	// Finally draw any custom stuff
@@ -401,13 +402,14 @@ static void VictoryDraw(void *data)
 	FontStrOpt(CONGRATULATIONS, svec2i(0, y), opts);
 	y += 15;
 	opts.Mask = colorRed;
-	FontStrOpt(vd->Campaign->Setting.Title, svec2i(0, y), opts);
+	FontStrOpt(TextLocal(vd->Campaign->Setting.Title), svec2i(0, y), opts);
 	y += 15;
 
 	// Final words
-	struct vec2i pos = svec2i((w - FontStrW(vd->FinalWords)) / 2, y);
+	const char *words = TextLocal(vd->FinalWords);
+	struct vec2i pos = svec2i((w - FontStrW(words)) / 2, y);
 	pos = FontChMask('"', pos, colorDarker);
-	pos = FontStrMask(vd->FinalWords, pos, colorPurple);
+	pos = FontStrMask(words, pos, colorPurple);
 	FontChMask('"', pos, colorDarker);
 }
 

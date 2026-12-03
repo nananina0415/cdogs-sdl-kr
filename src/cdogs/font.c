@@ -24,6 +24,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "font.h"
+#include "text_box.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -123,11 +124,21 @@ void FontTerminate(Font *f)
 
 int FontW(const char c)
 {
+	if (TextBoxesEnabled())
+	{
+		const char bytes[] = {c, 0};
+		const char *text = bytes;
+		return TextUnitWidth(TextNextUnit(&text));
+	}
 	const Pic *p = CArrayGet(&gFont.Chars, (int)c - FIRST_CHAR);
 	return p->size.x + gFont.Gap.x;
 }
 int FontH(void)
 {
+	if (TextBoxesEnabled())
+	{
+		return TEXT_BOX_HEIGHT;
+	}
 	return gFont.Size.y + gFont.Gap.y;
 }
 struct vec2i FontChSize(const char c)
@@ -147,16 +158,23 @@ int FontSubstrW(const char *s, int len)
 	// Find the width of the longest line, if this is a multi-line
 	int maxWidth = 0;
 	int w = 0;
-	for (int i = 0; i < len; i++, s++)
+	const bool boxed = TextBoxesEnabled();
+	const char *end = s + len;
+	while (s < end)
 	{
-		if (*s == '\n')
+		const uint16_t unit = boxed ? TextNextUnit(&s) : (unsigned char)*s++;
+		if (s > end)
+		{
+			break;
+		}
+		if (unit == '\n')
 		{
 			maxWidth = MAX(maxWidth, w);
 			w = 0;
 		}
 		else
 		{
-			w += FontW(*s);
+			w += boxed ? TextUnitWidth(unit) : FontW((char)unit);
 		}
 	}
 	maxWidth = MAX(maxWidth, w);
@@ -207,6 +225,11 @@ struct vec2i FontCh(const char c, const struct vec2i pos)
 struct vec2i FontChMask(
 	const char c, const struct vec2i pos, const color_t mask)
 {
+	if (TextBoxesEnabled())
+	{
+		const char text[] = {c, 0};
+		return TextBoxesPush(text, pos, mask);
+	}
 	int idx = (int)c - FIRST_CHAR;
 	if (idx < 0)
 	{
@@ -234,6 +257,10 @@ struct vec2i FontStrMask(const char *s, struct vec2i pos, const color_t mask)
 	{
 		return pos;
 	}
+	if (TextBoxesEnabled())
+	{
+		return TextBoxesPush(s, pos, mask);
+	}
 	int left = pos.x;
 	while (*s)
 	{
@@ -253,10 +280,53 @@ struct vec2i FontStrMask(const char *s, struct vec2i pos, const color_t mask)
 struct vec2i FontStrMaskWrap(
 	const char *s, struct vec2i pos, color_t mask, const int width)
 {
-	char buf[1024];
-	CASSERT(strlen(s) < 1024, "string too long to wrap");
+	if (!s || !*s)
+	{
+		return pos;
+	}
+	char *buf;
+	CMALLOC(buf, strlen(s) * 2 + 1);
 	FontSplitLines(s, buf, width);
-	return FontStrMask(buf, pos, mask);
+	pos = FontStrMask(buf, pos, mask);
+	CFREE(buf);
+	return pos;
+}
+void FontStrEllipsis(const char *text, struct vec2i pos, FontOpts opts)
+{
+	const int width = opts.Area.x - opts.Pad.x * 2;
+	if (!text || width <= 0)
+	{
+		return;
+	}
+	if (FontStrW(text) <= width)
+	{
+		FontStrOpt(text, pos, opts);
+		return;
+	}
+	const char *end = text;
+	int remaining = width - FontStrW("...");
+	if (remaining < 0)
+	{
+		return;
+	}
+	while (*end && *end != '\n')
+	{
+		const char *next = end;
+		const int advance = TextBoxesEnabled() ?
+			TextUnitWidth(TextNextUnit(&next)) : FontW(*next++);
+		if (advance > remaining)
+		{
+			break;
+		}
+		end = next;
+		remaining -= advance;
+	}
+	char *label;
+	CMALLOC(label, (size_t)(end - text) + sizeof("..."));
+	memcpy(label, text, end - text);
+	strcpy(label + (end - text), "...");
+	FontStrOpt(label, pos, opts);
+	CFREE(label);
 }
 static struct vec2i GetStrPos(
 	const char *s, struct vec2i pos, const FontOpts opts);
@@ -312,9 +382,55 @@ void FontStrCenter(const char *s)
 
 void FontSplitLines(const char *text, char *buf, const int width)
 {
-	if (width == 0)
+	if (width <= 0)
 	{
 		strcpy(buf, text);
+		return;
+	}
+	if (TextBoxesEnabled())
+	{
+		int lineWidth = 0;
+		while (*text)
+		{
+			if (*text == '\n')
+			{
+				*buf++ = *text++;
+				lineWidth = 0;
+				continue;
+			}
+			const char *word = text;
+			while (*word == ' ')
+			{
+				word++;
+			}
+			const char *end = word;
+			while (*end && *end != ' ' && *end != '\n')
+			{
+				end++;
+			}
+			const int spanWidth = FontSubstrW(text, end - text);
+			if (lineWidth && word != end && lineWidth + spanWidth > width)
+			{
+				*buf++ = '\n';
+				lineWidth = 0;
+				text = word;
+			}
+			while (text < end)
+			{
+				const char *next = text;
+				const int advance = TextUnitWidth(TextNextUnit(&next));
+				if (lineWidth && lineWidth + advance > width)
+				{
+					*buf++ = '\n';
+					lineWidth = 0;
+				}
+				memcpy(buf, text, next - text);
+				buf += next - text;
+				text = next;
+				lineWidth += advance;
+			}
+		}
+		*buf = '\0';
 		return;
 	}
 	int ix, x;

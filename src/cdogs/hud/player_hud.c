@@ -213,13 +213,17 @@ static void DrawPlayerStatus(
 	if (p != NULL && p->pilotUID != p->uid)
 	{
 		// Actor is a vehicle
-		sprintf(buf, TXT_HUD_PLAYER_HUD_FORMAT, data->name, TextItemName(ActorGetCharacter(p)->Class->Name));
+		sprintf(buf, TextUI(TXT_HUD_PLAYER_HUD_FORMAT), data->name, TextItemName(ActorGetCharacter(p)->Class->Name));
 	}
 	else
 	{
 		strcpy(buf, data->name);
 	}
-	FontStrOpt(buf, svec2i_zero(), opts);
+	opts.Area.x = r.Size.x - opts.Pad.x - SCORE_WIDTH - GRENADES_WIDTH - AMMO_WIDTH;
+	const int textX = r.Pos.x + ((flags & HUDFLAGS_PLACE_RIGHT) ?
+		SCORE_WIDTH + GRENADES_WIDTH + AMMO_WIDTH : opts.Pad.x);
+	opts.Pad.x = 0;
+	FontStrEllipsis(buf, svec2i(textX, 0), opts);
 
 	if (ConfigGetBool(&gConfig, "Interface.ShowHUDMap") &&
 		!(flags & HUDFLAGS_SHARE_SCREEN) &&
@@ -297,11 +301,11 @@ static void DrawScore(
 		if (gCampaign.Setting.Ammo)
 		{
 			// Display money instead of ammo
-			sprintf(s, TXT_HUD_PLAYER_HUD_FORMAT_2, score);
+			sprintf(s, TextUI(TXT_HUD_PLAYER_HUD_FORMAT_2), score);
 		}
 		else
 		{
-			sprintf(s, TXT_HUD_PLAYER_HUD_FORMAT_3, score);
+			sprintf(s, TextUI(TXT_HUD_PLAYER_HUD_FORMAT_3), score);
 		}
 	}
 	else
@@ -401,7 +405,7 @@ static void DrawWeaponStatus(
 
 		// Include ammo counter
 		char buf[128];
-		sprintf(buf, TXT_HUD_PLAYER_HUD_FORMAT_3, amount);
+		sprintf(buf, TextUI(TXT_HUD_PLAYER_HUD_FORMAT_3), amount);
 
 		// If low / no ammo, draw text with different colours, flashing
 		const int fps = ConfigGetInt(&gConfig, "Game.FPS");
@@ -543,7 +547,7 @@ static void DrawGrenadeStatus(
 		char buf[256];
 		if (amount >= 0)
 		{
-			sprintf(buf, TXT_HUD_PLAYER_HUD_X, amount);
+			sprintf(buf, TextUI(TXT_HUD_PLAYER_HUD_X), amount);
 		}
 		else
 		{

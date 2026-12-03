@@ -31,6 +31,7 @@
 #include "collision/collision.h"
 #include "gamedata.h"
 #include "grafx_bg.h"
+#include "text.h"
 
 bool ConfigApply(Config *config, bool *resetBg)
 {
@@ -49,6 +50,7 @@ bool ConfigApply(Config *config, bool *resetBg)
 		}
 		GraphicsInitialize(&gGraphicsDevice);
 	}
+	TextSetLanguage(ConfigGetEnum(config, "Interface.Language"));
 	ConfigSetChanged(config);
 	return gGraphicsDevice.IsInitialized;
 }

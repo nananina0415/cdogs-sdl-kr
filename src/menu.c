@@ -139,20 +139,32 @@ bool MenuTypeHasSubMenus(const menu_type_e type)
 	return type == MENU_TYPE_NORMAL || type == MENU_TYPE_OPTIONS;
 }
 
+static const char *MenuDisplayName(const menu_t *menu)
+{
+	return menu->literalName ? menu->name : TextLocal(menu->name);
+}
+
+static int MenuLabelWidth(const MenuSystem *ms, const menu_t *menu)
+{
+	int width = 0;
+	CA_FOREACH(const menu_t, subMenu, menu->u.normal.subMenus)
+	const int arrowWidth = subMenu->type == MENU_TYPE_NORMAL &&
+		subMenu->u.normal.isSubmenusAlt ? FontStrW(" " ARROW_RIGHT) : 0;
+	const int prefixWidth = subMenu->displayPrefix ? FontStrW(subMenu->displayPrefix) : 0;
+	const int suffixWidth = subMenu->displaySuffix ? FontStrW(subMenu->displaySuffix) : 0;
+	width = MAX(
+		width, prefixWidth + FontStrW(MenuDisplayName(subMenu)) + suffixWidth + arrowWidth);
+	CA_FOREACH_END()
+	const int available = menu->type == MENU_TYPE_OPTIONS ?
+		ms->size.x * 3 / 5 : ms->size.x;
+	return MIN(width, available);
+}
+
 static struct vec2i SubmenuGetSize(
 	const MenuSystem *ms, const menu_t *menu, const int idx)
 {
 	const menu_t *subMenu = CArrayGet(&menu->u.normal.subMenus, idx);
-	int maxWidth = 0;
-	CA_FOREACH(const menu_t, subMenu2, menu->u.normal.subMenus)
-	const int width = FontStrW(subMenu2->name);
-	if (width > maxWidth)
-	{
-		maxWidth = width;
-	}
-	CA_FOREACH_END()
-	// Limit max width if it is larger than the menu system size
-	maxWidth = MIN(ms->size.x, maxWidth);
+	int maxWidth = MenuLabelWidth(ms, menu);
 	// Add extra width for options menus
 	switch (subMenu->type)
 	{
@@ -183,7 +195,7 @@ static struct vec2i SubmenuGetSize(
 		break;
 	}
 
-	return svec2i(maxWidth, FontStrH(subMenu->name));
+	return svec2i(MIN(maxWidth, ms->size.x), FontStrH(MenuDisplayName(subMenu)));
 }
 static Rect2i MenuGetSubmenuBounds(const MenuSystem *ms, const int idx)
 {
@@ -209,7 +221,7 @@ static Rect2i MenuGetSubmenuBounds(const MenuSystem *ms, const int idx)
 	for (iEnd = iStart; iEnd < maxIEnd; iEnd++)
 	{
 		const menu_t *subMenu = CArrayGet(&menu->u.normal.subMenus, iEnd);
-		const int numLines = FontStrNumLines(subMenu->name);
+		const int numLines = FontStrNumLines(MenuDisplayName(subMenu));
 		if (menu->u.normal.maxItems != 0 &&
 			numMenuLines + numLines > menu->u.normal.maxItems)
 		{
@@ -222,27 +234,14 @@ static Rect2i MenuGetSubmenuBounds(const MenuSystem *ms, const int idx)
 		return Rect2iZero();
 	}
 
-	int maxWidth = 0;
-	CA_FOREACH(const menu_t, subMenu, menu->u.normal.subMenus)
-	const int width = FontStrW(subMenu->name);
-	if (width > maxWidth)
-	{
-		maxWidth = width;
-	}
-	CA_FOREACH_END()
-	// Limit max width if it is larger than the menu system size
-	maxWidth = MIN(ms->size.x, maxWidth);
+	const int maxWidth = MenuLabelWidth(ms, menu);
 
 	struct vec2i pos;
 	const bool isCentered = menu->type == MENU_TYPE_NORMAL;
 	switch (ms->align)
 	{
 	case MENU_ALIGN_CENTER:
-		pos.x = MS_CENTER_X(*ms, maxWidth);
-		if (!isCentered)
-		{
-			pos.x -= 20;
-		}
+		pos.x = MS_CENTER_X(*ms, MIN(ms->size.x, maxWidth + (isCentered ? 0 : 86)));
 		break;
 	case MENU_ALIGN_LEFT:
 		pos.x = ms->pos.x;
@@ -505,19 +504,19 @@ void ShowControls(void)
 	opts.Area = gGraphicsDevice.cachedConfig.Res;
 	opts.Pad.y = 10;
 	FontStrOpt(
-		TXT_MENU_USE_JOYSTICK_OR_D_PAD_START_SELECT, svec2i_zero(), opts);
+		TextUI(TXT_MENU_USE_JOYSTICK_OR_D_PAD_START_SELECT), svec2i_zero(), opts);
 #else
 	// Draw button icons instead of text
 	const int keyW = 13;
-	int w = FontStrW(TXT_MENU_OR) + keyW * 5 + 2;
+	int w = FontStrW(TextUI(TXT_MENU_OR)) + keyW * 5 + 2;
 	if (gEventHandlers.joysticks.size > 0)
 	{
-		w += 24 + FontStrW(TXT_MENU_1_OR);
+		w += 24 + FontStrW(TextUI(TXT_MENU_1_OR));
 	}
 	struct vec2i pos = svec2i(
 		(gGraphicsDevice.cachedConfig.Res.x - w) / 2,
 		gGraphicsDevice.cachedConfig.Res.y - 14);
-	pos = FontStr(TXT_MENU_USE, pos);
+	pos = FontStr(TextUI(TXT_MENU_USE), pos);
 	// Draw controller buttons if a controller is connected
 	if (gEventHandlers.joysticks.size > 0)
 	{
@@ -527,7 +526,7 @@ void ShowControls(void)
 			svec2i(pos.x, pos.y - 5), colorWhite, 0, svec2_one(),
 			SDL_FLIP_NONE, Rect2iZero());
 		pos.x += controller->size.x + 2;
-		pos = FontStr(TXT_MENU_1_OR, pos);
+		pos = FontStr(TextUI(TXT_MENU_1_OR), pos);
 	}
 	pos = DrawKeyboardMenuButtons(pos);
 	pos.x += 4;
@@ -831,7 +830,7 @@ void MenuDisplay(const MenuSystem *ms)
 				opts.HAlign = ALIGN_CENTER;
 				opts.Area = ms->size;
 				opts.Pad = svec2i(20, 20);
-				FontStrOpt(menu->u.normal.title, ms->pos, opts);
+				FontStrEllipsis(TextLocal(menu->u.normal.title), ms->pos, opts);
 			}
 
 			MenuDisplaySubmenus(ms);
@@ -866,7 +865,9 @@ static void MenuDisplayItems(const MenuSystem *ms)
 		opts.HAlign = ALIGN_END;
 		opts.Area = ms->size;
 		opts.Pad = svec2i(20, 20);
-		FontStrOpt(TXT_MENU_VERSION CDOGS_SDL_VERSION, ms->pos, opts);
+		char version[64];
+		snprintf(version, sizeof version, "%s%s", TextUI(TXT_MENU_VERSION), CDOGS_SDL_VERSION);
+		FontStrOpt(version, ms->pos, opts);
 	}
 }
 static int MenuOptionGetIntValue(const menu_t *menu);
@@ -878,14 +879,7 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 		return;
 	}
 
-	int maxWidth = 0;
-	CA_FOREACH(const menu_t, subMenu, menu->u.normal.subMenus)
-	const int width = FontStrW(subMenu->name);
-	if (width > maxWidth)
-	{
-		maxWidth = width;
-	}
-	CA_FOREACH_END()
+	const int maxWidth = MenuLabelWidth(ms, menu);
 
 	CA_FOREACH(const menu_t, subMenu, menu->u.normal.subMenus)
 	const Rect2i bounds = MenuGetSubmenuBounds(ms, _ca_index);
@@ -895,14 +889,18 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 	}
 
 	const int xOptions = bounds.Pos.x + maxWidth + 10;
+	const char *prefix = subMenu->displayPrefix ? subMenu->displayPrefix : "";
+	const char *suffix = subMenu->displaySuffix ? subMenu->displaySuffix : "";
 	char nameBuf[512];
 	if (subMenu->type == MENU_TYPE_NORMAL && subMenu->u.normal.isSubmenusAlt)
 	{
-		snprintf(nameBuf, sizeof(nameBuf), TXT_MENU_FORMAT ARROW_RIGHT, subMenu->name);
+		snprintf(nameBuf, sizeof nameBuf, "%s%s%s %s",
+			prefix, MenuDisplayName(subMenu), suffix, ARROW_RIGHT);
 	}
 	else
 	{
-		snprintf(nameBuf, sizeof(nameBuf), TXT_MENU_FORMAT_2, subMenu->name);
+		snprintf(nameBuf, sizeof nameBuf, "%s%s%s",
+			prefix, MenuDisplayName(subMenu), suffix);
 	}
 
 	const bool isSelected = _ca_index == menu->u.normal.index;
@@ -925,7 +923,7 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 			// Do nothing
 			break;
 		case MENU_OPTION_DISPLAY_STYLE_STR_FUNC:
-			option = subMenu->u.option.uFunc.str();
+			option = TextLocal(subMenu->u.option.uFunc.str());
 			break;
 		case MENU_OPTION_DISPLAY_STYLE_INT_TO_STR_FUNC:
 			option = TextOptionValue(subMenu->u.option.uFunc.intToStr(optionInt));
@@ -937,13 +935,13 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 	}
 	else if (subMenu->type == MENU_TYPE_SET_OPTION_TOGGLE)
 	{
-		option = optionInt ? TXT_MENU_YES : TXT_MENU_NO;
+		option = optionInt ? TextUI(TXT_MENU_YES) : TextUI(TXT_MENU_NO);
 	}
 	else if (subMenu->type == MENU_TYPE_SET_OPTION_CHANGE_KEY)
 	{
 		if (menu->u.normal.changeKeyMenu == subMenu)
 		{
-			option = TXT_MENU_PRESS_A_KEY;
+			option = TextUI(TXT_MENU_PRESS_A_KEY);
 		}
 		else
 		{
@@ -953,7 +951,7 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 			option = SDL_GetScancodeName(sc);
 			if (sc == SDL_SCANCODE_UNKNOWN || option == NULL)
 			{
-				option = TXT_MENU_UNSET;
+				option = TextUI(TXT_MENU_UNSET);
 			}
 		}
 	}
@@ -962,13 +960,18 @@ static void MenuDisplaySubmenus(const MenuSystem *ms)
 		char buf[256];
 		if (isSelected)
 		{
-			sprintf(buf, ARROW_LEFT TXT_MENU_FORMAT_3 ARROW_RIGHT, option);
+			snprintf(buf, sizeof buf, "%s %s %s", ARROW_LEFT, option, ARROW_RIGHT);
 		}
 		else
 		{
-			strcpy(buf, option);
+			snprintf(buf, sizeof buf, "%s", option);
 		}
-		FontStr(buf, valuePos);
+		FontOpts opts = FontOptsNew();
+		opts.Area.x = ms->pos.x + ms->size.x - valuePos.x;
+		if (opts.Area.x >= FontStrW("..."))
+		{
+			FontStrEllipsis(buf, valuePos, opts);
+		}
 	}
 	CA_FOREACH_END()
 }
@@ -1005,6 +1008,7 @@ static void MenuTerminate(menu_t *menu)
 		return;
 	}
 	CFREE(menu->name);
+	CFREE(menu->displaySuffix);
 	if (menu->isCustomPostUpdateDataDynamic)
 	{
 		CFREE(menu->customPostUpdateData);

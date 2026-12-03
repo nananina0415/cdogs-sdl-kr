@@ -61,6 +61,7 @@
 #include "draw/draw_actor.h"
 #include "draw/drawtools.h"
 #include "font.h"
+#include "text.h"
 #include "game_events.h"
 #include "net_util.h"
 #include "objs.h"
@@ -460,45 +461,59 @@ static void DrawPickupMenus(
 static void DrawPickupMenu(
 	DrawBuffer *b, const TActor *a, const struct vec2i offset)
 {
-	// Calculate width and height of menu and draw centered on the actor
-	// TODO: may be expensive to do per-frame; cache somewhere?
-	struct vec2i size = svec2i_zero();
-	struct vec2i ssize = FontStrSize(a->pickupMenu.effect->u.Menu.Text);
-	size.x = MAX(size.x, ssize.x);
-	size.y += ssize.y;
-	size.y += FontH(); // Separator
-	CA_FOREACH(const PickupMenuItem, m, a->pickupMenu.effect->u.Menu.Items)
-	ssize = FontStrSize(m->Text);
-	size.x = MAX(size.x, ssize.x);
-	size.y += ssize.y;
-	CA_FOREACH_END()
+	const CArray *items = &a->pickupMenu.effect->u.Menu.Items;
+	SDL_Renderer *renderer = b->g->gameWindow.renderer;
+	Rect2i area = GraphicsGetClip(renderer);
+	if (Rect2iIsZero(area))
+	{
+		area = Rect2iNew(svec2i_zero(), b->g->cachedConfig.Res);
+	}
+	const int width = MAX(1, MIN(144, area.Size.x - 8));
+	char **lines;
+	CMALLOC(lines, (items->size + 1) * sizeof *lines);
+	struct vec2i size = svec2i(0, FontH());
+	for (size_t i = 0; i <= items->size; i++)
+	{
+		const PickupMenuItem *item = i ? CArrayGet(items, i - 1) : NULL;
+		const char *text = TextLocal(item ? item->Text : a->pickupMenu.effect->u.Menu.Text);
+		CMALLOC(lines[i], strlen(text) * 2 + 1);
+		FontSplitLines(text, lines[i], width);
+		const struct vec2i textSize = FontStrSize(lines[i]);
+		size.x = MAX(size.x, textSize.x);
+		size.y += textSize.y;
+	}
 
 	struct vec2i pos = svec2i(
 		(int)a->thing.Pos.x - b->xTop + offset.x - size.x / 2,
 		(int)a->thing.Pos.y - b->yTop + offset.y - size.y / 2);
-	const int startX = pos.x;
+	const struct vec2i margin = svec2i(3, 3);
+	pos.x = MAX(area.Pos.x + margin.x,
+		MIN(pos.x, area.Pos.x + area.Size.x - size.x - margin.x));
+	pos.y = MAX(area.Pos.y + margin.y,
+		MIN(pos.y, area.Pos.y + area.Size.y - size.y - margin.y));
 	// Draw box bg with a bit of padding
 	const color_t cbg = {64, 64, 64, 128};
 	DrawRectangle(
 		b->g, svec2i_subtract(pos, svec2i(2, 2)),
 		svec2i_add(size, svec2i(4, 4)), cbg, true);
-	pos = FontStr(a->pickupMenu.effect->u.Menu.Text, pos);
-	pos.x = startX;
-	pos.y += FontH() * 2; // Separator
-	CA_FOREACH(const PickupMenuItem, m, a->pickupMenu.effect->u.Menu.Items)
-	const bool selected = _ca_index == a->pickupMenu.index;
-	if (selected)
+	FontStr(lines[0], pos);
+	pos.y += FontStrSize(lines[0]).y + FontH();
+	CFREE(lines[0]);
+	for (size_t i = 0; i < items->size; i++)
 	{
-		// Add 1px padding
-		const struct vec2i bgPos = svec2i_subtract(pos, svec2i_one());
-		const struct vec2i bgSize =
-			svec2i_add(svec2i(size.x, FontH()), svec2i(2, 2));
-		DrawRectangle(b->g, bgPos, bgSize, colorSelectedBG, true);
+		const bool selected = (int)i == a->pickupMenu.index;
+		const int height = FontStrSize(lines[i + 1]).y;
+		if (selected)
+		{
+			DrawRectangle(
+				b->g, svec2i_subtract(pos, svec2i_one()),
+				svec2i(size.x + 2, height + 2), colorSelectedBG, true);
+		}
+		FontStrMask(lines[i + 1], pos, selected ? colorRed : colorWhite);
+		pos.y += height;
+		CFREE(lines[i + 1]);
 	}
-	pos = FontStrMask(m->Text, pos, selected ? colorRed : colorWhite);
-	pos.x = startX;
-	pos.y += FontH();
-	CA_FOREACH_END()
+	CFREE(lines);
 }
 
 static void DrawThing(DrawBuffer *b, const Thing *t, const struct vec2i offset)

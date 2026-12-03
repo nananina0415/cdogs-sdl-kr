@@ -276,7 +276,7 @@ static void HandleGameEvent(
 			s.u.AddParticle.Pos = a->Pos;
 			s.u.AddParticle.Z = BULLET_Z * Z_FACTOR;
 			s.u.AddParticle.DZ = 3;
-			sprintf(s.u.AddParticle.Text, TXT_HANDLE_GAME_EVENTS_FORMAT, (int)e.u.Heal.Amount);
+			sprintf(s.u.AddParticle.Text, TextUI(TXT_HANDLE_GAME_EVENTS_FORMAT), (int)e.u.Heal.Amount);
 			GameEventsEnqueue(&gGameEvents, s);
 		}
 	}
@@ -304,7 +304,7 @@ static void HandleGameEvent(
 			s.u.AddParticle.DZ = 10;
 			const Ammo *ammo = AmmoGetById(&gAmmo, e.u.AddAmmo.Ammo.Id);
 			sprintf(
-				s.u.AddParticle.Text, TXT_HANDLE_GAME_EVENTS_FORMAT_2, (int)e.u.AddAmmo.Ammo.Amount,
+				s.u.AddParticle.Text, TextUI(TXT_HANDLE_GAME_EVENTS_FORMAT_2), (int)e.u.AddAmmo.Ammo.Amount,
 				TextItemName(ammo->Name));
 			GameEventsEnqueue(&gGameEvents, s);
 		}
@@ -381,7 +381,7 @@ static void HandleGameEvent(
 			s.u.AddParticle.Z = BULLET_Z * Z_FACTOR;
 			s.u.AddParticle.DZ = 4;
 			sprintf(
-				s.u.AddParticle.Text, TXT_HANDLE_GAME_EVENTS_FORMAT_2, (int)e.u.PlayerAddLives.Lives,
+				s.u.AddParticle.Text, TextUI(TXT_HANDLE_GAME_EVENTS_FORMAT_2), (int)e.u.PlayerAddLives.Lives,
 				e.u.PlayerAddLives.Lives > 1 ? TXT_HANDLE_GAME_EVENTS_LIVES : TXT_HANDLE_GAME_EVENTS_LIFE);
 			GameEventsEnqueue(&gGameEvents, s);
 		}
@@ -539,7 +539,8 @@ static void HandleGameEvent(
 			s.u.AddParticle.Pos = pos;
 			s.u.AddParticle.Z = BULLET_Z * Z_FACTOR;
 			s.u.AddParticle.DZ = 10;
-			sprintf(s.u.AddParticle.Text, TXT_HANDLE_GAME_EVENTS_KEY);
+			snprintf(s.u.AddParticle.Text, sizeof s.u.AddParticle.Text, "%s",
+				TextUI(TXT_HANDLE_GAME_EVENTS_KEY));
 			GameEventsEnqueue(&gGameEvents, s);
 		}
 

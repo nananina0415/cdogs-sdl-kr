@@ -8,8 +8,8 @@
 
 typedef struct
 {
-  MissionBriefingData *bData;
-  GraphicsDevice *g;
+	MissionBriefingData *bData;
+	GraphicsDevice *g;
 	void (*gfxChangeCallback)(void *, const bool);
 	void *gfxChangeData;
 } MissionBriefingMenuData;

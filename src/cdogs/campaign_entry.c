@@ -90,15 +90,7 @@ bool CampaignEntryTryLoad(
 	{
 		return false;
 	}
-	// cap length of title
-	size_t maxLen = 70;
-	if (strlen(buf) > maxLen)
-	{
-		buf[maxLen] = '\0';
-	}
-	char title[256];
-	sprintf(title, "%s (%d)", buf, numMissions);
-	CampaignEntryInit(entry, title, mode);
+	CampaignEntryInit(entry, buf, mode);
 	CSTRDUP(entry->Filename, PathGetBasename(path));
 	// Get relative path for the campaign entry, so when we transmit it to
 	// network clients they can load it regardless of install path

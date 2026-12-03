@@ -24,6 +24,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "briefing_screens.h"
+#include <cdogs/text.h>
+#include <cdogs/text_box.h>
 #include <cdogs/text_catalog.h>
 
 #include <cdogs/draw/draw.h>
@@ -138,32 +140,29 @@ static void CampaignIntroDraw(GameLoopData *data)
 	const int y = h / 4;
 
 	// Display title + author
-	char *buf;
-	CMALLOC(buf, strlen(sData->c->Title) + strlen(sData->c->Author) + 16);
-	if (strlen(sData->c->Author))
+	const char *title = TextLocal(sData->c->Title);
+	const char *author = sData->c->Author;
+	const char *format = TextUI(TXT_BRIEFING_SCREENS_BY);
+	char *buf = NULL;
+	if (*author)
 	{
-		sprintf(buf, TXT_BRIEFING_SCREENS_BY, sData->c->Title, sData->c->Author);
-	}
-	else
-	{
-		strcpy(buf, sData->c->Title);
+		const size_t capacity = strlen(title) + strlen(author) + strlen(format) + 1;
+		CMALLOC(buf, capacity);
+		snprintf(buf, capacity, format, title, author);
+		title = buf;
 	}
 	FontOpts opts = FontOptsNew();
 	opts.HAlign = ALIGN_CENTER;
 	opts.Area = gGraphicsDevice.cachedConfig.Res;
+	opts.Pad.x = 12;
 	opts.Pad.y = y - 25;
-	FontStrOpt(buf, svec2i_zero(), opts);
+	FontStrEllipsis(title, svec2i_zero(), opts);
 	CFREE(buf);
 
-	// Display campaign description
-	// allow some slack for newlines
-	if (strlen(sData->c->Description) > 0)
+	const char *description = TextLocal(sData->c->Description);
+	if (description && *description)
 	{
-		CMALLOC(buf, strlen(sData->c->Description) * 2);
-		// Pad about 1/6th of the screen width total (1/12th left and right)
-		FontSplitLines(sData->c->Description, buf, w * 5 / 6);
-		FontStr(buf, svec2i(w / 12, y));
-		CFREE(buf);
+		FontStrMaskWrap(description, svec2i(w / 12, y), colorWhite, w * 5 / 6);
 	}
 
 	BlitUpdateFromBuf(&gGraphicsDevice, gGraphicsDevice.screen);
@@ -176,6 +175,7 @@ typedef struct
 	FontOpts PasswordOpts;
 	int TypewriterCount;
 	char *TypewriterBuf;
+	bool FinishTypewriter;
 	CampaignSetting *C;
 	EventWaitResult waitResult;
 } MissionBriefingScreenData;
@@ -206,9 +206,8 @@ GameLoopData *ScreenMissionBriefing(
 	if (m->missionData->Description)
 	{
     // Split the description, and prepare it for typewriter effect
-    CCALLOC(
-      mData->TypewriterBuf, strlen(m->missionData->Description) * 2 + 1);
     MissionBriefingDescription(mData->bData, m, w, h, y);
+    CCALLOC(mData->TypewriterBuf, strlen(mData->bData->Description) + 1);
 	}
 	mData->C = c;
 	mData->bData->MissionOptions = m;
@@ -262,10 +261,9 @@ static void MissionBriefingInput(GameLoopData *data)
 			if (AnyButton(cmds[i]))
 			{
 				// If the typewriter is still going, skip to end
-				if (mData->TypewriterCount <= (int)strlen(mData->bData->Description))
+				if (mData->bData->Description[mData->TypewriterCount] != '\0')
 				{
-					strcpy(mData->TypewriterBuf, mData->bData->Description);
-					mData->TypewriterCount = (int)strlen(mData->bData->Description);
+					mData->FinishTypewriter = true;
 					return;
 				}
 				// Otherwise, exit out of loop
@@ -297,12 +295,22 @@ static GameLoopResult MissionBriefingUpdate(GameLoopData *data, LoopRunner *l)
 		goto bail;
 	}
 
-	// Update the typewriter effect
-	if (mData->TypewriterCount <= (int)strlen(mData->bData->Description))
+	if (mData->FinishTypewriter)
 	{
-		mData->TypewriterBuf[mData->TypewriterCount] =
-			mData->bData->Description[mData->TypewriterCount];
-		mData->TypewriterCount++;
+		strcpy(mData->TypewriterBuf, mData->bData->Description);
+		mData->TypewriterCount = (int)strlen(mData->bData->Description);
+		mData->FinishTypewriter = false;
+		return UPDATE_RESULT_DRAW;
+	}
+
+	// Update the typewriter effect
+	const char *next = mData->bData->Description + mData->TypewriterCount;
+	if (*next)
+	{
+		const char *start = next;
+		TextNextUnit(&next);
+		memcpy(mData->TypewriterBuf + mData->TypewriterCount, start, next - start);
+		mData->TypewriterCount += next - start;
 		return UPDATE_RESULT_DRAW;
 	}
 
@@ -343,24 +351,30 @@ static void MissionBriefingDraw(GameLoopData *data)
 
 void MissionBriefingTitle(MissionBriefingData *mData,
     const struct MissionOptions *m, const int y) {
-  CMALLOC(mData->Title, strlen(m->missionData->Title) + 32);
-  sprintf(
-    mData->Title, TXT_BRIEFING_SCREENS_MISSION, m->index + 1,
-    m->missionData->Title);
+  const char *title = TextLocal(m->missionData->Title);
+  const char *format = TextUI(TXT_BRIEFING_SCREENS_MISSION);
+  const size_t capacity = strlen(title) + strlen(format) + 16;
+  CMALLOC(mData->Title, capacity);
+  snprintf(mData->Title, capacity, format, m->index + 1, title);
   mData->TitleOpts = FontOptsNew();
   mData->TitleOpts.HAlign = ALIGN_CENTER;
   mData->TitleOpts.Area = gGraphicsDevice.cachedConfig.Res;
+  mData->TitleOpts.Pad.x = 12;
   mData->TitleOpts.Pad.y = y - 25;
 }
 void MissionBriefingDescription(MissionBriefingData *mData,
     const struct MissionOptions *m, 
     const int w, const int h, const int y) {
-  // allow some slack for newlines
-  CMALLOC(
-    mData->Description, strlen(m->missionData->Description) * 2 + 1);
+  const char *description = TextLocal(m->missionData->Description);
+  mData->Language = ConfigGetEnum(&gConfig, "Interface.Language");
+  mData->Size = svec2i(w, h);
+  if (!description)
+  {
+    description = "";
+  }
+  CMALLOC(mData->Description, strlen(description) * 2 + 1);
   // Pad about 1/6th of the screen width total (1/12th left and right)
-  FontSplitLines(
-    m->missionData->Description, mData->Description, w * 5 / 6);
+  FontSplitLines(description, mData->Description, w * 5 / 6);
   mData->DescriptionPos = svec2i(w / 12, y);
 
   // Objectives
@@ -373,8 +387,14 @@ void MissionBriefingDescription(MissionBriefingData *mData,
 
 void MissionBriefingDrawData(const MissionBriefingData *mData) {
 	// Mission title
-	FontStrOpt(mData->Title, svec2i_zero(), mData->TitleOpts);
+	if (mData->Title)
+	{
+		FontStrEllipsis(mData->Title, svec2i_zero(), mData->TitleOpts);
+	}
 	// Display objectives
+	int y = 0;
+	int row = 0;
+	const int width = mData->ObjectiveInfoPos.x - mData->ObjectiveDescPos.x - 20;
 	CA_FOREACH(
 		const Objective, o, mData->MissionOptions->missionData->Objectives)
 	// Do not brief optional objectives
@@ -382,12 +402,15 @@ void MissionBriefingDrawData(const MissionBriefingData *mData) {
 	{
 		continue;
 	}
-	struct vec2i offset = svec2i(0, _ca_index * mData->ObjectiveHeight);
-	FontStr(o->Description, svec2i_add(mData->ObjectiveDescPos, offset));
+	struct vec2i offset = svec2i(0, y);
+	const struct vec2i pos = svec2i_add(mData->ObjectiveDescPos, offset);
+	const struct vec2i end = FontStrMaskWrap(TextLocal(o->Description), pos, colorWhite, width);
 	// Draw the icons slightly offset so that tall icons don't overlap each
 	// other
-	offset.x = -16 * (_ca_index & 1);
+	offset.x = -16 * (row & 1);
 	DrawObjectiveInfo(o, svec2i_add(mData->ObjectiveInfoPos, offset));
+	y += MAX(mData->ObjectiveHeight, end.y - pos.y + FontH());
+	row++;
 	CA_FOREACH_END()
 }
 
@@ -544,7 +567,7 @@ static void MissionSummaryOnEnter(GameLoopData *data)
 		int seconds;
 		const int timeBonus = GetTimeBonus(mData->m, &seconds);
 		char buf[256];
-		sprintf(buf, TXT_BRIEFING_SCREENS_TIME_BONUS_SECS_X_25, seconds);
+		sprintf(buf, TextUI(TXT_BRIEFING_SCREENS_TIME_BONUS_SECS_X_25), seconds);
 		mData->TimeBonus = AnimatedCounterNew(buf, timeBonus);
 	}
 
@@ -775,7 +798,7 @@ static void MissionSummaryMenuDraw(
 	// Objective completion text
 	char s[100];
 	sprintf(
-		s, TXT_BRIEFING_SCREENS_OBJECTIVE_OF_REQUIRED, idx, o->done, o->Count,
+		s, TextUI(TXT_BRIEFING_SCREENS_OBJECTIVE_OF_REQUIRED), idx, o->done, o->Count,
 		o->Required);
 	FontOpts opts = FontOptsNew();
 	opts.Area = g->cachedConfig.Res;
@@ -795,22 +818,22 @@ static void MissionSummaryMenuDraw(
 	if (!ObjectiveIsComplete(o))
 	{
 		opts.Mask = colorRed;
-		FontStrOpt(TXT_BRIEFING_SCREENS_FAILED, svec2i_zero(), opts);
+		FontStrOpt(TextUI(TXT_BRIEFING_SCREENS_FAILED), svec2i_zero(), opts);
 	}
 	else if (ObjectiveIsPerfect(o) && AreAnySurvived())
 	{
 		opts.Mask = colorGreen;
 		char buf[16];
-		sprintf(buf, TXT_BRIEFING_SCREENS_PERFECT, PERFECT_BONUS);
+		sprintf(buf, TextUI(TXT_BRIEFING_SCREENS_PERFECT), PERFECT_BONUS);
 		FontStrOpt(buf, svec2i_zero(), opts);
 	}
 	else if (ObjectiveIsRequired(o))
 	{
-		FontStrOpt(TXT_BRIEFING_SCREENS_DONE, svec2i_zero(), opts);
+		FontStrOpt(TextUI(TXT_BRIEFING_SCREENS_DONE), svec2i_zero(), opts);
 	}
 	else
 	{
-		FontStrOpt(TXT_BRIEFING_SCREENS_BONUS, svec2i_zero(), opts);
+		FontStrOpt(TextUI(TXT_BRIEFING_SCREENS_BONUS), svec2i_zero(), opts);
 	}
 
 	pos.y += 15;
@@ -878,11 +901,11 @@ static void DrawPlayerSummary(
 
 	if (data->Pd->survived)
 	{
-		FontStr(TXT_BRIEFING_SCREENS_COMPLETED_MISSION, textPos);
+		FontStr(TextUI(TXT_BRIEFING_SCREENS_COMPLETED_MISSION), textPos);
 	}
 	else
 	{
-		FontStrMask(TXT_BRIEFING_SCREENS_FAILED_MISSION, textPos, colorRed);
+		FontStrMask(TextUI(TXT_BRIEFING_SCREENS_FAILED_MISSION), textPos, colorRed);
 	}
 
 	textPos.y += 2 * FontH();
@@ -895,7 +918,7 @@ static void DrawPlayerSummary(
 	AnimatedCounterTimeDraw(&data->TimeTotal, textPos);
 	textPos.y += FontH();
 	sprintf(
-		s, TXT_BRIEFING_SCREENS_MISSIONS, data->Pd->missions + (data->Pd->survived ? 1 : 0));
+		s, TextUI(TXT_BRIEFING_SCREENS_MISSIONS), data->Pd->missions + (data->Pd->survived ? 1 : 0));
 	FontStr(s, textPos);
 	textPos.y += FontH();
 

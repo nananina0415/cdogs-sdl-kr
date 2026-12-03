@@ -249,13 +249,25 @@ static void DrawMenu(
 	UNUSED(menu);
 	const WeaponMenu *d = data;
 	const int weaponsHeight = EQUIP_MENU_SLOT_HEIGHT * 2 + FontH();
-	const int weaponsY = CENTER_Y(pos, size, weaponsHeight) - 12;
+	const int weaponsY = CENTER_Y(svec2i_zero(), size, weaponsHeight) - 12;
 	const color_t color = d->Active ? colorWhite : colorGray;
 	// Allow space for price if buy/sell enabled
 	const int h = GUN_BG_H + (gCampaign.Setting.BuyAndSell ? FontH() : 0);
 	const struct vec2i bgSize = svec2i(GUN_BG_W, h);
 	const struct vec2i scrollSize = svec2i(d->cols * GUN_BG_W - 2, SCROLL_H);
 	bool scrollDown = false;
+
+	const WeaponClass *selectedWeapon = NULL;
+	if (d->idx >= 0 && d->idx < (int)d->weaponIndices.size)
+	{
+		const int *index = CArrayGet(&d->weaponIndices, d->idx);
+		selectedWeapon = *(const WeaponClass **)CArrayGet(d->weapons, *index);
+	}
+	const char *selectedName = selectedWeapon ?
+		TextItemName(selectedWeapon->name) : TextLocal(NO_GUN_LABEL);
+	FontStrMaskWrap(
+		selectedName, svec2i(pos.x + 4, pos.y + weaponsY - 2 * FontH() - 2),
+		color, scrollSize.x - 4);
 
 	// Draw guns: red if selected, yellow if equipped
 	CA_FOREACH(const int, idx, d->weaponIndices)
@@ -386,7 +398,7 @@ static void DrawGun(
 			ALIGN_CENTER, ALIGN_START, bgSize, svec2i(2, 2),
 			enabled ? (selected ? colorRed : colorGray) : colorDarkGray};
 		char buf[256];
-		sprintf(buf, TXT_WEAPON_MENU_FORMAT, wc->Price);
+		sprintf(buf, TextUI(TXT_WEAPON_MENU_FORMAT), wc->Price);
 		FontStrOpt(buf, bgPos, foptsP);
 	}
 
@@ -417,8 +429,8 @@ static void DrawGun(
 
 	const FontOpts fopts = {
 		ALIGN_CENTER, ALIGN_END, bgSize, svec2i(2, 2), color};
-	const char *gunName = wc ? TextItemName(wc->name) : NO_GUN_LABEL;
-	FontStrOpt(gunName, bgPos, fopts);
+	const char *gunName = wc ? TextItemName(wc->name) : TextLocal(NO_GUN_LABEL);
+	FontStrEllipsis(gunName, bgPos, fopts);
 }
 
 static int HandleInputMenu(int cmd, void *data)

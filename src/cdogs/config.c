@@ -37,6 +37,7 @@
 #include "keyboard.h"
 #include "music.h"
 #include "sounds.h"
+#include "text.h"
 #include "utils.h"
 
 #define NET_DEFAULT_LISTEN_PORT 34219
@@ -713,6 +714,10 @@ Config ConfigDefault(void)
 	ConfigGroupAdd(&root, input);
 
 	Config itf = ConfigNewGroup("Interface");
+	ConfigGroupAdd(
+		&itf, ConfigNewEnum(
+				  "Language", TEXT_ENGLISH, TEXT_ENGLISH, TEXT_KOREAN,
+				  TextLanguageFromCode, TextLanguageCode));
 	ConfigGroupAdd(&itf, ConfigNewBool("ShowFPS", false));
 	ConfigGroupAdd(&itf, ConfigNewBool("ShowTime", false));
 	ConfigGroupAdd(&itf, ConfigNewBool("ShowHUDMap", true));

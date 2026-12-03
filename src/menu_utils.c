@@ -27,6 +27,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "menu_utils.h"
+#include <cdogs/text.h>
 #include <cdogs/text_catalog.h>
 
 #include <assert.h>
@@ -67,7 +68,7 @@ void MenuDisplayPlayer(
 	PlayerData *pData = PlayerDataGetByUID(d->PlayerUID);
 	if (d->currentMenu && strcmp((*d->currentMenu)->name, TXT_MENU_UTILS_NAME) == 0)
 	{
-		sprintf(s, TXT_MENU_UTILS_FORMAT, '>', pData->name, '<');
+		sprintf(s, TextUI(TXT_MENU_UTILS_FORMAT), '>', pData->name, '<');
 	}
 	else
 	{
@@ -125,12 +126,12 @@ void MenuDisplayPlayerControls(
 	break;
 	case INPUT_DEVICE_AI:
 		sprintf(
-			s, TXT_MENU_UTILS_FORMAT_2,
+			s, TextUI(TXT_MENU_UTILS_FORMAT_2),
 			InputDeviceName(pData->inputDevice, pData->deviceIndex));
 		FontStr(s, svec2i(pos.x - FontStrW(s) / 2, y));
 		break;
 	case INPUT_DEVICE_UNSET:
-		strcpy(s, TXT_MENU_UTILS_NO_DEVICE_PLUG_IN_A_CONTROLLER);
+		snprintf(s, sizeof s, "%s", TextUI(TXT_MENU_UTILS_NO_DEVICE_PLUG_IN_A_CONTROLLER));
 		FontStr(s, svec2i(pos.x - FontStrW(s) / 2, y));
 		break;
 	default:

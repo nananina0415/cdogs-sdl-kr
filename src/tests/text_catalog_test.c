@@ -95,5 +95,14 @@ int main(void)
 	{
 		failed |= Check(optionValues[i].key, TextOptionValue(optionValues[i].key), optionValues[i].key);
 	}
+	TextSetLanguage(TextLanguageFromCode("ko"));
+	failed |= Check("Language", TextLocal(TextOptionLabel("Language")), "언어");
+	failed |= Check("ko", TextOptionValue("ko"), "한국어");
+	failed |= Check("en", TextOptionValue("en"), "English");
+	failed |= Check("High scores", TextUI(TXT_HISCORES_HIGH_SCORES), "최고 기록:");
+	failed |= Check("External weapon", TextItemName("External weapon"), "External weapon");
+	TextSetLanguage(TextLanguageFromCode("en"));
+	failed |= Check("Language", TextLocal(TextOptionLabel("Language")), "Language");
+	failed |= Check("High scores", TextUI(TXT_HISCORES_HIGH_SCORES), "High Scores:");
 	return failed ? EXIT_FAILURE : EXIT_SUCCESS;
 }

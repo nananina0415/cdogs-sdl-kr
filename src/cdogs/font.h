@@ -97,6 +97,7 @@ struct vec2i FontStrMask(const char *s, struct vec2i pos, const color_t mask);
 struct vec2i FontStrMaskWrap(
 	const char *s, struct vec2i pos, color_t mask, const int width);
 void FontStrOpt(const char *s, struct vec2i pos, const FontOpts opts);
+void FontStrEllipsis(const char *text, struct vec2i pos, FontOpts opts);
 void FontStrCenter(const char *s);
 
 void FontSplitLines(const char *text, char *buf, const int width);

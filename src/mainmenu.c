@@ -24,6 +24,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "mainmenu.h"
+#include <cdogs/text.h>
 #include <cdogs/text_catalog.h>
 
 #include <stdio.h>
@@ -342,8 +343,9 @@ static menu_t *MenuCreateStart(
 		GetDataFilePath(buf, cs->Campaign.Path);
 		if (CampaignSaveIsValid(cs) && IsCampaignOK(buf, &titleBuf, NULL))
 		{
-			snprintf(buf, sizeof buf, TXT_MAINMENU_FORMAT, titleBuf);
-			MenuAddSubmenu(menu, MenuCreateSeparator(buf));
+			menu_t *lastCampaign = MenuCreateSeparator(titleBuf);
+			lastCampaign->displayPrefix = "> ";
+			MenuAddSubmenu(menu, lastCampaign);
 			CFREE(titleBuf);
 		}
 		else
@@ -441,7 +443,7 @@ static void CampaignsDisplayFilename(
 	}
 	const StartGameModeData *mData = subMenu->customPostInputData;
 	char s[CDOGS_FILENAME_MAX];
-	snprintf(s, sizeof s, TXT_MAINMENU_FORMAT_2, mData->Entry->Filename);
+	snprintf(s, sizeof s, TextUI(TXT_MAINMENU_FORMAT_2), mData->Entry->Filename);
 
 	FontOpts opts = FontOptsNew();
 	opts.HAlign = ALIGN_CENTER;
@@ -458,10 +460,9 @@ static menu_t *MenuCreateCampaigns(
 	menu->u.normal.maxItems = 20;
 	menu->u.normal.align = MENU_ALIGN_CENTER;
 	CA_FOREACH(CampaignList, subList, list->subFolders)
-	char folderName[CDOGS_FILENAME_MAX];
-	snprintf(folderName, sizeof folderName, TXT_MAINMENU_FORMAT_3, subList->Name);
-	MenuAddSubmenu(
-		menu, MenuCreateCampaigns(folderName, title, mainMenu, subList, mode));
+	menu_t *folder = MenuCreateCampaigns(subList->Name, title, mainMenu, subList, mode);
+	CSTRDUP(folder->displaySuffix, "/");
+	MenuAddSubmenu(menu, folder);
 	CA_FOREACH_END()
 	CA_FOREACH(CampaignEntry, e, list->list)
 	MenuAddSubmenu(menu, MenuCreateCampaignItem(mainMenu, e, mode));
@@ -474,6 +475,9 @@ static menu_t *MenuCreateCampaignItem(
 	MainMenuData *mainMenu, CampaignEntry *entry, const GameMode mode)
 {
 	menu_t *menu = CreateStartGameMode(entry->Info, mainMenu, mode, entry);
+	char missionCount[32];
+	snprintf(missionCount, sizeof missionCount, " (%d)", entry->NumMissions);
+	CSTRDUP(menu->displaySuffix, missionCount);
 	// Special colors:
 	// - Green for new campaigns
 	// - White (normal) for in-progress campaigns
@@ -541,7 +545,7 @@ static void CreateLANServerMenuItems(menu_t *menu, void *data)
 	// e.g. "Bob's Server (123.45.67.89:12345) - Campaign: Ogre Rampage #4, p:
 	// 4/16 350ms"
 	snprintf(
-		buf, sizeof buf, TXT_MAINMENU_P_MS,
+		buf, sizeof buf, TextUI(TXT_MAINMENU_P_MS),
 		si->ServerInfo.Hostname, ipbuf, si->Addr.port,
 		GameModeStr(si->ServerInfo.GameMode), si->ServerInfo.CampaignName,
 		si->ServerInfo.MissionNumber, si->ServerInfo.NumPlayers,

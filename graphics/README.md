@@ -69,3 +69,10 @@ For tall objects and pickups, there's a drop shadow to the bottom-right, 1px thi
 ![](https://github.com/cxong/cdogs-sdl/blob/master/graphics/keys/dungeon/blue.png)
 ![](https://github.com/cxong/cdogs-sdl/blob/master/graphics/bottle.png)
 ![](https://github.com/cxong/cdogs-sdl/blob/master/graphics/disk1.png)
+
+### UI font
+
+`text_font.bin` contains a BMP subset of GNU Unifont 17.0.05 under the
+[SIL Open Font License](Unifont-OFL.txt). To rebuild it from the Unifont BDF,
+run `python tools/gen_text_font.py unifont-17.0.05.bdf graphics/text_font.bin`
+from the repository root.

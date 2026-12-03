@@ -29,6 +29,7 @@
 #include "player_select_menus.h"
 #include <cdogs/text_catalog.h>
 #include <cdogs/text.h>
+#include <cdogs/text.h>
 
 #include <assert.h>
 #include <stddef.h>
@@ -76,7 +77,7 @@ static void DrawNameMenu(
 			g, itemBounds, buf, i == d->nameMenuSelection, false, colorWhite);
 	}
 
-	const char *label = TXT_PLAYER_SELECT_MENUS_END;
+	const char *label = TextUI(TXT_PLAYER_SELECT_MENUS_END);
 	itemBounds = NameMenuItemBounds(Rect2iNew(pos, size), i, label);
 	DisplayMenuItem(
 		g, itemBounds, label, i == d->nameMenuSelection, false, colorWhite);
@@ -112,7 +113,7 @@ static void NameMenuPostUpdate(menu_t *menu, void *data)
 			break;
 		}
 
-		const char *label = TXT_PLAYER_SELECT_MENUS_END;
+		const char *label = TextUI(TXT_PLAYER_SELECT_MENUS_END);
 		itemBounds =
 			NameMenuItemBounds(Rect2iNew(d->ms->pos, d->ms->size), i, label);
 		if (Rect2iIsInside(itemBounds, gEventHandlers.mouse.currentPos))
@@ -163,7 +164,12 @@ static int HandleInputNameMenu(int cmd, void *data)
 	{
 		if (p->name[0])
 		{
-			p->name[strlen(p->name) - 1] = 0;
+			size_t end = strlen(p->name) - 1;
+			while (end > 0 && ((unsigned char)p->name[end] & 0xc0) == 0x80)
+			{
+				end--;
+			}
+			p->name[end] = 0;
 			MenuPlaySound(MENU_SOUND_BACK);
 		}
 		else
@@ -221,10 +227,10 @@ static menu_t *CreateFaceMenu(MenuDisplayPlayerData *data)
 	menu_t *menu = MenuCreateNormal(TXT_PLAYER_SELECT_MENUS_FACE_BODY, "", MENU_TYPE_NORMAL, 0);
 	menu->u.normal.maxItems = 11;
 	CA_FOREACH(const CharacterClass, c, gCharacterClasses.Classes)
-	MenuAddSubmenu(menu, MenuCreateBack(TextItemName(c->Name)));
+	MenuAddSubmenu(menu, MenuCreateBack(c->Name));
 	CA_FOREACH_END()
 	CA_FOREACH(const CharacterClass, c, gCharacterClasses.CustomClasses)
-	MenuAddSubmenu(menu, MenuCreateBack(TextItemName(c->Name)));
+	MenuAddSubmenu(menu, MenuCreateBack(c->Name));
 	CA_FOREACH_END()
 	MenuSetPostInputFunc(menu, PostInputFaceMenu, data);
 	return menu;
@@ -484,7 +490,9 @@ static void LoadTemplateNamesAsMenuEntries(menu_t *menu)
 		{
 			break;
 		}
-		MenuAddSubmenu(menu, MenuCreateBack(pt->name));
+		menu_t *entry = MenuCreateBack(pt->name);
+		entry->literalName = true;
+		MenuAddSubmenu(menu, entry);
 	}
 }
 
@@ -556,7 +564,7 @@ static void SaveTemplateDisplayTitle(
 
 	// Display "Save <template>..." title
 	const PlayerData *p = PlayerDataGetByUID(d->display.PlayerUID);
-	sprintf(buf, TXT_PLAYER_SELECT_MENUS_SAVE, p->name);
+	snprintf(buf, sizeof buf, TextUI(TXT_PLAYER_SELECT_MENUS_SAVE), p->name);
 	FontStr(buf, svec2i_add(pos, svec2i(0, 0)));
 }
 
@@ -712,10 +720,8 @@ static menu_t *CreateCustomizeMenu(
 static void ShuffleAppearance(void *data)
 {
 	PlayerSelectMenuData *pData = data;
-	char buf[512];
-	NameGenMake(pData->nameGenerator, buf);
 	PlayerData *p = PlayerDataGetByUID(pData->display.PlayerUID);
-	strcpy(p->name, buf);
+	NameGenMake(pData->nameGenerator, p->name, sizeof p->name);
 	Character *c = &p->Char;
 	CharacterShuffleAppearance(c);
 }

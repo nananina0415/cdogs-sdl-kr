@@ -76,9 +76,14 @@ static void UnloadStrings(CArray *strings)
 }
 
 static bool IsSameWord(const char *l, const char *r);
-void NameGenMake(const NameGen *g, char *buf)
+void NameGenMake(const NameGen *g, char *buf, size_t capacity)
 {
-	for (;;)
+	if (!capacity || !g->prefixes.size ||
+		(!g->suffixes.size && !g->suffixNames.size))
+	{
+		return;
+	}
+	for (int attempt = 0; attempt < 32; attempt++)
 	{
 		char **prefix = CArrayGet(&g->prefixes, rand() % g->prefixes.size);
 		int suffixIndex = rand() % (g->suffixes.size + g->suffixNames.size);
@@ -93,18 +98,16 @@ void NameGenMake(const NameGen *g, char *buf)
 				&g->suffixNames, suffixIndex - (int)g->suffixes.size);
 		}
 		// Don't generate same prefix/suffix
-		if (IsSameWord(*prefix, *suffix))
+		const char *first = TextLocal(*prefix);
+		const char *last = TextLocal(*suffix);
+		const char *space = suffixIndex >= (int)g->suffixes.size ? " " : "";
+		if (IsSameWord(first, last) ||
+			strlen(first) + strlen(space) + strlen(last) >= capacity)
 		{
 			continue;
 		}
-		strcpy(buf, *prefix);
-		// Add a space if we're using a suffix name
-		if (suffixIndex >= (int)g->suffixes.size)
-		{
-			strcat(buf, " ");
-		}
-		strcat(buf, *suffix);
-		break;
+		snprintf(buf, capacity, "%s%s%s", first, space, last);
+		return;
 	}
 }
 static char LowerCase(const char c);

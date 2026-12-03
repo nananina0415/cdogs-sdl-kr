@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "hud.h"
+#include <cdogs/text.h>
 #include <cdogs/text_catalog.h>
 
 #include <assert.h>
@@ -242,16 +243,16 @@ static void DrawDeathmatchScores(HUD *hud)
 	opts.Area = hud->device->cachedConfig.Res;
 	opts.HAlign = ALIGN_END;
 	opts.Mask = colorPurple;
-	const int nameColumn = 45;
-	const int livesColumn = 25;
+	const int nameColumn = 53;
+	const int livesColumn = 29;
 	const int killsColumn = 5;
 	int y = 5;
 	opts.Pad.x = nameColumn;
-	FontStrOpt(TXT_HUD_HUD_PLAYER, svec2i(0, y), opts);
+	FontStrOpt(TextUI(TXT_HUD_HUD_PLAYER), svec2i(0, y), opts);
 	opts.Pad.x = livesColumn;
-	FontStrOpt(TXT_HUD_HUD_LIVES, svec2i(0, y), opts);
+	FontStrOpt(TextUI(TXT_HUD_HUD_LIVES), svec2i(0, y), opts);
 	opts.Pad.x = killsColumn;
-	FontStrOpt(TXT_HUD_HUD_KILLS, svec2i(0, y), opts);
+	FontStrOpt(TextUI(TXT_HUD_HUD_KILLS), svec2i(0, y), opts);
 	y += FontH();
 	// Find the player(s) with the most lives and kills
 	int maxLives = 0;
@@ -270,13 +271,13 @@ static void DrawDeathmatchScores(HUD *hud)
 	opts.Mask = p->Lives == maxLives ? colorCyan : colorWhite;
 	opts.Pad.x = livesColumn;
 	char buf[32];
-	sprintf(buf, TXT_HUD_HUD_FORMAT, p->Lives);
+	sprintf(buf, TextUI(TXT_HUD_HUD_FORMAT), p->Lives);
 	FontStrOpt(buf, svec2i(0, y), opts);
 
 	// kills; cyan if most kills
 	opts.Mask = (int)p->Stats.Kills == maxKills ? colorCyan : colorWhite;
 	opts.Pad.x = killsColumn;
-	sprintf(buf, TXT_HUD_HUD_FORMAT, p->Stats.Kills);
+	sprintf(buf, TextUI(TXT_HUD_HUD_FORMAT), p->Stats.Kills);
 	FontStrOpt(buf, svec2i(0, y), opts);
 	y += FontH();
 	CA_FOREACH_END()
@@ -291,33 +292,33 @@ static void DrawMissionState(HUD *hud)
 	switch (hud->mission->state)
 	{
 	case MISSION_STATE_WAITING:
-		FontStrCenter(TXT_HUD_HUD_WAITING_FOR_PLAYERS);
+		FontStrCenter(TextUI(TXT_HUD_HUD_WAITING_FOR_PLAYERS));
 		break;
 	case MISSION_STATE_PLAY:
 		if (numPlayersAlive == 0 && AreAllPlayersDeadAndNoLives())
 		{
 			if (gPlayerDatas.size == 0)
 			{
-				FontStrCenter(TXT_HUD_HUD_WAITING_FOR_PLAYERS);
+				FontStrCenter(TextUI(TXT_HUD_HUD_WAITING_FOR_PLAYERS));
 			}
 			else if (!IsPVP(gCampaign.Entry.Mode))
 			{
-				FontStrCenter(TXT_HUD_HUD_GAME_OVER);
+				FontStrCenter(TextUI(TXT_HUD_HUD_GAME_OVER));
 			}
 			else
 			{
-				FontStrCenter(TXT_HUD_HUD_ALL_KILL);
+				FontStrCenter(TextUI(TXT_HUD_HUD_ALL_KILL));
 			}
 		}
 		else if (MissionNeedsMoreRescuesInExit(&gMission))
 		{
-			FontStrCenter(TXT_HUD_HUD_MORE_RESCUES_NEEDED);
+			FontStrCenter(TextUI(TXT_HUD_HUD_MORE_RESCUES_NEEDED));
 		}
 		break;
 	case MISSION_STATE_PICKUP: {
 		int timeLeft = gMission.pickupTime + PICKUP_LIMIT - gMission.time;
 		sprintf(
-			s, TXT_HUD_HUD_PICKUP_IN_SECONDS,
+			s, TextUI(TXT_HUD_HUD_PICKUP_IN_SECONDS),
 			(timeLeft + (FPS_FRAMELIMIT - 1)) / FPS_FRAMELIMIT);
 		FontStrCenter(s);
 	}
@@ -333,12 +334,13 @@ static void DrawHUDMessage(HUD *hud)
 	if (hud->messageTicks > 0 || hud->messageTicks == -1)
 	{
 		// Draw the message centered, and just below the automap
+		const char *message = TextLocal(hud->message);
 		struct vec2i pos = svec2i(
-			(hud->device->cachedConfig.Res.x - FontStrW(hud->message)) / 2,
+			(hud->device->cachedConfig.Res.x - FontStrW(message)) / 2,
 			AUTOMAP_SIZE + AUTOMAP_PADDING + AUTOMAP_PADDING);
 		const HSV tint = {-1.0, 1.0, Pulse256(hud->mission->time) / 256.0};
 		const color_t mask = ColorTint(colorCyan, tint);
-		FontStrMask(hud->message, pos, mask);
+		FontStrMask(message, pos, mask);
 	}
 }
 
@@ -369,7 +371,7 @@ static void DrawMissionTime(HUD *hud)
 	char s[50];
 	// Draw elapsed mission time as MM:SS
 	int missionTimeSeconds = gMission.time / FPS_FRAMELIMIT;
-	sprintf(s, TXT_HUD_HUD_FORMAT_2, missionTimeSeconds / 60, missionTimeSeconds % 60);
+	sprintf(s, TextUI(TXT_HUD_HUD_FORMAT_2), missionTimeSeconds / 60, missionTimeSeconds % 60);
 
 	FontOpts opts = FontOptsNew();
 	opts.HAlign = ALIGN_CENTER;
@@ -380,7 +382,9 @@ static void DrawMissionTime(HUD *hud)
 
 static void DrawObjectiveCounts(HUD *hud)
 {
-	int x = 45;
+	const int left = 45;
+	const int right = hud->device->cachedConfig.Res.x - 5;
+	int x = left;
 	int y = hud->device->cachedConfig.Res.y - 22;
 	CA_FOREACH(const Objective, o, hud->mission->missionData->Objectives)
 	// Don't draw anything for optional objectives
@@ -389,33 +393,37 @@ static void DrawObjectiveCounts(HUD *hud)
 		continue;
 	}
 
-	// Objective color dot
-	DrawRectangle(
-		hud->device, svec2i(x, y + 3), svec2i(2, 2), o->color, false);
-
-	x += 5;
-	char s[32];
+	char s[64];
+	const char *type = TextLocal(ObjectiveTypeStr(o->Type));
 	const int itemsLeft = o->Required - o->done;
 	if (itemsLeft > 0)
 	{
 		if (!(o->Flags & OBJECTIVE_UNKNOWNCOUNT))
 		{
-			sprintf(s, TXT_HUD_HUD_FORMAT_3, ObjectiveTypeStr(o->Type), itemsLeft);
+			snprintf(s, sizeof s, TextUI(TXT_HUD_HUD_FORMAT_3), type, itemsLeft);
 		}
 		else
 		{
-			sprintf(s, TXT_HUD_HUD_FORMAT_4, ObjectiveTypeStr(o->Type));
+			snprintf(s, sizeof s, TextUI(TXT_HUD_HUD_FORMAT_4), type);
 		}
 	}
 	else
 	{
-		strcpy(s, TXT_HUD_HUD_DONE);
+		snprintf(s, sizeof s, "%s", TextUI(TXT_HUD_HUD_DONE));
 	}
-	FontStr(s, svec2i(x, y));
+	const int width = FontStrW(s);
+	if (x > left && x + width + 5 > right)
+	{
+		x = left;
+		y -= FontH() + 1;
+	}
+	DrawRectangle(
+		hud->device, svec2i(x, y + 3), svec2i(2, 2), o->color, false);
+	FontStr(s, svec2i(x + 5, y));
 
 	HUDNumPopupsDrawObjective(
-		&hud->numPopups, _ca_index, svec2i(x + FontStrW(s) - 8, y));
+		&hud->numPopups, _ca_index, svec2i(x + width - 3, y));
 
-	x += 40;
+	x += MAX(45, width + 10);
 	CA_FOREACH_END()
 }

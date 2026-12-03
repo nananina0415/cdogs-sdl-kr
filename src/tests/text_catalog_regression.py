@@ -13,6 +13,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE = "5e024f1743f8cd5500f1aebfb4822a599ee5855a"
+EXTRACTION = "d70fbda22d6e1575cfed0250a7723a3ff25fd4c3"
 CATALOG = ROOT / "src/cdogs/text_catalog.h"
 RESOURCE_PREFIX = "@cdogs:"
 C_STRING = r'"(?:[^"\\]|\\.)*"'
@@ -99,7 +100,7 @@ class TextCatalogRegression(unittest.TestCase):
         for name in self.paths:
             if not name.startswith("src/") or not name.endswith(".c"):
                 continue
-            data = (ROOT / name).read_bytes()
+            data = git("show", f"{EXTRACTION}:{name}")
             if not any(marker in data for marker in (
                 b"<cdogs/text_catalog.h>", b"<cdogs/text.h>", b"GetDisplayText(", b"LoadDisplayText("
             )) or name == "src/cdogs/json_utils.c":

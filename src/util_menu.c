@@ -27,6 +27,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "util_menu.h"
+#include <cdogs/text.h>
 #include <cdogs/text_catalog.h>
 
 #include <assert.h>
@@ -230,7 +231,7 @@ static void DrawUtilMenuItem(
 		max = CampaignGetMaxHP(&gCampaign);
 		delta = HP_DELTA;
 		price = HP_PRICE;
-		name = TXT_UTIL_MENU_ARMOR;
+		name = TextUI(TXT_UTIL_MENU_ARMOR);
 		pic = PicManagerGetPic(&gPicManager, "health");
 		break;
 	case OPTION_LIVES:
@@ -238,12 +239,12 @@ static void DrawUtilMenuItem(
 		max = CampaignGetMaxLives(&gCampaign);
 		delta = 1;
 		price = LIFE_PRICE;
-		name = TXT_UTIL_MENU_LIFE;
+		name = TextUI(TXT_UTIL_MENU_LIFE);
 		pic = GetHeadPic(
 			pData->Char.Class, DIRECTION_DOWN, false, &pData->Char.Colors);
 		break;
 	default:
-		name = TXT_UTIL_MENU_BACK;
+		name = TextUI(TXT_UTIL_MENU_BACK);
 		break;
 	}
 	const struct vec2i bgPos = svec2i(pos.x, pos.y + option * bgSize.y);
@@ -290,7 +291,7 @@ static void DrawUtilMenuItem(
 			true,
 			canSell ? (sellSelected ? colorRed : colorMaroon) : colorGray,
 			SDL_FLIP_NONE);
-		FontStrOpt(TXT_UTIL_MENU_SELL, sellPos, foptsSell);
+		FontStrOpt(TextUI(TXT_UTIL_MENU_SELL), sellPos, foptsSell);
 
 		x -= BUTTON_BG_W + 3;
 		const bool buySelected =
@@ -306,7 +307,7 @@ static void DrawUtilMenuItem(
 			true,
 			canBuy ? (buySelected ? colorGreen : colorOfficeGreen) : colorGray,
 			SDL_FLIP_NONE);
-		FontStrOpt(TXT_UTIL_MENU_BUY, buyPos, foptsBuy);
+		FontStrOpt(TextUI(TXT_UTIL_MENU_BUY), buyPos, foptsBuy);
 	}
 
 	y = bgPos.y;
@@ -325,7 +326,7 @@ static void DrawUtilMenuItem(
 			ALIGN_END, ALIGN_START, bgSize, svec2i(8, 2),
 			selected ? colorRed : colorGray};
 		char buf[256];
-		sprintf(buf, TXT_UTIL_MENU_FORMAT, price);
+		sprintf(buf, TextUI(TXT_UTIL_MENU_FORMAT), price);
 		FontStrOpt(buf, svec2i(x, y), foptsP);
 	}
 
@@ -344,7 +345,7 @@ static void DrawUtilMenuItem(
 	if (max > 0)
 	{
 		char buf[256];
-		sprintf(buf, TXT_UTIL_MENU_FORMAT_2, amount, max);
+		sprintf(buf, TextUI(TXT_UTIL_MENU_FORMAT_2), amount, max);
 		const FontOpts foptsA = {
 			ALIGN_END, ALIGN_START, bgSize, svec2i(8, 2), color};
 		FontStrOpt(buf, svec2i(x, y), foptsA);

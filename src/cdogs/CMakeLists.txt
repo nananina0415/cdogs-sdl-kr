@@ -105,6 +105,7 @@ set(CDOGS_SOURCES
 	sounds.c
 	texture.c
 	text.c
+	text_box.c
 	thing.c
 	tile.c
 	tile_class.c
@@ -245,8 +246,19 @@ add_subdirectory(cwolfmap)
 add_subdirectory(SDL_JoystickButtonNames)
 add_subdirectory(yajl)
 
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(text_language_header "${CMAKE_CURRENT_BINARY_DIR}/text_language_data.h")
+set(text_language_generator "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/gen_text_language.py")
+add_custom_command(
+	OUTPUT "${text_language_header}"
+	COMMAND Python3::Interpreter "${text_language_generator}"
+		"${CMAKE_CURRENT_SOURCE_DIR}/text_catalog.h"
+		"${CMAKE_CURRENT_SOURCE_DIR}/text_catalog_ko.h" "${text_language_header}"
+	DEPENDS "${text_language_generator}" text_catalog.h text_catalog_ko.h
+	VERBATIM)
 add_library(cdogs STATIC
-	${CDOGS_SOURCES} ${CDOGS_HEADERS})
+	${CDOGS_SOURCES} ${CDOGS_HEADERS} "${text_language_header}")
+target_include_directories(cdogs PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 
 if(CDOGS_INPUT_BACKEND_TARGET)
 	if(NOT TARGET "${CDOGS_INPUT_BACKEND_TARGET}")

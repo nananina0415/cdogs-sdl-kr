@@ -39,6 +39,6 @@ void NameGenInit(
 	NameGen *g,
 	const char *prefixFile, const char *suffixFile, const char *suffixNameFile);
 void NameGenTerminate(NameGen *g);
-void NameGenMake(const NameGen *g, char *buf);
+void NameGenMake(const NameGen *g, char *buf, size_t capacity);
 
 #endif

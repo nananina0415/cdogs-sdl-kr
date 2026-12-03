@@ -40,6 +40,8 @@ typedef struct
 	struct vec2i ObjectiveDescPos;
 	struct vec2i ObjectiveInfoPos;
 	int ObjectiveHeight;
+	int Language;
+	struct vec2i Size;
 	const struct MissionOptions *MissionOptions;
 } MissionBriefingData;
 

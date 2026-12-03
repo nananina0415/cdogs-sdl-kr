@@ -47,6 +47,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "automap.h"
+#include "text.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -157,7 +158,7 @@ static void DisplaySummary(void)
 		{
 			textColor = colorRed;
 		}
-		pos = FontStrMask(o->Description, pos, textColor);
+		pos = FontStrMask(TextLocal(o->Description), pos, textColor);
 		pos.x += 5;
 		FontStrMask(sScore, pos, textColor);
 		pos.y -= (FontH() + 1);

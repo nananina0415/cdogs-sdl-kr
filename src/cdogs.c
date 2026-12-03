@@ -82,6 +82,8 @@
 #include <cdogs/pics.h>
 #include <cdogs/player_template.h>
 #include <cdogs/sounds.h>
+#include <cdogs/text.h>
+#include <cdogs/text_box.h>
 #include <cdogs/triggers.h>
 #include <cdogs/utils.h>
 
@@ -188,6 +190,13 @@ int main(int argc, char *argv[])
 		goto bail;
 	}
 	FontLoadFromJSON(&gFont, "graphics/font.png", "graphics/font.json");
+	TextSetLanguage(ConfigGetEnum(&gConfig, "Interface.Language"));
+	if (!TextBoxesInit())
+	{
+		LOG(LM_GFX, LL_ERROR, "cannot load graphics/text_font.bin");
+		err = EXIT_FAILURE;
+		goto bail;
+	}
 	LoadingScreenInit(&gLoadingScreen, &gGraphicsDevice);
 	LoadingScreenDraw(&gLoadingScreen, TXT_CDOGS_LOADING_GRAPHICS, 0.0f);
 	PicManagerLoad(&gPicManager);
@@ -333,6 +342,7 @@ bail:
 	CharSpriteClassesTerminate(&gCharSpriteClasses);
 	PicManagerTerminate(&gPicManager);
 	FontTerminate(&gFont);
+	TextBoxesTerminate();
 	GraphicsTerminate(&gGraphicsDevice);
 	AutosaveSave(&gAutosave, GetConfigFilePath(AUTOSAVE_FILE));
 	AutosaveTerminate(&gAutosave);

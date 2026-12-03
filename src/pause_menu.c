@@ -26,6 +26,8 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "pause_menu.h"
+#include <cdogs/text.h>
+#include <cdogs/text_box.h>
 #include <cdogs/text_catalog.h>
 #include "game.h"
 
@@ -70,6 +72,12 @@ void PauseMenuInit(
 void PauseMenuTerminate(PauseMenu *pm)
 {
 	MenuSystemTerminate(&pm->ms);
+	if (pm->bData.bData)
+	{
+		CFREE(pm->bData.bData->Title);
+		CFREE(pm->bData.bData->Description);
+		CFREE(pm->bData.bData);
+	}
 }
 
 bool PauseMenuUpdate(
@@ -182,29 +190,32 @@ void PauseMenuDraw(const PauseMenu *pm)
 	// Draw a background overlay
 	color_t overlay = colorBlack;
 	overlay.a = 128;
+	TextBoxesDim(255 - overlay.a);
 	DrawRectangle(
 		pm->g, svec2i_zero(), pm->g->cachedConfig.Res, overlay, true);
 
 	if (pm->controllerUnplugged)
 	{
+		char title[64];
+		snprintf(title, sizeof title, "%s%s%s", ARROW_LEFT,
+			TextUI(TXT_PAUSE_MENU_PAUSED), ARROW_RIGHT);
+		const char *reconnect = TextUI(TXT_PAUSE_MENU_PLEASE_RECONNECT_CONTROLLER);
+		const struct vec2i textSize = svec2i(
+			MAX(FontStrW(title), FontStrW(reconnect)), 3 * FontH());
 		struct vec2i pos = svec2i_scale_divide(
-			svec2i_subtract(
-				pm->g->cachedConfig.Res,
-				FontStrSize(
-					ARROW_LEFT TXT_PAUSE_MENU_PAUSED ARROW_RIGHT
-							   TXT_PAUSE_MENU_FOOBAR_PLEASE_RECONNECT_CONTROLLER)),
+			svec2i_subtract(pm->g->cachedConfig.Res, textSize),
 			2);
 		const int x = pos.x;
-		FontStr(ARROW_LEFT TXT_PAUSE_MENU_PAUSED ARROW_RIGHT, pos);
+		FontStr(title, pos);
 
 		pos.y += FontH();
-		pos = FontStr(TXT_PAUSE_MENU_PRESS, pos);
+		pos = FontStr(TextUI(TXT_PAUSE_MENU_PRESS), pos);
 		pos = DrawButton(INPUT_DEVICE_KEYBOARD, 0, CMD_ESC, pos);
-		FontStr(TXT_PAUSE_MENU_TO_QUIT, pos);
+		FontStr(TextUI(TXT_PAUSE_MENU_TO_QUIT), pos);
 
 		pos.x = x;
 		pos.y += FontH();
-		FontStr(TXT_PAUSE_MENU_PLEASE_RECONNECT_CONTROLLER, pos);
+		FontStr(reconnect, pos);
 	}
 	else if (pm->pausingDevice != INPUT_DEVICE_UNSET)
 	{

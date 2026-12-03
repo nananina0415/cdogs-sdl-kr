@@ -106,6 +106,11 @@
 #define TXT_MAINMENU_BACK "Back"
 #define TXT_MAINMENU_FORMAT_2 "( %s )"
 #define TXT_MAINMENU_FORMAT_3 "%s/"
+#define TXT_MAINMENU_FOLDER_CUSTOM "custom"
+#define TXT_MAINMENU_FOLDER_TECHDEMO "techdemo"
+#define TXT_MAINMENU_FOLDER_WUZZY "Wuzzy"
+#define TXT_MAINMENU_FOLDER_WOLF3D "WOLF3D"
+#define TXT_MAINMENU_WOLF3D_CAMPAIGN "Wolfenstein 2D (episode 1) (WOLF3D)"
 #define TXT_MAINMENU_P_MS "%s (%s:%u) - %s: %s (# %d), p: %d/%d %dms"
 #define TXT_MAINMENU_JOINING_LAN_GAME "joining LAN game..."
 #define TXT_MAINMENU_FAILED_TO_CONNECT_TO_LAN_GAME "failed to connect to LAN game"
@@ -286,6 +291,11 @@
 #define TXT_HUD_HUD_FORMAT_3 "%s: %d"
 #define TXT_HUD_HUD_FORMAT_4 "%s: ?"
 #define TXT_HUD_HUD_DONE "Done"
+#define TXT_HUD_OBJECTIVE_KILL "Kill"
+#define TXT_HUD_OBJECTIVE_COLLECT "Collect"
+#define TXT_HUD_OBJECTIVE_DESTROY "Destroy"
+#define TXT_HUD_OBJECTIVE_RESCUE "Rescue"
+#define TXT_HUD_OBJECTIVE_EXPLORE "Explore"
 #define TXT_HUD_HUD_NUM_POPUP_FORMAT "%s%d"
 #define TXT_HUD_HUD_NUM_POPUP_FORMAT_2 "+"
 #define TXT_HUD_PLAYER_HUD_FORMAT "%s (%s)"
@@ -2078,6 +2088,7 @@ CDOGS_OPTION_LABEL("HealthPickups", "Health Pickups")
 CDOGS_OPTION_LABEL("Input", "Input")
 CDOGS_OPTION_LABEL("Interface", "Interface")
 CDOGS_OPTION_LABEL("ItemCount", "Item Count")
+CDOGS_OPTION_LABEL("Language", "Language")
 CDOGS_OPTION_LABEL("LaserSight", "Laser Sight")
 CDOGS_OPTION_LABEL("ListenPort", "Listen Port")
 CDOGS_OPTION_LABEL("Lives", "Lives")

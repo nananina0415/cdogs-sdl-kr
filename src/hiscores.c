@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "hiscores.h"
+#include <cdogs/text.h>
 #include <cdogs/text_catalog.h>
 
 #include <stdio.h>
@@ -196,76 +197,83 @@ static void DisplayAt(int x, int y, const char *s, int hilite)
 	FontStrMask(s, svec2i(x, y), mask);
 }
 
-#define INDEX_OFFSET 0
-#define SCORE_OFFSET (INDEX_OFFSET + 25)
-#define TIME_OFFSET (SCORE_OFFSET + 30)
-#define KILLS_OFFSET (TIME_OFFSET + 20)
-#define ACC_OFFSET (KILLS_OFFSET + 20)
-#define FAV_WEP_OFFSET (ACC_OFFSET + 30)
-#define FACE_OFFSET (FAV_WEP_OFFSET + 10)
-#define NAME_OFFSET (FACE_OFFSET + 10)
+enum
+{
+	INDEX_OFFSET = 20,
+	SCORE_OFFSET = INDEX_OFFSET + 48,
+	TIME_OFFSET = SCORE_OFFSET + 52,
+	KILLS_OFFSET = TIME_OFFSET + 48,
+	ACC_OFFSET = KILLS_OFFSET + 20,
+	FAV_WEP_OFFSET = ACC_OFFSET + 16,
+	FACE_OFFSET = ACC_OFFSET + 38,
+	NAME_OFFSET = ACC_OFFSET + 44
+};
 
 static int DisplayEntry(
 	const int x, const int y, const int idx, const HighScoreEntry *e,
 	const bool hilite)
 {
-	char s[10];
+	char s[32];
 
-	sprintf(s, TXT_HISCORES_FORMAT, idx + 1);
+	sprintf(s, TextUI(TXT_HISCORES_FORMAT), idx + 1);
 	DisplayAt(x + INDEX_OFFSET - FontStrW(s), y, s, hilite);
-	sprintf(s, TXT_HISCORES_FORMAT_2, (int)e->Stats.Score);
+	sprintf(s, TextUI(TXT_HISCORES_FORMAT_2), (int)e->Stats.Score);
 	DisplayAt(x + SCORE_OFFSET - FontStrW(s), y, s, hilite);
 	const int timeSeconds = e->Stats.TimeTicks / FPS_FRAMELIMIT;
 	const int centiseconds =
 		(e->Stats.TimeTicks - timeSeconds * FPS_FRAMELIMIT) * 100 /
 		FPS_FRAMELIMIT;
 	sprintf(
-		s, TXT_HISCORES_FORMAT_3, timeSeconds / 60, timeSeconds % 60, centiseconds);
+		s, TextUI(TXT_HISCORES_FORMAT_3), timeSeconds / 60, timeSeconds % 60, centiseconds);
 	DisplayAt(x + TIME_OFFSET - FontStrW(s), y, s, hilite);
-	sprintf(s, TXT_HISCORES_FORMAT_2, (int)e->Stats.Kills);
+	sprintf(s, TextUI(TXT_HISCORES_FORMAT_2), (int)e->Stats.Kills);
 	DisplayAt(x + KILLS_OFFSET - FontStrW(s), y, s, hilite);
-	sprintf(s, TXT_HISCORES_FORMAT_4, (int)(WeaponUsagesGetAccuracy(e->WeaponUsages) * 100));
+	sprintf(s, TextUI(TXT_HISCORES_FORMAT_4), (int)(WeaponUsagesGetAccuracy(e->WeaponUsages) * 100));
 	DisplayAt(x + ACC_OFFSET - FontStrW(s), y, s, hilite);
 	const WeaponClass *wc = WeaponUsagesGetFavorite(e->WeaponUsages);
 	if (wc && wc->Icon)
 	{
 		PicRender(
 			wc->Icon, gGraphicsDevice.gameWindow.renderer,
-			svec2i(x + FAV_WEP_OFFSET - 15, y), colorWhite, 0, svec2_one(),
+			svec2i(x + FAV_WEP_OFFSET - wc->Icon->size.x / 2, y),
+			colorWhite, 0, svec2_one(),
 			SDL_FLIP_NONE, Rect2iZero());
 	}
 	DrawHead(
 		gGraphicsDevice.gameWindow.renderer, &e->Character, DIRECTION_DOWN,
 		svec2i(x + FACE_OFFSET, y + 4));
-	DisplayAt(x + NAME_OFFSET, y, e->Name, hilite);
+	FontOpts opts = FontOptsNew();
+	opts.Area.x = gGraphicsDevice.cachedConfig.Res.x - x - NAME_OFFSET - 8;
+	opts.Mask = hilite ? colorRed : colorWhite;
+	FontStrEllipsis(e->Name, svec2i(x + NAME_OFFSET, y), opts);
 
 	return 1 + FontH();
 }
 
 static void DisplayPage(const CArray *entries)
 {
-	int x = 60;
-	int y = 5 + FontH();
+	const int x = 8;
+	int y = 4 + FontH();
 
-	FontStr(TXT_HISCORES_HIGH_SCORES, svec2i(5, 5));
+	FontStr(TextUI(TXT_HISCORES_HIGH_SCORES), svec2i(5, 5));
 
 	// Display headings
 	const char *s;
-	s = TXT_HISCORES_RANK;
+	s = TextUI(TXT_HISCORES_RANK);
 	DisplayAt(x + INDEX_OFFSET - FontStrW(s), y, s, false);
-	s = TXT_HISCORES_SCORE;
+	s = TextUI(TXT_HISCORES_SCORE);
 	DisplayAt(x + SCORE_OFFSET - FontStrW(s), y, s, false);
-	s = TXT_HISCORES_TIME;
+	s = TextUI(TXT_HISCORES_TIME);
 	DisplayAt(x + TIME_OFFSET - FontStrW(s), y, s, false);
-	s = TXT_HISCORES_KILLS;
+	s = TextUI(TXT_HISCORES_KILLS);
 	DisplayAt(x + KILLS_OFFSET - FontStrW(s), y, s, false);
-	s = TXT_HISCORES_ACC;
+	s = TextUI(TXT_HISCORES_ACC);
 	DisplayAt(x + ACC_OFFSET - FontStrW(s), y, s, false);
-	s = TXT_HISCORES_FAV_GUN;
-	DisplayAt(x + FAV_WEP_OFFSET - FontStrW(s), y, s, false);
-	s = TXT_HISCORES_NAME;
+	s = TextUI(TXT_HISCORES_FAV_GUN);
+	DisplayAt(x + FAV_WEP_OFFSET - FontStrW(s) / 2, y, s, false);
+	s = TextUI(TXT_HISCORES_NAME);
 	DisplayAt(x + NAME_OFFSET, y, s, false);
-	y += 5 + FontH();
+	y += FontH();
 
 	// Find all the high scores for local players
 	int localScores[MAX_LOCAL_PLAYERS];
@@ -273,7 +281,7 @@ static void DisplayPage(const CArray *entries)
 	int pIdx = 0;
 	CA_FOREACH(const PlayerData, p, gPlayerDatas)
 	const int score = GetPlayerHighScore(&gCampaign, p);
-	if (score > 0)
+	if (score > 0 && pIdx < MAX_LOCAL_PLAYERS)
 	{
 		localScores[pIdx] = score;
 		pIdx++;
@@ -293,11 +301,6 @@ static void DisplayPage(const CArray *entries)
 		}
 	}
 	y += DisplayEntry(x, y, idx, e, isHighlighted);
-	if (y > 198 - FontH())
-	{
-		y = 20;
-		x += 100;
-	}
 	idx++;
 	CA_FOREACH_END()
 }

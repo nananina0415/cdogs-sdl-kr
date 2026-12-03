@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "password.h"
+#include <cdogs/text.h>
 #include <cdogs/text_catalog.h>
 
 #include <assert.h>
@@ -86,7 +87,7 @@ static void MenuCreateLevelSelect(
 {
 	const Mission *m = CArrayGet(&co->Setting.Missions, i);
 	char buf[CDOGS_FILENAME_MAX];
-	sprintf(buf, TXT_PASSWORD_FORMAT, i + 1, m->Title);
+	snprintf(buf, sizeof buf, TextUI(TXT_PASSWORD_FORMAT), i + 1, TextLocal(m->Title));
 	menu_t *l = MenuCreateReturn(buf, i);
 	MenuAddSubmenu(levelSelect, l);
 }
@@ -104,7 +105,7 @@ static void MenuCreateStart(LevelSelectionData *data)
 		data->save->NextMission < (int)gCampaign.Setting.Missions.size;
 	if (canContinue)
 	{
-		sprintf(buf, TXT_PASSWORD_CONTINUE_MISSION, data->save->NextMission + 1);
+		sprintf(buf, TextUI(TXT_PASSWORD_CONTINUE_MISSION), data->save->NextMission + 1);
 	}
 	else
 	{

@@ -1,4 +1,5 @@
 #include "briefing_menu.h"
+#include <cdogs/text.h>
 
 static void BriefingMenuDraw(
 	const menu_t *menu, GraphicsDevice *g, const struct vec2i pos,
@@ -42,8 +43,22 @@ static void BriefingMenuDraw(
 	const menu_t *menu, GraphicsDevice *g, const struct vec2i pos,
 	const struct vec2i size, const void *data) {
   (void)menu;(void)g;(void)pos;(void)size;
-  const MissionBriefingMenuData *mData = (const MissionBriefingMenuData*)data;
-
-	FontStr(mData->bData->Description, mData->bData->DescriptionPos);
-  MissionBriefingDrawData(mData->bData);
+  const MissionBriefingMenuData *mData = data;
+  const int language = ConfigGetEnum(&gConfig, "Interface.Language");
+  const struct vec2i res = mData->g->cachedConfig.Res;
+  MissionBriefingData *briefing = mData->bData;
+  if (language != briefing->Language || res.x != briefing->Size.x ||
+      res.y != briefing->Size.y)
+  {
+    const struct MissionOptions *m = briefing->MissionOptions;
+    if (m->missionData->Title)
+    {
+      CFREE(briefing->Title);
+      MissionBriefingTitle(briefing, m, res.y / 4);
+    }
+    CFREE(briefing->Description);
+    MissionBriefingDescription(briefing, m, res.x, res.y, res.y / 4);
+  }
+  FontStr(briefing->Description, briefing->DescriptionPos);
+  MissionBriefingDrawData(briefing);
 }

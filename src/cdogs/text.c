@@ -10,6 +10,30 @@ struct TextEntry
 	const char *text;
 };
 
+#include "text_language_data.h"
+
+static int currentLanguage = TEXT_ENGLISH;
+
+int TextLanguageFromCode(const char *code)
+{
+	return code && strcmp(code, "ko") == 0 ? TEXT_KOREAN : TEXT_ENGLISH;
+}
+
+const char *TextLanguageCode(const int language)
+{
+	return language == TEXT_KOREAN ? "ko" : "en";
+}
+
+const char *TextLanguageName(const char *code)
+{
+	return TextLanguageFromCode(code) == TEXT_KOREAN ? "한국어" : "English";
+}
+
+void TextSetLanguage(const int language)
+{
+	currentLanguage = language;
+}
+
 static const struct TextEntry dataTexts[] = {
 #define CDOGS_DATA_TEXT(id, text) {"@cdogs:" #id, text},
 #include "text_catalog.h"
@@ -59,6 +83,29 @@ static const char *FindText(
 	return NULL;
 }
 
+const char *TextLocal(const char *english)
+{
+	if (!english || currentLanguage == TEXT_ENGLISH)
+	{
+		return english;
+	}
+	const char *translated = FindText(
+		displayTextsKo, sizeof displayTextsKo / sizeof *displayTextsKo, english,
+		strlen(english));
+	return translated ? translated : english;
+}
+
+const char *TextLocalUI(const char *id, const char *english)
+{
+	if (currentLanguage == TEXT_ENGLISH)
+	{
+		return english;
+	}
+	const char *translated = FindText(
+		uiTextsKo, sizeof uiTextsKo / sizeof *uiTextsKo, id, strlen(id));
+	return translated ? translated : english;
+}
+
 char *TextCopyData(const char *text)
 {
 	if (!text)
@@ -97,7 +144,7 @@ const char *TextItemName(const char *name)
 	}
 	const char *text = FindText(
 		itemNames, sizeof itemNames / sizeof *itemNames, name, strlen(name));
-	return text ? text : name;
+	return text ? TextLocal(text) : name;
 }
 
 const char *TextOptionLabel(const char *name)
@@ -117,8 +164,12 @@ const char *TextOptionValue(const char *value)
 	{
 		return NULL;
 	}
+	if (strcmp(value, "en") == 0 || strcmp(value, "ko") == 0)
+	{
+		return TextLanguageName(value);
+	}
 	const char *text = FindText(
 		optionValues, sizeof optionValues / sizeof *optionValues, value,
 		strlen(value));
-	return text ? text : value;
+	return text ? TextLocal(text) : value;
 }

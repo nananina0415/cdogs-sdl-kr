@@ -153,7 +153,7 @@ static void DrawEquipSlot(
 	const FontOpts fopts = {
 		align, ALIGN_START, svec2i(EQUIP_MENU_WIDTH / 2, FontH()),
 		svec2i(3, 1), color};
-	FontStrOpt(label, pos, fopts);
+	FontStrOpt(TextLocal(label), pos, fopts);
 
 	const Pic *gunIcon = pData->guns[slot]
 							 ? pData->guns[slot]->Icon
@@ -206,17 +206,17 @@ static void DrawEquipSlot(
 			ALIGN_CENTER, ALIGN_START, svec2i(EQUIP_MENU_WIDTH / 2, FontH()),
 			svec2i(2, 2), selected ? colorGray : colorDarkGray};
 		char buf[256];
-		sprintf(buf, TXT_EQUIP_MENU_FORMAT, pData->guns[slot]->Price);
+		sprintf(buf, TextUI(TXT_EQUIP_MENU_FORMAT), pData->guns[slot]->Price);
 		FontStrOpt(buf, svec2i_add(pos, svec2i(0, FontH() + 2)), foptsP);
 	}
 
 	y += h - FontH() - 1;
 	const char *gunName =
-		pData->guns[slot] ? TextItemName(pData->guns[slot]->name) : NO_GUN_LABEL;
+		pData->guns[slot] ? TextItemName(pData->guns[slot]->name) : TextLocal(NO_GUN_LABEL);
 	const FontOpts fopts2 = {
 		align, ALIGN_START, svec2i(EQUIP_MENU_WIDTH / 2, FontH()),
 		svec2i(3, 0), color};
-	FontStrOpt(gunName, svec2i(pos.x, y), fopts2);
+	FontStrEllipsis(gunName, svec2i(pos.x, y), fopts2);
 }
 static void DrawEquipMenu(
 	const menu_t *menu, GraphicsDevice *g, const struct vec2i pos,
@@ -259,7 +259,7 @@ static void DrawEquipMenu(
 					ALIGN_START, ALIGN_START, svec2i_zero(), svec2i_zero(),
 					costDiff > 0 ? colorRed : colorGreen};
 				char buf[256];
-				sprintf(buf, TXT_EQUIP_MENU_FORMAT_2, costDiff < 0 ? TXT_EQUIP_MENU_FORMAT_3 : "", -costDiff);
+				sprintf(buf, TextUI(TXT_EQUIP_MENU_FORMAT_2), costDiff < 0 ? TXT_EQUIP_MENU_FORMAT_3 : "", -costDiff);
 				FontStrOpt(buf, fpos, foptsD);
 			}
 		}
@@ -277,23 +277,23 @@ static void DrawEquipMenu(
 	{
 		const bool selected = d->slot == d->ammoSlot;
 		const bool disabled = !PlayerUsesAnyAmmo(pData);
+		const char *label = TextLocal(AMMO_LABEL);
+		const struct vec2i labelSize = FontStrSize(label);
 		DisplayMenuItem(
 			g,
-			Rect2iNew(
-				svec2i(CENTER_X(pos, size, FontStrSize(AMMO_LABEL).x), y),
-				FontStrSize(AMMO_LABEL)),
-			AMMO_LABEL, selected, disabled, colorWhite);
+			Rect2iNew(svec2i(CENTER_X(pos, size, labelSize.x), y), labelSize),
+			label, selected, disabled, colorWhite);
 		y += UTIL_MENU_SLOT_HEIGHT;
 	}
 	if (d->utilSlot >= 0)
 	{
 		const bool selected = d->slot == d->utilSlot;
+		const char *label = TextLocal(UTIL_LABEL);
+		const struct vec2i labelSize = FontStrSize(label);
 		DisplayMenuItem(
 			g,
-			Rect2iNew(
-				svec2i(CENTER_X(pos, size, FontStrSize(UTIL_LABEL).x), y),
-				FontStrSize(UTIL_LABEL)),
-			UTIL_LABEL, selected, false, colorWhite);
+			Rect2iNew(svec2i(CENTER_X(pos, size, labelSize.x), y), labelSize),
+			label, selected, false, colorWhite);
 		y += UTIL_MENU_SLOT_HEIGHT;
 	}
 
@@ -309,12 +309,12 @@ static void DrawEquipMenu(
 
 	const bool endDisabled = IsSlotDisabled(d, d->endSlot) || d->equipping;
 	const bool endSelected = d->slot == d->endSlot;
+	const char *label = TextLocal(END_MENU_LABEL);
+	const struct vec2i labelSize = FontStrSize(label);
 	DisplayMenuItem(
 		g,
-		Rect2iNew(
-			svec2i(CENTER_X(pos, size, FontStrSize(END_MENU_LABEL).x), y),
-			FontStrSize(END_MENU_LABEL)),
-		END_MENU_LABEL, endSelected, endDisabled, colorWhite);
+		Rect2iNew(svec2i(CENTER_X(pos, size, labelSize.x), y), labelSize),
+		label, endSelected, endDisabled, colorWhite);
 }
 static int HandleInputEquipMenu(int cmd, void *data)
 {

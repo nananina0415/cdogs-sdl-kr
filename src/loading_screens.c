@@ -26,6 +26,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "loading_screens.h"
+#include <cdogs/text.h>
 
 #include <cdogs/draw/draw.h>
 #include <cdogs/files.h>
@@ -117,7 +118,7 @@ static void LoadingScreenDrawInner(
 	opts.HAlign = ALIGN_CENTER;
 	opts.VAlign = ALIGN_CENTER;
 	opts.Area = svec2i(l->g->cachedConfig.Res.x, l->g->cachedConfig.Res.y / 2);
-	FontStrOpt(loadingText, svec2i(0, l->g->cachedConfig.Res.y / 2), opts);
+	FontStrOpt(TextLocal(loadingText), svec2i(0, l->g->cachedConfig.Res.y / 2), opts);
 }
 void LoadingScreenDraw(
 	LoadingScreen *l, const char *loadingText, const float showPct)

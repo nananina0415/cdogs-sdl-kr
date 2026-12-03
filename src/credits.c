@@ -117,11 +117,13 @@ void ShowCredits(credits_displayer_t *displayer)
 			CArrayGet(&displayer->credits, displayer->creditsIndex);
 		int y = gGraphicsDevice.cachedConfig.Res.y - 50;
 
-		FontStrMask(TXT_CREDITS_CREDITS, svec2i(16, y), displayer->textColor);
+		FontStrMask(TextUI(TXT_CREDITS_CREDITS), svec2i(16, y), displayer->textColor);
 		y += FontH() + 2;
-		FontStrMask(credits->name, svec2i(20, y), displayer->nameColor);
+		FontStrMask(TextLocal(credits->name), svec2i(20, y), displayer->nameColor);
 		y += FontH();
-		FontStrMask(credits->message, svec2i(20, y), displayer->textColor);
+		FontStrMaskWrap(
+			TextLocal(credits->message), svec2i(20, y), displayer->textColor,
+			gGraphicsDevice.cachedConfig.Res.x - 40);
 
 		if (difftime(now, displayer->lastUpdateTime) >
 			CREDIT_DISPLAY_PERIOD_SECONDS)

@@ -26,7 +26,9 @@
 #include "window_context.h"
 
 #include "config.h"
+#include "grafx.h"
 #include "log.h"
+#include "text_box.h"
 #include "texture.h"
 
 bool WindowContextCreate(
@@ -114,6 +116,7 @@ bool WindowContextInitTextures(
 void WindowContextDestroy(WindowContext *wc)
 {
 	WindowContextDestroyTextures(wc);
+	TextBoxesForgetRenderer(wc->renderer);
 	SDL_DestroyRenderer(wc->renderer);
 	SDL_DestroyWindow(wc->window);
 }
@@ -202,6 +205,10 @@ void WindowContextPostRender(WindowContext *wc)
 
 	SDL_RenderSetLogicalSize(wc->renderer, 0, 0);
 	SDL_RenderCopy(wc->renderer, wc->final, NULL, NULL);
+	if (wc == &gGraphicsDevice.gameWindow)
+	{
+		TextBoxesDraw(wc->renderer, wc->logicalSize);
+	}
 	SDL_RenderPresent(wc->renderer);
 
 	// Restore logical size for next frame's game rendering

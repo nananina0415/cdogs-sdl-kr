@@ -47,6 +47,7 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "game.h"
+#include <cdogs/text.h>
 #include <cdogs/text_catalog.h>
 
 #include <assert.h>
@@ -247,11 +248,12 @@ static void RunGameOnEnter(GameLoopData *data)
 		CA_FOREACH(const PlayerData, p, gPlayerDatas)
 		totalScores += p->Totals.Score;
 		CA_FOREACH_END()
-		sprintf(e.u.SetMessage.Message, TXT_GAME_ROUND, totalScores + 1);
+		sprintf(e.u.SetMessage.Message, TextUI(TXT_GAME_ROUND), totalScores + 1);
 	}
 	else if (IsPVP(rData->co->Entry.Mode))
 	{
-		strcpy(e.u.SetMessage.Message, TXT_GAME_FIGHT);
+		snprintf(e.u.SetMessage.Message, sizeof e.u.SetMessage.Message, "%s",
+			TextUI(TXT_GAME_FIGHT));
 	}
 	else
 	{

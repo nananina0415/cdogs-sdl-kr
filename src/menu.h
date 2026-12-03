@@ -127,6 +127,9 @@ typedef enum
 struct menu
 {
 	char *name;
+	const char *displayPrefix;
+	char *displaySuffix;
+	bool literalName;
 	menu_type_e type;
 	struct menu *parentMenu;
 	bool isDisabled;
