@@ -29,7 +29,7 @@
 
 #include <stdbool.h>
 
-#include <enet/enet.h>
+#include <cdogs/net_util.h>
 
 
 void PrintTitle(void);

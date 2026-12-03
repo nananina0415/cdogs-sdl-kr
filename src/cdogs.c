@@ -144,8 +144,11 @@ int main(int argc, char *argv[])
 	{
 		goto bail;
 	}
+#ifdef CDOGS_OFFLINE
+	ConfigGet(&gConfig, "StartServer")->u.Bool.Value = false;
+#endif
 
-#ifndef __EMSCRIPTEN__
+#if !defined(__EMSCRIPTEN__) && !defined(CDOGS_SINGLE_THREAD)
 	const int sdlFlags = SDL_INIT_TIMER | SDL_INIT_AUDIO | SDL_INIT_VIDEO |
 						 SDL_INIT_HAPTIC | SDL_INIT_GAMECONTROLLER;
 #else
@@ -198,6 +201,7 @@ int main(int argc, char *argv[])
 	AutosaveLoad(&gAutosave, GetConfigFilePath(AUTOSAVE_FILE));
 #endif
 
+#ifndef CDOGS_OFFLINE
 	LoadingScreenDraw(
 		&gLoadingScreen, "Initializing network client...", 0.18f);
 #ifndef __EMSCRIPTEN__
@@ -209,6 +213,7 @@ int main(int argc, char *argv[])
 	}
 	NetClientInit(&gNetClient, (uint16_t)ConfigGetInt(&gConfig, "ListenPort"));
 #endif
+#endif
 
 	LoadingScreenDraw(&gLoadingScreen, "Initializing sound device...", 0.25f);
 	SoundInitialize(&gSoundDevice, "sounds");
@@ -219,7 +224,9 @@ int main(int argc, char *argv[])
 
 	EventInit(&gEventHandlers);
 	gEventHandlers.DemoQuitTimer = demoQuitTimer;
+#ifndef CDOGS_OFFLINE
 	NetServerInit(&gNetServer);
+#endif
 	LoadingScreenDraw(&gLoadingScreen, "Loading character sprites...", 0.34f);
 	CharSpriteClassesInit(&gCharSpriteClasses);
 
@@ -254,6 +261,7 @@ int main(int argc, char *argv[])
 	LoopRunnerPush(&l, MainMenu(&gGraphicsDevice, &l));
 	LoopRunnerPush(
 		&l, ScreenLoading("Loading main menu...", false, NULL, false));
+#ifndef CDOGS_OFFLINE
 	if (connectAddr.host != 0)
 	{
 		if (NetClientTryScanAndConnect(&gNetClient, connectAddr.host))
@@ -266,6 +274,7 @@ int main(int argc, char *argv[])
 		}
 	}
 	else
+#endif
 	{
 		// Attempt to pre-load campaign if requested
 		if (loadCampaign != NULL)
@@ -299,7 +308,9 @@ int main(int argc, char *argv[])
 	LoopRunnerTerminate(&l);
 
 bail:
+#ifndef CDOGS_OFFLINE
 	NetServerTerminate(&gNetServer);
+#endif
 	PlayerDataTerminate(&gPlayerDatas);
 	MapObjectsTerminate(&gMapObjects);
 	PickupClassesTerminate(&gPickupClasses);
@@ -310,8 +321,10 @@ bail:
 	CharacterClassesTerminate(&gCharacterClasses);
 	MissionOptionsTerminate(&gMission);
 	MapTerminate(&gMap);
+#ifndef CDOGS_OFFLINE
 	NetClientTerminate(&gNetClient);
 	atexit(enet_deinitialize);
+#endif
 	EventTerminate(&gEventHandlers);
 	CampaignTerminate(&gCampaign);
 	CollisionSystemTerminate(&gCollisionSystem);

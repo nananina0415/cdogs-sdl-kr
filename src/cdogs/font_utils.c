@@ -26,7 +26,7 @@
 #include "font_utils.h"
 
 #include "log.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 #include "yajl_utils.h"
 
 

@@ -201,11 +201,17 @@ bool ParseArgs(
 			printf("Entering demo mode; will auto-quit in 30 seconds\n");
 			break;
 		case 'x':
+#ifdef CDOGS_OFFLINE
+			(void)connectAddr;
+			printf("This build supports local play only.\n");
+			return false;
+#else
 			if (enet_address_set_host(connectAddr, optarg) != 0)
 			{
 				printf("Error: unknown host %s\n", optarg);
 			}
 			break;
+#endif
 		case 'C':
 			if (optarg == NULL)
 			{

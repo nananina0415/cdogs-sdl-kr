@@ -30,7 +30,7 @@
 #include "json_utils.h"
 #include "log.h"
 #include "pic_manager.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 
 ParticleClasses gParticleClasses;
 

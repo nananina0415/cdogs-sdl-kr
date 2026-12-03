@@ -62,7 +62,7 @@
 #include "defs.h"
 #include "mathc/mathc.h"
 #include "music.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 #include "utils.h"
 #include "vector.h"
 

@@ -72,7 +72,7 @@
 #include "events.h"
 #include "joystick.h"
 #include "log.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 
 bool gTrue = true;
 bool gFalse = false;
@@ -142,7 +142,7 @@ void PathGetBasenameWithoutExtension(char *buf, const char *path)
 
 static void TrimSlashes(char *s);
 #ifdef _WIN32
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 #define realpath(src, dst) _fullpath(dst, src, CDOGS_PATH_MAX)
 #endif
 static bool IsAbsolutePath(const char *path);

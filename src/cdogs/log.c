@@ -29,7 +29,9 @@
 #include <stdarg.h>
 #include <time.h>
 
+#ifndef CDOGS_PLAIN_LOG
 #include "rlutil/rlutil.h"
+#endif
 #include "utils.h"
 
 FILE *gLogFile;
@@ -114,7 +116,9 @@ LogLevel StrLogLevel(const char *s)
 #endif
 void LogInit(void)
 {
+#ifndef CDOGS_PLAIN_LOG
 	saveStreamDefaultColor(stderr);
+#endif
 }
 void LogOpenFile(const char *filename)
 {
@@ -134,6 +138,7 @@ void LogTerminate(void)
 	}
 }
 
+#ifndef CDOGS_PLAIN_LOG
 static void LogSetColor(const int color)
 {
 #ifdef __EMSCRIPTEN__
@@ -174,6 +179,13 @@ static void LogResetColor(void)
 	resetStreamColor(stderr);
 #endif
 }
+#else
+#define LogSetLevelColor(level) ((void)(level))
+#define LogSetModuleColor() ((void)0)
+#define LogSetFileColor() ((void)0)
+#define LogSetFuncColor() ((void)0)
+#define LogResetColor() ((void)0)
+#endif
 
 // LOG_STR / LOG_VSTR
 #if defined(__EMSCRIPTEN__)

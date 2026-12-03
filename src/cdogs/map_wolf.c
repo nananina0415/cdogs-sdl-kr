@@ -27,7 +27,9 @@
 */
 #include "map_wolf.h"
 
+#ifndef CDOGS_NO_SYSTEM_GAME_DISCOVERY
 #include <find_steam_game.h>
+#endif
 
 #include "log.h"
 
@@ -3488,6 +3490,12 @@ static void AdjustTurningPoint(Mission *m, const struct vec2i v)
 	CArraySet(&m->u.Static.Access, v.x + v.y * m->Size.y, &unlockedAccess);
 }
 
+#ifdef CDOGS_NO_SYSTEM_GAME_DISCOVERY
+void MapWolfLoadCampaignsFromSystem(CampaignList *list)
+{
+	(void)list;
+}
+#else
 static bool TryLoadCampaign(CampaignList *list, const char *path);
 static int TryLoadSpearSteam(CampaignList *list);
 static void TryLoadSpearGOG(CampaignList *list, const int numLoaded);
@@ -3624,6 +3632,8 @@ static bool TryLoadCampaign(CampaignList *list, const char *path)
 	}
 	return false;
 }
+
+#endif
 
 void MapWolfN3DCheckAndLoadCustomQuiz(
 	const char *title, const CArray *playerDatas)

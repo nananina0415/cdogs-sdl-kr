@@ -55,7 +55,7 @@
 #include "pics.h"
 #include "tile.h"
 #include "weapon.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 
 
 // Score penalty for killing a penalty character

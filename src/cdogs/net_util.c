@@ -31,6 +31,7 @@
 #include "proto/nanopb/pb_decode.h"
 #include "proto/nanopb/pb_encode.h"
 
+#ifndef CDOGS_OFFLINE
 ENetPacket *NetEncode(const GameEventType e, const void *data)
 {
 	uint8_t buffer[1024];
@@ -55,6 +56,7 @@ bool NetDecode(ENetPacket *packet, void *dest, const pb_msgdesc_t *fields)
 	CASSERT(status, "Failed to decode pb");
 	return status;
 }
+#endif
 
 typedef struct
 {

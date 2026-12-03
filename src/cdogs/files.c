@@ -83,7 +83,7 @@ void swap32(void *d)
 	}
 }
 
-size_t f_read(FILE *f, void *buf, size_t size)
+static size_t f_read(FILE *f, void *buf, size_t size)
 {
 	return fread(buf, size, 1, f);
 }

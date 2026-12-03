@@ -31,7 +31,7 @@
 
 #include "c_array.h"
 #include "log.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 #include "yajl_utils.h"
 
 #define VERSION 2

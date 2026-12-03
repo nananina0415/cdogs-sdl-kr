@@ -34,7 +34,7 @@
 #include "config.h"
 #include "log.h"
 #include "pic_manager.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 #include "weapon.h"
 
 void AddIntPair(json_t *parent, const char *name, int number)

@@ -66,7 +66,7 @@
 #include "pickup.h"
 #include "player_template.h"
 #include "quick_play.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 #include "utils.h"
 
 Campaign gCampaign;

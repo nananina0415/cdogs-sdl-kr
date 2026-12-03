@@ -31,7 +31,7 @@
 #include "json_utils.h"
 #include "log.h"
 #include "pics.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 
 
 TileClass gTileFloor = {

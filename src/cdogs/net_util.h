@@ -31,7 +31,19 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef CDOGS_OFFLINE
+typedef uint32_t enet_uint32;
+typedef int ENetSocket;
+typedef struct _ENetHost ENetHost;
+typedef struct _ENetPeer ENetPeer;
+typedef struct
+{
+	uint32_t host;
+	uint16_t port;
+} ENetAddress;
+#else
 #include <enet/enet.h>
+#endif
 
 #include "campaigns.h"
 #include "game_events.h"
@@ -45,8 +57,10 @@
 // All messages start with 4 bytes message type followed by the message struct
 #define NET_MSG_SIZE sizeof(uint32_t)
 
+#ifndef CDOGS_OFFLINE
 ENetPacket *NetEncode(const GameEventType e, const void *data);
 bool NetDecode(ENetPacket *packet, void *dest, const pb_msgdesc_t *fields);
+#endif
 
 NPlayerData NMakePlayerData(const PlayerData *p);
 NCampaignDef NMakeCampaignDef(const Campaign *co);

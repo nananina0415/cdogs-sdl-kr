@@ -308,20 +308,24 @@ static void MenuCreateAll(
 	MenuAddExitType(&data->ms, MENU_TYPE_RETURN);
 }
 
+#ifndef CDOGS_OFFLINE
 typedef struct
 {
 	// The index of the join game menu item
 	// so we can enable it if LAN servers are found
 	int MenuJoinIndex;
 } CheckLANServerData;
+#endif
 static menu_t *MenuCreateContinue(
 	const char *name, MainMenuData *mainMenu, const CampaignEntry *entry);
 static menu_t *MenuCreateCampaigns(
 	const char *name, const char *title, MainMenuData *mainMenu,
 	CampaignList *list, const GameMode mode);
+#ifndef CDOGS_OFFLINE
 static menu_t *CreateJoinLANGame(
 	const char *name, const char *title, MenuSystem *ms, LoopRunner *l);
 static void CheckLANServers(menu_t *menu, void *data);
+#endif
 static menu_t *MenuCreateStart(
 	const char *name, MainMenuData *mainMenu, LoopRunner *l)
 {
@@ -358,18 +362,24 @@ static menu_t *MenuCreateStart(
 		menu, MenuCreateCampaigns(
 				  "Deathmatch", "Select a deathmatch scenario:", mainMenu,
 				  &mainMenu->campaigns.dogfightList, GAME_MODE_DEATHMATCH));
+#ifndef CDOGS_OFFLINE
 	MenuAddSubmenu(
 		menu, CreateJoinLANGame(
 				  "Join LAN game", "Choose LAN server", &mainMenu->ms, l));
 	CheckLANServerData *cdata;
 	CMALLOC(cdata, sizeof *cdata);
 	cdata->MenuJoinIndex = (int)menu->u.normal.subMenus.size - 1;
+#else
+	UNUSED(l);
+#endif
 	MenuAddSubmenu(menu, MenuCreateSeparator(""));
 	MenuAddSubmenu(menu, MenuCreateBack("Back"));
 
+#ifndef CDOGS_OFFLINE
 	MenuDisableSubmenu(menu, cdata->MenuJoinIndex);
 	// Periodically check if LAN servers are available
 	MenuSetPostUpdateFunc(menu, CheckLANServers, cdata, true);
+#endif
 
 	return menu;
 }
@@ -485,6 +495,7 @@ static menu_t *MenuCreateCampaignItem(
 	return menu;
 }
 
+#ifndef CDOGS_OFFLINE
 typedef struct
 {
 	MenuSystem *MS;
@@ -590,6 +601,7 @@ static void CheckLANServers(menu_t *menu, void *data)
 		NetClientFindLANServers(&gNetClient);
 	}
 }
+#endif
 
 static void MenuResetSize(MenuSystem *ms)
 {

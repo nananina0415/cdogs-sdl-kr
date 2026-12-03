@@ -31,7 +31,7 @@
 #include <string.h>
 
 #include "config.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 
 #define MAX_SHAKE (100 * ConfigGetInt(&gConfig, "Game.FPS") / 100)
 #define SHAKE_STANDARD (70 * 1 * ConfigGetInt(&gConfig, "Game.FPS") / 100)

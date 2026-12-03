@@ -50,7 +50,7 @@
 
 #include <SDL_endian.h>
 
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 #include "gamedata.h"
 #include "sys_specifics.h"
 
@@ -215,7 +215,6 @@ const char *GetConfigFilePath(const char *name);
 
 void SetupConfigDir(void);
 
-size_t f_read(FILE *f, void *buf, size_t size);
 size_t f_read16(FILE *f, void *buf, size_t size);
 
 void swap16 (void *d);

@@ -55,7 +55,7 @@
 #include "mission_static.h"
 #include "objective.h"
 #include "proto/msg.pb.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 
 #define ObjectiveFromThing(f) ((((f)&THING_OBJECTIVE) >> OBJECTIVE_SHIFT) - 1)
 #define ObjectiveToThing(o) (((o) + 1) << OBJECTIVE_SHIFT)

@@ -46,6 +46,7 @@ typedef struct
 	SDL_JoystickID id;
 	SDL_Haptic *haptic;
 	int hapticEffectId;
+	bool strafeOnLeftShoulder;
 	int currentCmd;
 	int previousCmd;
 	int pressedCmd;

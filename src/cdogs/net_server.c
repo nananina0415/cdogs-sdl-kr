@@ -43,7 +43,7 @@
 #include "los.h"
 #include "pickup.h"
 #include "player.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 #include "utils.h"
 
 NetServer gNetServer;

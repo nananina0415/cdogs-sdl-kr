@@ -31,7 +31,7 @@
 #include "blit.h"
 #include "log.h"
 #include "pic.h"
-#include "sys_config.h"
+#include <cdogs/sys_config.h>
 #include "utils.h"
 
 #define FIRST_CHAR 0

@@ -142,6 +142,7 @@ static void ScreenWaitDraw(GameLoopData *data)
 	MenuDraw(&swData->ms);
 }
 
+#ifndef CDOGS_OFFLINE
 static GameLoopResult CheckCampaignDefComplete(void *data, LoopRunner *l);
 GameLoopData *ScreenWaitForCampaignDef(void)
 {
@@ -171,6 +172,7 @@ static GameLoopResult CheckCampaignDefComplete(void *data, LoopRunner *l)
 	}
 	return UPDATE_RESULT_DRAW;
 }
+#endif
 
 static void NumPlayersTerminate(GameLoopData *data);
 static void NumPlayersOnEnter(GameLoopData *data);
@@ -620,7 +622,9 @@ GameLoopData *GameOptions(const GameMode gm)
 		I("Game.HealthPickups");
 		I("Game.RandomSeed");
 		MenuAddSubmenu(ms->root, MenuCreateSeparator(""));
+#ifndef CDOGS_OFFLINE
 		I("StartServer");
+#endif
 		break;
 	case GAME_MODE_DOGFIGHT:
 		I("Dogfight.PlayerHP");
@@ -629,7 +633,9 @@ GameLoopData *GameOptions(const GameMode gm)
 		I("Game.RandomSeed");
 		MenuAddSubmenu(ms->root, MenuCreateAllowedWeapons("Weapons...", data));
 		MenuAddSubmenu(ms->root, MenuCreateSeparator(""));
+#ifndef CDOGS_OFFLINE
 		I("StartServer");
+#endif
 		break;
 	case GAME_MODE_DEATHMATCH:
 		if (gCampaign.Setting.PlayerMaxHP == 0)
@@ -641,7 +647,9 @@ GameLoopData *GameOptions(const GameMode gm)
 		I("Game.RandomSeed");
 		MenuAddSubmenu(ms->root, MenuCreateAllowedWeapons("Weapons...", data));
 		MenuAddSubmenu(ms->root, MenuCreateSeparator(""));
+#ifndef CDOGS_OFFLINE
 		I("StartServer");
+#endif
 		break;
 	case GAME_MODE_QUICK_PLAY:
 		I("QuickPlay.WallCount");

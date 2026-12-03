@@ -217,7 +217,6 @@ set(CDOGS_HEADERS
 	quick_play.h
 	screen_shake.h
 	sounds.h
-	sys_config.h
 	sys_specifics.h
 	texture.h
 	thing.h
@@ -233,7 +232,10 @@ set(CDOGS_HEADERS
 	XGetopt.h
 	yajl_utils.h)
 
-if(NOT USE_SHARED_ENET)
+if(NOT CDOGS_NETWORK)
+    list(REMOVE_ITEM CDOGS_SOURCES net_client.c net_server.c)
+    list(APPEND CDOGS_SOURCES net_offline.c)
+elseif(NOT USE_SHARED_ENET)
     add_subdirectory(enet)
 endif()
 

@@ -30,6 +30,7 @@
 
 #include <string.h>
 #include <stdio.h>
+#include <SDL_hints.h>
 
 #include "defs.h"
 #include "events.h"
@@ -189,6 +190,13 @@ SDL_JoystickID JoyAdded(const Sint32 which)
 			SDL_GetError());
 		return -1;
 	}
+	const char *strafeGuid = SDL_GetHint("CDOGS_STRAFE_CONTROLLER_GUID");
+	if (strafeGuid != NULL)
+	{
+		char guid[33];
+		SDL_JoystickGetGUIDString(SDL_JoystickGetGUID(j.j), guid, sizeof guid);
+		j.strafeOnLeftShoulder = strcmp(guid, strafeGuid) == 0;
+	}
 	const int isHaptic = SDL_JoystickIsHaptic(j.j);
 	if (isHaptic > 0)
 	{
@@ -247,18 +255,20 @@ void JoyRemoved(const Sint32 which)
 
 static void JoyOnCmd(Joystick *j, const int cmd, const bool isDown);
 
-int ControllerButtonToCmd(const Uint8 button);
+static int ControllerButtonToCmd(const Joystick *j, const Uint8 button);
 void JoyOnButtonDown(const SDL_ControllerButtonEvent e)
 {
 	LOG(LM_INPUT, LL_DEBUG, "Joystick %d button down %d", e.which, e.button);
-	JoyOnCmd(GetJoystick(e.which), ControllerButtonToCmd(e.button), true);
+	Joystick *j = GetJoystick(e.which);
+	if (j != NULL) JoyOnCmd(j, ControllerButtonToCmd(j, e.button), true);
 }
 void JoyOnButtonUp(const SDL_ControllerButtonEvent e)
 {
 	LOG(LM_INPUT, LL_DEBUG, "Joystick %d button up %d", e.which, e.button);
-	JoyOnCmd(GetJoystick(e.which), ControllerButtonToCmd(e.button), false);
+	Joystick *j = GetJoystick(e.which);
+	if (j != NULL) JoyOnCmd(j, ControllerButtonToCmd(j, e.button), false);
 }
-int ControllerButtonToCmd(const Uint8 button)
+static int ControllerButtonToCmd(const Joystick *j, const Uint8 button)
 {
 	switch (button)
 	{
@@ -267,6 +277,8 @@ int ControllerButtonToCmd(const Uint8 button)
 	case SDL_CONTROLLER_BUTTON_BACK: return CMD_MAP;
 	case SDL_CONTROLLER_BUTTON_START: return CMD_ESC;
 	case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return CMD_GRENADE;
+	case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
+		return j->strafeOnLeftShoulder ? CMD_STRAFE : 0;
 	case SDL_CONTROLLER_BUTTON_DPAD_UP: return CMD_UP;
 	case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return CMD_DOWN;
 	case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return CMD_LEFT;
