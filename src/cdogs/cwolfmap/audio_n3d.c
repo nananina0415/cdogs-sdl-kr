@@ -40,7 +40,7 @@ static const int16_t songs[] = {
 	ALLGOOD_MUS};
 int CWAudioN3DGetLevelMusic(const int level)
 {
-	return songs[level];
+	return (size_t)level < sizeof songs / sizeof *songs ? songs[level] : -1;
 }
 
 int CWAudioN3DGetSong(const CWSongType song)

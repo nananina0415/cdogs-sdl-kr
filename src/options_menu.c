@@ -97,6 +97,10 @@ static void PostInputConfigApply(menu_t *menu, int cmd, void *data)
 	UNUSED(menu);
 	UNUSED(cmd);
 	OptionsMenuData *mData = data;
+	if (!ConfigChanged(mData->config))
+	{
+		return;
+	}
 	bool resetBg = false;
 	if (!ConfigApply(mData->config, &resetBg))
 	{

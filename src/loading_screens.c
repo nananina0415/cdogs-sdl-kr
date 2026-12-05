@@ -29,6 +29,7 @@
 #include <cdogs/text.h>
 
 #include <cdogs/draw/draw.h>
+#include <cdogs/events.h>
 #include <cdogs/files.h>
 #include <cdogs/font.h>
 #include <cdogs/map_build.h>
@@ -142,6 +143,7 @@ typedef struct
 	float showPct;
 	GameLoopData *nextLoop;
 	bool removeParent;
+	bool failed;
 	int count;
 } ScreenLoadingData;
 static void LoopTerminate(GameLoopData *data);
@@ -168,11 +170,49 @@ GameLoopData *ScreenLoading(
 static void LoopTerminate(GameLoopData *data)
 {
 	ScreenLoadingData *sData = data->Data;
+	if (sData->nextLoop)
+	{
+		GameLoopTerminate(sData->nextLoop);
+	}
 	CFREE(sData);
 }
+static LoadStepResult PrepareNextScreen(GameLoopData *next)
+{
+	enum { PREPARATION_BUDGET_MS = 4, MAX_STEPS_PER_FRAME = 16 };
+	const Uint32 start = SDL_GetTicks();
+	for (int i = 0; i < MAX_STEPS_PER_FRAME; i++)
+	{
+		const LoadStepResult result = next->PrepareFunc(next);
+		if (result != LOAD_STEP_PENDING ||
+			SDL_GetTicks() - start >= PREPARATION_BUDGET_MS)
+		{
+			return result;
+		}
+	}
+	return LOAD_STEP_PENDING;
+}
+
 static GameLoopResult LoopUpdate(GameLoopData *data, LoopRunner *l)
 {
 	ScreenLoadingData *sData = data->Data;
+	if (sData->failed)
+	{
+		if (EventWaitForAnyKeyOrButton() != EVENT_WAIT_CONTINUE)
+		{
+			const bool removeParent = sData->removeParent;
+			if (sData->nextLoop->OnPrepareFailed)
+			{
+				sData->nextLoop->OnPrepareFailed(sData->nextLoop);
+			}
+			LoopRunnerPop(l);
+			if (removeParent)
+			{
+				LoopRunnerPop(l);
+			}
+			return UPDATE_RESULT_OK;
+		}
+		return UPDATE_RESULT_DRAW;
+	}
 	const bool complete = sData->showPct == (sData->ascending ? 1.0f : 0.0f);
 	if ((sData->count % 2) == 0)
 	{
@@ -181,9 +221,24 @@ static GameLoopResult LoopUpdate(GameLoopData *data, LoopRunner *l)
 	sData->count++;
 	if (complete)
 	{
+		if (sData->nextLoop && sData->nextLoop->PrepareFunc)
+		{
+			if (data->DrawParent)
+			{
+				// 준비 작업은 부모 화면에서 쓰던 캠페인과 맵을 교체할 수 있다.
+				LoopRunnerCoverParent(l);
+			}
+			const LoadStepResult result = PrepareNextScreen(sData->nextLoop);
+			if (result != LOAD_STEP_READY)
+			{
+				sData->failed = result == LOAD_STEP_FAILED;
+				return UPDATE_RESULT_DRAW;
+			}
+			sData->nextLoop->PrepareFunc = NULL;
+		}
 		// Remove current loop, but copy its data before destroying it
 		ScreenLoadingData sDataCopy = *sData;
-		sData = NULL;
+		sData->nextLoop = NULL;
 		LoopRunnerPop(l);
 		if (sDataCopy.ascending)
 		{
@@ -207,5 +262,7 @@ static GameLoopResult LoopUpdate(GameLoopData *data, LoopRunner *l)
 static void LoopDraw(GameLoopData *data)
 {
 	ScreenLoadingData *sData = data->Data;
-	LoadingScreenDrawInner(sData->l, sData->loadingText, sData->showPct);
+	const char *message = sData->failed ? sData->nextLoop->PrepareError :
+		sData->loadingText;
+	LoadingScreenDrawInner(sData->l, message, sData->showPct);
 }

@@ -29,6 +29,7 @@
 
 #include "map_build.h"
 
-void MapStaticLoad(MapBuilder *mb);
+void MapStaticPrepare(MapBuilder *mb, CArray *tileClasses);
+void MapStaticPrepareTileClass(Map *m, TileClass *tileClass);
 void MapStaticLoadTile(MapBuilder *mb, const struct vec2i v);
 void MapStaticLoadDynamic(MapBuilder *mb);

@@ -49,6 +49,7 @@
 #pragma once
 
 #include "campaigns.h"
+#include "load_step.h"
 #include "character.h"
 #include "map_new.h"
 #include "map_object.h"
@@ -67,6 +68,10 @@
 
 extern struct MissionOptions gMission;
 
+typedef struct CampaignLoadTask CampaignLoadTask;
+CampaignLoadTask *CampaignLoadStart(Campaign *co, const CampaignEntry *entry);
+LoadStepResult CampaignLoadStep(CampaignLoadTask *task);
+void CampaignLoadEnd(CampaignLoadTask *task);
 bool CampaignLoad(Campaign *co, const CampaignEntry *entry);
 void CampaignUnload(Campaign *co);
 

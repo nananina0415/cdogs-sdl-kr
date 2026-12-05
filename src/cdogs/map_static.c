@@ -37,30 +37,27 @@
 #include "map_build.h"
 #include "net_util.h"
 
-static int AddTileClass(any_t data, any_t item);
-void MapStaticLoad(MapBuilder *mb)
+static int CollectTileClass(any_t data, any_t item)
 {
-	// Tile classes
+	TileClass *tile = item;
+	CArrayPushBack(data, &tile);
+	return MAP_OK;
+}
+void MapStaticPrepare(MapBuilder *mb, CArray *tileClasses)
+{
+	CArrayInit(tileClasses, sizeof(TileClass *));
 	if (hashmap_iterate(
-			mb->mission->u.Static.TileClasses, AddTileClass, mb->Map) != MAP_OK)
+			mb->mission->u.Static.TileClasses, CollectTileClass, tileClasses) != MAP_OK)
 	{
 		CASSERT(false, "failed to add static tile classes");
 	}
-
-	// Tiles
-	const Rect2i r = Rect2iNew(svec2i_zero(), mb->Map->Size);
-	RECT_FOREACH(r)
-	MapStaticLoadTile(mb, _v);
-	RECT_FOREACH_END()
 
 	// Start/exit areas
 	mb->Map->start = mb->mission->u.Static.Start;
 	CArrayCopy(&mb->Map->exits, &mb->mission->u.Static.Exits);
 }
-static int AddTileClass(any_t data, any_t item)
+void MapStaticPrepareTileClass(Map *m, TileClass *t)
 {
-	Map *m = data;
-	TileClass *t = item;
 	// Attach base style to tile class for convenience in editors etc
 	CSTRDUP(t->StyleType, TileClassBaseStyleType(t->Type));
 	TileClassesAdd(
@@ -80,7 +77,6 @@ static int AddTileClass(any_t data, any_t item)
 	default:
 		break;
 	}
-	return MAP_OK;
 }
 
 void MapStaticLoadTile(MapBuilder *mb, const struct vec2i v)

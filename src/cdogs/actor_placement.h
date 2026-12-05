@@ -39,3 +39,5 @@ struct vec2 PlacePrisoner(const Map *map);
 struct vec2 PlacePlayer(
 	const Map *map, const PlayerData *p, const struct vec2 firstPos,
 	const bool pumpEvents);
+bool RespawnPlayer(const Map *map, const PlayerData *p, const struct vec2 deathPos);
+void PlayerExhaustSpawnLives(const PlayerData *p);

@@ -421,13 +421,13 @@ static void ReloadAllData(const char *filename)
 		CampaignAndMissionSetup(&gCampaign, &gMission);
 		GameEventsInit(&gGameEvents);
 		Mission *m = CampaignGetCurrentMission(&gCampaign);
-		MapBuild(&gMap, m, false, 0, GAME_MODE_NORMAL, NULL);
+		const bool mapReady = MapBuild(&gMap, m, false, 0, GAME_MODE_NORMAL, NULL);
 		LOSSetAllVisible(&gMap.LOS);
 
 		const struct vec2 centerPos =
 			Vec2CenterOfTile(svec2i(gMap.Size.x / 2, gMap.Size.y / 2));
 		CA_FOREACH(const PlayerData, p, gPlayerDatas)
-		if (!p->Ready)
+		if (!p->Ready || !mapReady)
 			continue;
 		PlacePlayer(&gMap, p, centerPos, true);
 		CA_FOREACH_END()

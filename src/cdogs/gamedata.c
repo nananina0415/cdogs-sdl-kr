@@ -62,6 +62,7 @@
 #include "defs.h"
 #include "keyboard.h"
 #include "log.h"
+#include "map_wolf.h"
 #include "music.h"
 #include "objs.h"
 #include "pickup.h"
@@ -78,40 +79,118 @@ struct SongDef *gGameSongs = NULL;
 struct SongDef *gMenuSongs = NULL;
 
 
-bool CampaignLoad(Campaign *co, const CampaignEntry *entry)
+struct CampaignLoadTask
+{
+	Campaign *Campaign;
+	MapWolfLoadTask *Wolf;
+	MapArchiveLoadTask *Archive;
+	LoadStepResult Result;
+	char Path[CDOGS_PATH_MAX];
+	bool QuickPlay;
+};
+
+CampaignLoadTask *CampaignLoadStart(Campaign *co, const CampaignEntry *entry)
 {
 	CASSERT(!co->IsLoaded, "loading campaign without unloading last one");
-	// Note: use the mode already set by the menus
-	const GameMode mode = co->Entry.Mode;
-	CampaignEntryCopy(&co->Entry, entry);
-	co->Entry.Mode = mode;
+	CampaignLoadTask *task;
+	CCALLOC(task, sizeof *task);
+	task->Campaign = co;
+	task->QuickPlay = entry->Mode == GAME_MODE_QUICK_PLAY;
+	if (!task->QuickPlay)
+	{
+		GetDataFilePath(task->Path, entry->Path);
+	}
+	CampaignEntry loadedEntry;
+	CampaignEntryCopy(&loadedEntry, entry);
+	loadedEntry.Mode = co->Entry.Mode;
+	CampaignEntryTerminate(&co->Entry);
+	co->Entry = loadedEntry;
+	CampaignSettingTerminate(&co->Setting);
 	CampaignSettingInit(&co->Setting);
-	if (entry->Mode == GAME_MODE_QUICK_PLAY)
+
+	if (!task->QuickPlay)
+	{
+		char directory[CDOGS_PATH_MAX];
+		const int spearMission = MapArchiveIsPath(task->Path) ? 0 :
+			MapWolfPath(task->Path, directory);
+		if (spearMission)
+		{
+			task->Wolf = MapWolfLoadStart(directory, spearMission, &co->Setting);
+		}
+		else if (MapArchiveIsPath(task->Path))
+		{
+			task->Archive = MapArchiveLoadStart(task->Path, &co->Setting);
+		}
+	}
+	return task;
+}
+
+LoadStepResult CampaignLoadStep(CampaignLoadTask *task)
+{
+	Campaign *co = task->Campaign;
+	if (task->Result != LOAD_STEP_PENDING)
+	{
+		return task->Result;
+	}
+	LoadStepResult result = LOAD_STEP_READY;
+	if (task->Wolf)
+	{
+		result = MapWolfLoadStep(task->Wolf);
+	}
+	else if (task->Archive)
+	{
+		result = MapArchiveLoadStep(task->Archive);
+	}
+	else if (task->QuickPlay)
 	{
 		SetupQuickPlayCampaign(&co->Setting, false);
-		co->IsLoaded = true;
 	}
-	else
+	else if (MapNewLoad(task->Path, &co->Setting) != 0)
 	{
-		// Normalise the path
-		char buf[CDOGS_PATH_MAX];
-		GetDataFilePath(buf, entry->Path);
-		if (MapNewLoad(buf, &co->Setting))
-		{
-			LOG(LM_MAIN, LL_ERROR, "failed to load campaign %s!", buf);
-			CASSERT(false, TXT_GAMEDATA_FAILED_TO_LOAD_CAMPAIGN);
-		}
-		else
-		{
-			co->IsLoaded = true;
-		}
+		result = LOAD_STEP_FAILED;
 	}
 
-	if (co->IsLoaded)
+	if (result == LOAD_STEP_PENDING)
 	{
-		LOG(LM_MAIN, LL_INFO, "loaded campaign/dogfight");
+		return result;
 	}
-	return co->IsLoaded;
+	if (result == LOAD_STEP_FAILED || co->Setting.Missions.size == 0)
+	{
+		LOG(LM_MAIN, LL_ERROR, "failed to load playable campaign %s", task->Path);
+		task->Result = LOAD_STEP_FAILED;
+		return task->Result;
+	}
+	co->IsLoaded = true;
+	LOG(LM_MAIN, LL_INFO, "loaded campaign/dogfight");
+	task->Result = LOAD_STEP_READY;
+	return task->Result;
+}
+
+void CampaignLoadEnd(CampaignLoadTask *task)
+{
+	if (task)
+	{
+		MapWolfLoadEnd(task->Wolf);
+		MapArchiveLoadEnd(task->Archive);
+		if (!task->Campaign->IsLoaded)
+		{
+			CampaignSettingTerminateAll(&task->Campaign->Setting);
+			CampaignUnload(task->Campaign);
+		}
+		CFREE(task);
+	}
+}
+
+bool CampaignLoad(Campaign *co, const CampaignEntry *entry)
+{
+	CampaignLoadTask *task = CampaignLoadStart(co, entry);
+	LoadStepResult result;
+	do
+	{
+		result = CampaignLoadStep(task);
+	} while (result == LOAD_STEP_PENDING);
+	CampaignLoadEnd(task);
+	return result == LOAD_STEP_READY;
 }
 void CampaignUnload(Campaign *co)
 {

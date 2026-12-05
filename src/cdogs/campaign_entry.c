@@ -30,7 +30,6 @@
 
 #include <stdio.h>
 
-#include <cdogs/cwolfmap/cwolfmap.h>
 #include <cdogs/files.h>
 #include <cdogs/map_new.h>
 #include <cdogs/map_wolf.h>
@@ -39,30 +38,19 @@
 
 bool IsCampaignOK(const char *path, char **title, int *numMissions)
 {
-	if (strcmp(StrGetFileExt(path), "cdogscpn") == 0 ||
-		strcmp(StrGetFileExt(path), "CDOGSCPN") == 0)
+	if (MapArchiveIsPath(path))
 	{
-		return MapNewScanArchive(path, title, numMissions) == 0;
+		return MapArchiveProbe(path, title, numMissions) == 0;
 	}
 	if (IsCampaignOldFile(path))
 	{
 		return ScanCampaignOld(path, title, numMissions) == 0;
 	}
-	int spearMission = 1;
-	char buf[CDOGS_PATH_MAX];
-	if (path[strlen(path)-2] == '?')
-	{
-		spearMission = atoi(&path[strlen(path) - 1]);
-		strcpy(buf, path);
-		buf[strlen(buf) - 2] = '\0';
-		path = buf;
-	}
-	if (CWGetType(path, NULL, NULL, spearMission) != CWMAPTYPE_UNKNOWN)
-	{
-		return MapWolfScan(path, spearMission, title, numMissions) == 0;
-	}
-	
-	return false;
+	char directory[CDOGS_PATH_MAX];
+	const int spearMission = MapWolfPath(path, directory);
+	return spearMission &&
+		MapWolfScan(directory, spearMission, title, numMissions) == 0;
+
 }
 
 void CampaignEntryInit(CampaignEntry *entry, const char *title, GameMode mode)

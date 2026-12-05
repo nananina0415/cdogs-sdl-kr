@@ -176,13 +176,44 @@ static GameLoopResult CheckCampaignDefComplete(void *data, LoopRunner *l)
 }
 #endif
 
-static void NumPlayersTerminate(GameLoopData *data);
 static void NumPlayersOnEnter(GameLoopData *data);
 static GameLoopResult NumPlayersUpdate(GameLoopData *data, LoopRunner *l);
+static void NumPlayersTerminate(GameLoopData *data);
 static void NumPlayersDraw(GameLoopData *data);
+
+static void StartPlayerSelection(LoopRunner *l, const int numPlayers)
+{
+	CA_FOREACH(const PlayerData, p, gPlayerDatas)
+	CASSERT(!p->IsLocal, "unexpected local player");
+	CA_FOREACH_END()
+	for (int i = 0; i < numPlayers; i++)
+	{
+		GameEvent e = GameEventNew(GAME_EVENT_PLAYER_DATA);
+		e.u.PlayerData = PlayerDataDefault(i);
+		e.u.PlayerData.UID = gNetClient.FirstPlayerUID + i;
+		GameEventsEnqueue(&gGameEvents, e);
+	}
+	HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
+	if (gEventHandlers.LocalInput == LOCAL_INPUT_AUTOMATIC)
+	{
+		for (int i = 1; i < numPlayers; i++)
+		{
+			PlayerData *p = PlayerDataGetByUID(gNetClient.FirstPlayerUID + i);
+			PlayerTrySetInputDevice(p, INPUT_DEVICE_AI, 0);
+		}
+	}
+	EventAssignLocalInput(&gEventHandlers);
+	LoopRunnerChange(l, PlayerSelection());
+}
+
 GameLoopData *NumPlayersSelection(
 	GraphicsDevice *graphics, EventHandlers *handlers)
 {
+	if (handlers->LocalInput == LOCAL_INPUT_AUTOMATIC)
+	{
+		return GameLoopDataNew(
+			NULL, NULL, NumPlayersOnEnter, NULL, NULL, NumPlayersUpdate, NULL);
+	}
 	MenuSystem *ms;
 	CMALLOC(ms, sizeof *ms);
 	MenuSystemInit(
@@ -220,6 +251,12 @@ static void NumPlayersOnEnter(GameLoopData *data)
 }
 static GameLoopResult NumPlayersUpdate(GameLoopData *data, LoopRunner *l)
 {
+	if (gEventHandlers.LocalInput == LOCAL_INPUT_AUTOMATIC)
+	{
+		const bool fillWithAI = IsPVP(gCampaign.Entry.Mode) && !gCampaign.IsClient;
+		StartPlayerSelection(l, fillWithAI ? MAX_LOCAL_PLAYERS : 1);
+		return UPDATE_RESULT_OK;
+	}
 	int numPlayers = 0;
 	GameLoopResult result = UPDATE_RESULT_DRAW;
 	bool hasAbort = false;
@@ -246,23 +283,7 @@ static GameLoopResult NumPlayersUpdate(GameLoopData *data, LoopRunner *l)
 		}
 		else
 		{
-			CA_FOREACH(const PlayerData, p, gPlayerDatas)
-			CASSERT(!p->IsLocal, "unexpected local player");
-			CA_FOREACH_END()
-			// Add the players
-			for (int i = 0; i < numPlayers; i++)
-			{
-				GameEvent e = GameEventNew(GAME_EVENT_PLAYER_DATA);
-				e.u.PlayerData = PlayerDataDefault(i);
-				e.u.PlayerData.UID = gNetClient.FirstPlayerUID + i;
-				GameEventsEnqueue(&gGameEvents, e);
-			}
-			// Process the events to force add the players
-			HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
-			// This also causes the client to send player data to the server
-
-			// Switch to player selection
-			LoopRunnerChange(l, PlayerSelection());
+			StartPlayerSelection(l, numPlayers);
 		}
 	}
 	return result;
@@ -343,6 +364,11 @@ GameLoopData *PlayerSelection(void)
 		PlayerSelectMenusCreate(
 			&data->menus[idx], GetNumPlayers(PLAYER_ANY, false, true), idx,
 			p->UID, &gEventHandlers, &gGraphicsDevice, &data->g);
+		if (!IsPlayerHuman(p))
+		{
+			MenuSystem *ms = &data->menus[idx].ms;
+			ms->current = MenuGetSubmenuByName(ms->root, TXT_PREP_DONE);
+		}
 	}
 
 	return GameLoopDataNew(
@@ -414,7 +440,7 @@ static GameLoopResult PlayerSelectionUpdate(GameLoopData *data, LoopRunner *l)
 				idx--;
 				continue;
 			}
-			if (p->inputDevice != INPUT_DEVICE_UNSET)
+			if (IsPlayerHuman(p) && p->inputDevice != INPUT_DEVICE_UNSET)
 			{
 				MenuSystem *ms = &pData->menus[idx].ms;
 				if (ms->current->customPostUpdateFunc)
@@ -451,7 +477,7 @@ static GameLoopResult PlayerSelectionUpdate(GameLoopData *data, LoopRunner *l)
 			idx--;
 			continue;
 		}
-		if (p->inputDevice != INPUT_DEVICE_UNSET)
+		if (IsPlayerHuman(p) && p->inputDevice != INPUT_DEVICE_UNSET)
 		{
 			hasAtLeastOneInput = true;
 			if (strcmp(pData->menus[idx].ms.current->name, TXT_PREP_DONE) != 0)
@@ -503,7 +529,10 @@ static GameLoopResult PlayerSelectionUpdate(GameLoopData *data, LoopRunner *l)
 		}
 	}
 
-	AssignPlayerInputDevices(&gEventHandlers);
+	if (gEventHandlers.LocalInput == LOCAL_INPUT_JOIN)
+	{
+		AssignPlayerInputDevices(&gEventHandlers);
+	}
 
 	return UPDATE_RESULT_DRAW;
 }
@@ -730,13 +759,14 @@ static GameLoopResult GameOptionsUpdate(GameLoopData *data, LoopRunner *l)
 			LoopRunnerPop(l);
 			return UPDATE_RESULT_OK;
 		}
+		const bool configChanged = ConfigChanged(&gConfig);
 		if (!ConfigApply(&gConfig, NULL))
 		{
 			LOG(LM_MAIN, LL_ERROR,
 				"Failed to apply config; reset to last used");
 			ConfigResetChanged(&gConfig);
 		}
-		else
+		else if (configChanged)
 		{
 			// Save options for later
 			ConfigSave(&gConfig, GetConfigFilePath(CONFIG_FILE));

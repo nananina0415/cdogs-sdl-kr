@@ -1,6 +1,26 @@
 #pragma once
 
 #include <stdbool.h>
+
+typedef struct
+{
+	const char *Remaining;
+	char *Visible;
+	char *Cursor;
+} TextReveal;
+
+typedef enum
+{
+	TEXT_REVEAL_WAITING,
+	TEXT_REVEAL_UPDATED,
+	TEXT_REVEAL_CONFIRMED
+} TextRevealResult;
+
+void TextRevealInit(TextReveal *reveal, const char *text);
+void TextRevealTerminate(TextReveal *reveal);
+bool TextRevealComplete(const TextReveal *reveal);
+TextRevealResult TextRevealUpdate(TextReveal *reveal, bool confirm);
+
 #include <stdint.h>
 #include <SDL.h>
 

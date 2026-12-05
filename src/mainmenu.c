@@ -107,29 +107,34 @@ static void GenerateLiveBackground(MainMenuData *data)
 	GameEventsInit(&gGameEvents);
 	gCampaign.MissionIndex = 0;
 
-	MapBuild(
+	const bool mapReady = MapBuild(
 		&gMap, gMission.missionData, true, gMission.index, GAME_MODE_NORMAL,
 		&gCampaign.Setting.characters);
 
-	// Add AI player
-	GameEvent e = GameEventNew(GAME_EVENT_PLAYER_DATA);
-	e.u.PlayerData = PlayerDataDefault(0);
-	e.u.PlayerData.UID = gNetClient.FirstPlayerUID;
-	GameEventsEnqueue(&gGameEvents, e);
-	HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
-	CA_FOREACH(PlayerData, p, gPlayerDatas)
-	p->inputDevice = INPUT_DEVICE_AI;
-	PlacePlayer(&gMap, p, svec2_zero(), true);
-	CA_FOREACH_END()
+	if (mapReady)
+	{
+		GameEvent e = GameEventNew(GAME_EVENT_PLAYER_DATA);
+		e.u.PlayerData = PlayerDataDefault(0);
+		e.u.PlayerData.UID = gNetClient.FirstPlayerUID;
+		GameEventsEnqueue(&gGameEvents, e);
+		HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
+		CA_FOREACH(PlayerData, p, gPlayerDatas)
+		p->inputDevice = INPUT_DEVICE_AI;
+		PlacePlayer(&gMap, p, svec2_zero(), true);
+		CA_FOREACH_END()
+	}
 
 	const HSV tint = {rand() * 360.0 / RAND_MAX, rand() * 1.0 / RAND_MAX, 0.5};
 	data->bgTint = tint;
 	DrawBufferInit(&data->buffer, svec2i(X_TILES, Y_TILES), data->graphics);
-	InitializeBadGuys();
-	CreateEnemies();
+	const bool backgroundReady = mapReady &&
+		GetNumPlayers(PLAYER_ALIVE, false, false) > 0 && InitializeBadGuys();
+	if (backgroundReady)
+		CreateEnemies();
 	MapMarkAllAsVisited(&gMap);
 
 	GameInit(&data->rData, &gCampaign, &gMission, &gMap);
+	data->rData.SetupFailed = !backgroundReady;
 }
 static void OnGfxChange(void *data, const bool resetBg)
 {
@@ -241,18 +246,25 @@ static GameLoopResult MainMenuUpdate(GameLoopData *data, LoopRunner *l)
 	}
 
 	LOSSetAllVisible(&mData->rData.map->LOS);
-	GameUpdate(&mData->rData, 1, NULL);
+	if (!mData->rData.SetupFailed)
+		GameUpdate(&mData->rData, 1, NULL);
 
 	const GameLoopResult result = MenuUpdate(&mData->ms);
 	if (result == UPDATE_RESULT_OK)
 	{
 		if (mData->entry)
 		{
+			const CampaignEntry *entry = mData->entry;
+			mData->entry = NULL;
+			if (mData->ms.current->parentMenu)
+			{
+				mData->ms.current = mData->ms.current->parentMenu;
+			}
 			LoopRunnerPush(
 				l, ScreenLoading(
 					   TXT_MAINMENU_LOADING_GAME, true,
 					   ScreenCampaignIntro(
-						   &gCampaign.Setting, mData->gameMode, mData->entry),
+						   &gCampaign.Setting, mData->gameMode, entry),
 					   false));
 		}
 		else

@@ -17,6 +17,10 @@ add_executable(text_catalog_test text_catalog_test.c)
 target_link_libraries(text_catalog_test cdogs cdogs_proto ${EXTRA_LIBRARIES})
 add_test(NAME text_catalog_test COMMAND text_catalog_test)
 
+add_executable(bullet_loading_test bullet_loading_test.c)
+target_link_libraries(bullet_loading_test cdogs cdogs_proto ${EXTRA_LIBRARIES})
+add_test(NAME bullet_loading_test COMMAND bullet_loading_test)
+
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
 	add_test(NAME text_catalog_regression

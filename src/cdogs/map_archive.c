@@ -59,6 +59,43 @@ bail:
 	return err;
 }
 
+static bool ArchiveVersion(json_t *root, int *version)
+{
+	*version = 0;
+	LoadInt(version, root, "Version");
+	return *version > 2 && *version <= MAP_VERSION;
+}
+
+static bool ArchivePath(
+	char *path, const size_t size, const char *directory, const char *name)
+{
+	const int length = snprintf(path, size, "%s/%s", directory, name);
+	return length >= 0 && (size_t)length < size;
+}
+
+static const char *archiveMissions = "missions.json";
+
+int MapArchiveProbe(const char *directory, char **title, int *numMissions)
+{
+	char path[CDOGS_PATH_MAX];
+	if (!ArchivePath(path, sizeof path, directory, archiveMissions))
+	{
+		return -1;
+	}
+	FILE *file = fopen(path, "rb");
+	if (!file)
+	{
+		return -1;
+	}
+	fclose(file);
+	json_t *root = ReadArchiveJSON(directory, "campaign.json");
+	int version;
+	const int result = root && ArchiveVersion(root, &version) ?
+		MapNewScanJSON(root, title, numMissions) : -1;
+	json_free_value(&root);
+	return result;
+}
+
 int MapLoadCampaignJSON(const char *filename, CampaignSetting *c, int *version)
 {
 	int err = 0;
@@ -68,14 +105,10 @@ int MapLoadCampaignJSON(const char *filename, CampaignSetting *c, int *version)
 		err = -1;
 		goto bail;
 	}
-	if (version)
+	if (version && !ArchiveVersion(root, version))
 	{
-		LoadInt(version, root, "Version");
-		if (*version > MAP_VERSION || *version <= 2)
-		{
-			err = -1;
-			goto bail;
-		}
+		err = -1;
+		goto bail;
 	}
 	MapNewLoadCampaignJSON(root, c);
 
@@ -87,73 +120,110 @@ bail:
 static void LoadArchiveSounds(
 	SoundDevice *device, const char *archive, const char *dirname);
 static void LoadArchivePics(PicManager *pm, map_t cc, const char *archive);
-int MapNewLoadArchive(const char *filename, CampaignSetting *c)
+typedef enum
 {
-	LOG(LM_MAP, LL_DEBUG, "Loading archive map %s", filename);
-	int err = 0;
-	json_t *root = NULL;
-	int version = 0;
-	err = MapLoadCampaignJSON(filename, c, &version);
-	if (err != 0)
-	{
-		goto bail;
-	}
+	ARCHIVE_HEADER,
+	ARCHIVE_SOUNDS,
+	ARCHIVE_PICTURES,
+	ARCHIVE_CLASSES,
+	ARCHIVE_OBJECTS,
+	ARCHIVE_MISSION_LIST,
+	ARCHIVE_MISSIONS,
+	ARCHIVE_CHARACTERS,
+	ARCHIVE_COMPLETE,
+	ARCHIVE_FAILED
+} MapArchiveLoadPhase;
 
-	// Load any custom data
-	LoadArchiveSounds(&gSoundDevice, filename, "sounds");
+struct MapArchiveLoadTask
+{
+	MapArchiveLoadPhase Phase;
+	CampaignSetting *Campaign;
+	char Path[CDOGS_PATH_MAX];
+	int Version;
+	int MissionIndex;
+	json_t *Missions;
+	json_t *NextMission;
+	bool HasCustomAmmo;
+	bool HasCustomGuns;
+};
 
-	LoadArchivePics(&gPicManager, gCharSpriteClasses.customClasses, filename);
+bool MapArchiveIsPath(const char *filename)
+{
+	const char *extension = StrGetFileExt(filename);
+	return strcmp(extension, "cdogscpn") == 0 || strcmp(extension, "CDOGSCPN") == 0;
+}
 
+MapArchiveLoadTask *MapArchiveLoadStart(const char *filename, CampaignSetting *c)
+{
+	MapArchiveLoadTask *task;
+	CCALLOC(task, sizeof *task);
+	task->Campaign = c;
+	snprintf(task->Path, sizeof task->Path, "%s", filename);
+	return task;
+}
+
+static void LoadArchiveClasses(MapArchiveLoadTask *task)
+{
+	const char *filename = task->Path;
+	json_t *root;
 	root = ReadArchiveJSON(filename, "particles.json");
 	if (root != NULL)
 	{
 		ParticleClassesLoadJSON(&gParticleClasses.CustomClasses, root);
+		json_free_value(&root);
 	}
 
 	root = ReadArchiveJSON(filename, "character_classes.json");
 	if (root != NULL)
 	{
 		CharacterClassesLoadJSON(&gCharacterClasses.CustomClasses, root);
+		json_free_value(&root);
 	}
 
 	root = ReadArchiveJSON(filename, "bullets.json");
 	if (root != NULL)
 	{
-		BulletLoadJSON(&gBulletClasses, &gBulletClasses.CustomClasses, root);
+		BulletLoadJSON(&gBulletClasses, &gBulletClasses.CustomClasses, &root);
+		json_free_value(&root);
 	}
 
-	bool hasCustomAmmo = false;
 	root = ReadArchiveJSON(filename, "ammo.json");
 	if (root != NULL)
 	{
 		AmmoLoadJSON(&gAmmo.CustomAmmo, root);
 		json_free_value(&root);
-		hasCustomAmmo = true;
+		task->HasCustomAmmo = true;
 	}
 
-	bool hasCustomGuns = false;
 	root = ReadArchiveJSON(filename, "guns.json");
 	if (root != NULL)
 	{
 		WeaponClassesLoadJSON(
 			&gWeaponClasses, &gWeaponClasses.CustomGuns, root);
 		json_free_value(&root);
-		hasCustomGuns = true;
+		task->HasCustomGuns = true;
 	}
 
 	BulletLoadWeapons(&gBulletClasses);
 
+}
+
+static void LoadArchiveObjects(const MapArchiveLoadTask *task)
+{
+	const char *filename = task->Path;
+	json_t *root;
 	root = ReadArchiveJSON(filename, "pickups.json");
 	if (root != NULL)
 	{
 		PickupClassesLoadJSON(&gPickupClasses.CustomClasses, root);
+		json_free_value(&root);
 	}
-	if (hasCustomAmmo)
+	if (task->HasCustomAmmo)
 	{
 		PickupClassesLoadAmmo(
 			&gPickupClasses.CustomClasses, &gAmmo.CustomAmmo);
 	}
-	if (hasCustomGuns)
+	if (task->HasCustomGuns)
 	{
 		PickupClassesLoadGuns(
 			&gPickupClasses.CustomClasses, &gWeaponClasses.CustomGuns);
@@ -164,38 +234,114 @@ int MapNewLoadArchive(const char *filename, CampaignSetting *c)
 	if (root != NULL)
 	{
 		MapObjectsLoadJSON(&gMapObjects.CustomClasses, root);
+		json_free_value(&root);
 	}
 	MapObjectsLoadAmmoAndGunSpawners(
 		&gMapObjects, &gAmmo, &gWeaponClasses, true);
 
-	root = ReadArchiveJSON(filename, "missions.json");
-	if (root == NULL)
-	{
-		err = -1;
-		goto bail;
-	}
-	LoadMissions(
-		&c->Missions, json_find_first_label(root, "Missions")->child, version);
-	json_free_value(&root);
+}
 
-	// Note: some campaigns don't have characters (e.g. dogfights)
-	root = ReadArchiveJSON(filename, "characters.json");
-	if (root != NULL)
+LoadStepResult MapArchiveLoadStep(MapArchiveLoadTask *task)
+{
+	const char *filename = task->Path;
+	CampaignSetting *c = task->Campaign;
+	switch (task->Phase)
 	{
-		CharacterLoadJSON(
-			&c->characters, &gPlayerTemplates.CustomClasses, root, version);
+	case ARCHIVE_HEADER:
+		LOG(LM_MAP, LL_DEBUG, "Loading archive map %s", filename);
+		task->Phase = MapLoadCampaignJSON(filename, c, &task->Version) == 0 ?
+			ARCHIVE_SOUNDS : ARCHIVE_FAILED;
+		break;
+	case ARCHIVE_SOUNDS:
+		LoadArchiveSounds(&gSoundDevice, filename, "sounds");
+		task->Phase = ARCHIVE_PICTURES;
+		break;
+	case ARCHIVE_PICTURES:
+		LoadArchivePics(&gPicManager, gCharSpriteClasses.customClasses, filename);
+		task->Phase = ARCHIVE_CLASSES;
+		break;
+	case ARCHIVE_CLASSES:
+		LoadArchiveClasses(task);
+		task->Phase = ARCHIVE_OBJECTS;
+		break;
+	case ARCHIVE_OBJECTS:
+		LoadArchiveObjects(task);
+		task->Phase = ARCHIVE_MISSION_LIST;
+		break;
+	case ARCHIVE_MISSION_LIST:
+	{
+		task->Missions = ReadArchiveJSON(filename, archiveMissions);
+		json_t *label = task->Missions ?
+			json_find_first_label(task->Missions, "Missions") : NULL;
+		if (!label || !label->child)
+		{
+			task->Phase = ARCHIVE_FAILED;
+			break;
+		}
+		task->NextMission = label->child->child;
+		task->Phase = ARCHIVE_MISSIONS;
+		break;
 	}
+	case ARCHIVE_MISSIONS:
+		if (task->NextMission)
+		{
+			MapLoadMissionJSON(
+				&c->Missions, task->NextMission, task->Version, task->MissionIndex++);
+			task->NextMission = task->NextMission->next;
+			break;
+		}
+		json_free_value(&task->Missions);
+		task->Phase = ARCHIVE_CHARACTERS;
+		break;
+	case ARCHIVE_CHARACTERS:
+	{
+		json_t *root = ReadArchiveJSON(filename, "characters.json");
+		if (root)
+		{
+			CharacterLoadJSON(
+				&c->characters, &gPlayerTemplates.CustomClasses, root, task->Version);
+			json_free_value(&root);
+		}
+		task->Phase = ARCHIVE_COMPLETE;
+		break;
+	}
+	case ARCHIVE_COMPLETE:
+		return LOAD_STEP_READY;
+	case ARCHIVE_FAILED:
+		return LOAD_STEP_FAILED;
+	}
+	return LOAD_STEP_PENDING;
+}
 
-bail:
-	json_free_value(&root);
-	return err;
+void MapArchiveLoadEnd(MapArchiveLoadTask *task)
+{
+	if (task)
+	{
+		json_free_value(&task->Missions);
+		CFREE(task);
+	}
+}
+
+int MapNewLoadArchive(const char *filename, CampaignSetting *c)
+{
+	MapArchiveLoadTask *task = MapArchiveLoadStart(filename, c);
+	LoadStepResult result;
+	do
+	{
+		result = MapArchiveLoadStep(task);
+	} while (result == LOAD_STEP_PENDING);
+	MapArchiveLoadEnd(task);
+	return result == LOAD_STEP_READY ? 0 : -1;
 }
 
 static json_t *ReadArchiveJSON(const char *archive, const char *filename)
 {
 	json_t *root = NULL;
 	char path[CDOGS_PATH_MAX];
-	sprintf(path, "%s/%s", archive, filename);
+	if (!ArchivePath(path, sizeof path, archive, filename))
+	{
+		return NULL;
+	}
 	char *buf = ReadFileIntoBuf(path, "rb");
 	if (buf == NULL)
 		goto bail;

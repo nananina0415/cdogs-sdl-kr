@@ -33,6 +33,27 @@
 #include "game_events.h"
 #include "gamedata.h"
 #include "handle_game_events.h"
+#include "log.h"
+
+static struct vec2 FindPlayerTile(
+	const Map *map, const struct vec2 nearPos, const bool allowAllTiles,
+	const bool requireClearPath)
+{
+	struct vec2 best = svec2_zero();
+	float distance = INFINITY;
+	RECT_FOREACH(Rect2iNew(svec2i_zero(), map->Size))
+	const struct vec2 pos = Vec2CenterOfTile(_v);
+	const float nextDistance = CHEBYSHEV_DISTANCE(pos.x, pos.y, nearPos.x, nearPos.y);
+	if (nextDistance < distance && TileCanWalk(MapGetTile(map, _v)) &&
+		MapIsPosOKForPlayer(map, pos, allowAllTiles) &&
+		(!requireClearPath || AIHasClearPath(nearPos, pos, true)))
+	{
+		best = pos;
+		distance = nextDistance;
+	}
+	RECT_FOREACH_END()
+	return best;
+}
 
 static struct vec2 PlacePlayerSimple(const Map *map)
 {
@@ -42,7 +63,7 @@ static struct vec2 PlacePlayerSimple(const Map *map)
 
 	struct vec2 pos = svec2_zero();
 	bool ok = false;
-	for (int j = 0; j < 10000 && !ok; j++)
+	for (int j = 0; j < 128 && !ok; j++)
 	{
 		pos = MapGetRandomPos(map);
 		ok = MapIsPosOKForPlayer(map, pos, false);
@@ -64,7 +85,7 @@ static struct vec2 PlacePlayerSimple(const Map *map)
 			}
 		}
 	}
-	return pos;
+	return ok ? pos : FindPlayerTile(map, pos, false, false);
 }
 
 static struct vec2 PlaceActorNear(
@@ -88,30 +109,51 @@ static struct vec2 PlaceActorNear(
 	float dy = 0;
 	struct vec2 pos;
 	TRY_LOCATION();
-	const float inc = 1;
-	for (float radius = 12;; radius += 12)
+	const int radiusStep = 12;
+	// 가까운 위치는 픽셀 단위로 검사하고, 그 밖은 타일 중심을 검사한다.
+	for (int radius = radiusStep; radius <= 2 * MAX(TILE_WIDTH, TILE_HEIGHT);
+		radius += radiusStep)
 	{
 		// Going from right to below
-		for (dx = radius, dy = 0; dy < radius; dx -= inc, dy += inc)
+		for (dx = radius, dy = 0; dy < radius; dx--, dy++)
 		{
 			TRY_LOCATION();
 		}
 		// below to left
-		for (dx = 0, dy = radius; dy > 0; dx -= inc, dy -= inc)
+		for (dx = 0, dy = radius; dy > 0; dx--, dy--)
 		{
 			TRY_LOCATION();
 		}
 		// left to above
-		for (dx = -radius, dy = 0; dx < 0; dx += inc, dy -= inc)
+		for (dx = -radius, dy = 0; dx < 0; dx++, dy--)
 		{
 			TRY_LOCATION();
 		}
 		// above to right
-		for (dx = 0, dy = -radius; dy < 0; dx += inc, dy += inc)
+		for (dx = 0, dy = -radius; dy < 0; dx++, dy++)
 		{
 			TRY_LOCATION();
 		}
 	}
+#undef TRY_LOCATION
+	return FindPlayerTile(map, nearPos, allowAllTiles, false);
+}
+
+static struct vec2 FindClearActorTile(
+	const Map *map, const PlacementAccessFlags access)
+{
+	RECT_FOREACH(Rect2iNew(svec2i_zero(), map->Size))
+	if (!TileCanWalk(MapGetTile(map, _v))) continue;
+	const struct vec2 pos = Vec2CenterOfTile(_v);
+	const bool locked = MapPosIsInLockedRoom(map, pos);
+	if ((access == PLACEMENT_ACCESS_LOCKED && !locked) ||
+		(access == PLACEMENT_ACCESS_NOT_LOCKED && locked))
+	{
+		continue;
+	}
+	if (MapIsTileAreaClear(map, pos, svec2i(ACTOR_W, ACTOR_H))) return pos;
+	RECT_FOREACH_END()
+	return svec2_zero();
 }
 
 static bool TryPlaceOneAwayFromPlayers(
@@ -127,18 +169,22 @@ struct vec2 PlaceAwayFromPlayers(
 
 	// Keep trying, but this time try spawning anywhere,
 	// even close to player
-	for (int i = 0; i < 10000 || !giveUp; i++)
+	for (int i = 0; i < 100; i++)
 	{
 		const struct vec2 pos = MapGetRandomPos(map);
-		if (MapIsTileAreaClear(map, pos, svec2i(ACTOR_W, ACTOR_H)))
+		const bool locked = MapPosIsInLockedRoom(map, pos);
+		if ((paFlags != PLACEMENT_ACCESS_LOCKED || !MapHasLockedRooms(map) || locked) &&
+			(paFlags != PLACEMENT_ACCESS_NOT_LOCKED || !locked) &&
+			MapIsTileAreaClear(map, pos, svec2i(ACTOR_W, ACTOR_H)))
 		{
 			return pos;
 		}
 	}
 
-	// Uh oh
-	// TODO: scan map for a safe position, to use as default
-	return svec2(TILE_WIDTH * 3 / 2, TILE_HEIGHT * 3 / 2);
+	if (giveUp) return svec2_zero();
+	const struct vec2 pos = FindClearActorTile(map, paFlags);
+	return svec2_is_zero(pos) && paFlags == PLACEMENT_ACCESS_LOCKED ?
+		FindClearActorTile(map, PLACEMENT_ACCESS_NOT_LOCKED) : pos;
 }
 static bool TryPlaceOneAwayFromPlayers(
 	const Map *map, const struct vec2 pos, void *data)
@@ -161,44 +207,56 @@ static bool TryPlaceOneAwayFromPlayers(
 
 struct vec2 PlacePrisoner(const Map *map)
 {
-	struct vec2 pos;
-	do
-	{
-		do
-		{
-			pos = MapGetRandomPos(map);
-		} while (!MapPosIsInLockedRoom(map, pos));
-	} while (!MapIsTileAreaClear(map, pos, svec2i(ACTOR_W, ACTOR_H)));
-	return pos;
+	return PlaceAwayFromPlayers(map, false, PLACEMENT_ACCESS_LOCKED);
 }
 
-struct vec2 PlacePlayer(
-	const Map *map, const PlayerData *p, const struct vec2 firstPos,
-	const bool pumpEvents)
+static struct vec2 FindPlayerSpawn(
+	const Map *map, const PlayerData *player, const struct vec2 firstPos)
 {
-	struct vec2 pos;
 	if (IsPVP(gCampaign.Entry.Mode))
 	{
-		// In a PVP mode, always place players apart
-		pos = PlaceAwayFromPlayers(map, false, PLACEMENT_ACCESS_ANY);
+		const struct vec2 pos = PlaceAwayFromPlayers(map, false, PLACEMENT_ACCESS_ANY);
+		const PlayerData *human = IsPlayerHuman(player) ? NULL :
+			GetFirstPlayer(true, true, true);
+		if (human && IsPlayerAlive(human))
+		{
+			const TActor *actor = ActorGetByUID(human->ActorUID);
+			if (svec2_is_zero(pos) || !AIHasPath(actor->Pos, pos, true))
+			{
+				// 봇이 플레이어와 왕래할 수 있는 위치에서 대전을 시작한다.
+				const struct vec2 reachable = FindPlayerTile(map, actor->Pos, true, true);
+				if (!svec2_is_zero(reachable))
+				{
+					return reachable;
+				}
+			}
+		}
+		return pos;
 	}
-	else if (
+	if (
 		ConfigGetEnum(&gConfig, "Interface.Splitscreen") ==
 			SPLITSCREEN_NEVER &&
 		!svec2_is_zero(firstPos))
 	{
 		// If never split screen, try to place players near the first player
-		pos = PlaceActorNear(map, firstPos, true);
+		return PlaceActorNear(map, firstPos, true);
 	}
-	else if (!svec2i_is_zero(map->start))
+	if (!svec2i_is_zero(map->start))
 	{
 		// place players near the start point
 		const struct vec2 startPoint = Vec2CenterOfTile(map->start);
-		pos = PlaceActorNear(map, startPoint, true);
+		return PlaceActorNear(map, startPoint, true);
 	}
-	else
+	return PlacePlayerSimple(map);
+}
+
+static struct vec2 QueuePlayerSpawn(
+	const PlayerData *p, const struct vec2 pos, const bool pumpEvents)
+{
+	if (svec2_is_zero(pos))
 	{
-		pos = PlacePlayerSimple(map);
+		LOG(LM_MAP, LL_WARN, "No valid spawn for player %d", p->UID);
+		return pos;
 	}
 	GameEvent e = GameEventNewActorAdd(pos, &p->Char, p);
 	e.u.ActorAdd.Direction = DIRECTION_DOWN;
@@ -213,4 +271,28 @@ struct vec2 PlacePlayer(
 	}
 
 	return NetToVec2(e.u.ActorAdd.Pos);
+}
+
+struct vec2 PlacePlayer(
+	const Map *map, const PlayerData *p, const struct vec2 firstPos,
+	const bool pumpEvents)
+{
+	return QueuePlayerSpawn(p, FindPlayerSpawn(map, p, firstPos), pumpEvents);
+}
+
+bool RespawnPlayer(const Map *map, const PlayerData *p, const struct vec2 deathPos)
+{
+	const TActor *closest = AIGetClosestPlayer(deathPos);
+	struct vec2 pos = FindPlayerSpawn(map, p, closest ? closest->Pos : svec2_zero());
+	if (svec2_is_zero(pos))
+		pos = PlaceActorNear(map, deathPos, true);
+	return !svec2_is_zero(QueuePlayerSpawn(p, pos, false));
+}
+
+void PlayerExhaustSpawnLives(const PlayerData *p)
+{
+	GameEvent e = GameEventNew(GAME_EVENT_PLAYER_DATA);
+	e.u.PlayerData = NMakePlayerData(p);
+	e.u.PlayerData.Lives = 0;
+	GameEventsEnqueue(&gGameEvents, e);
 }

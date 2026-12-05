@@ -16,14 +16,12 @@ typedef struct
 typedef struct
 {
 	uint32_t off;
-	uint16_t len;
+	uint32_t len;
 } CWVSwapSound;
 
 typedef struct
 {
 	CWVSwapHead head;
-	uint32_t *chunkOffset;
-	uint16_t *chunkLength;
 	char *data;
 	size_t dataLen;
 	CWVSwapSound *sounds;

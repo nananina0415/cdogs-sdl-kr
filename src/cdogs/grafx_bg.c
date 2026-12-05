@@ -121,9 +121,12 @@ void GrafxMakeBackground(
 {
 	CampaignAndMissionSetup(co, mo);
 	GameEventsInit(&gGameEvents);
-	MapBuild(map, mo->missionData, true, mo->index, GAME_MODE_NORMAL, &co->Setting.characters);
-	InitializeBadGuys();
-	CreateEnemies();
+	if (MapBuild(
+			map, mo->missionData, true, mo->index, GAME_MODE_NORMAL,
+			&co->Setting.characters) && InitializeBadGuys())
+	{
+		CreateEnemies();
+	}
 	MapMarkAllAsVisited(map);
 	if (isEditor)
 	{

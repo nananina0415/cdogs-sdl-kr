@@ -123,7 +123,7 @@ static Joystick *GetJoystick(const SDL_JoystickID id)
 bool JoyIsDown(const SDL_JoystickID id, const int cmd)
 {
 	const Joystick *j = GetJoystick(id);
-	return !!(j->currentCmd & ~j->lockedCmd & cmd);
+	return j && (j->currentCmd & ~j->lockedCmd & cmd);
 }
 
 bool JoyIsPressed(const SDL_JoystickID id, const int cmd)
@@ -135,7 +135,7 @@ int JoyGetPressed(const SDL_JoystickID id)
 {
 	const Joystick *j = GetJoystick(id);
 	// Pressed is current and not previous, so take bitwise complement
-	return j->currentCmd & ~j->previousCmd;
+	return j ? j->currentCmd & ~j->previousCmd : 0;
 }
 
 void JoyPrePoll(CArray *joys)

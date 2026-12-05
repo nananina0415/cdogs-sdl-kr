@@ -37,91 +37,122 @@
 #define CARMACK_NEARTAG 0xA7
 #define CARMACK_FARTAG 0xA8
 
-static WORD ReadLittleShort(const BYTE *const ptr)
+static uint16_t ReadLittleShort(const unsigned char *ptr)
 {
-	return (WORD)((BYTE)*ptr) | ((WORD)(BYTE)(*(ptr + 1)) << 8);
-}
-static inline void WriteLittleShort(BYTE *const ptr, WORD value)
-{
-	ptr[0] = value & 0xFF;
-	ptr[1] = (value >> 8) & 0xFF;
+	return (uint16_t)(ptr[0] | (ptr[1] << 8));
 }
 
 // http://www.shikadi.net/moddingwiki/Carmack_compression
-void ExpandCarmack(const unsigned char *in, unsigned char *out)
+bool ExpandCarmack(
+	const unsigned char *in, const size_t inSize, unsigned char *out, const size_t outSize)
 {
-	const unsigned char *const end = out + ReadLittleShort((const BYTE *)in);
-	const unsigned char *const start = out;
-	in += 2;
-
-	const unsigned char *copy;
-	BYTE length;
-	while (out < end)
+	if (inSize < 2 || outSize < 2 || outSize % 2 != 0 || ReadLittleShort(in) != outSize)
 	{
-		length = *in++;
-		if (length == 0 && (*in == CARMACK_NEARTAG || *in == CARMACK_FARTAG))
+		return false;
+	}
+	size_t read = 2;
+	size_t written = 0;
+	while (written < outSize)
+	{
+		if (inSize - read < 2)
 		{
-			*out++ = in[1];
-			*out++ = in[0];
-			in += 2;
+			return false;
+		}
+		const unsigned char length = in[read++];
+		const unsigned char tag = in[read++];
+		if (tag != CARMACK_NEARTAG && tag != CARMACK_FARTAG)
+		{
+			out[written++] = length;
+			out[written++] = tag;
 			continue;
 		}
-		else if (*in == CARMACK_NEARTAG)
+		if (length == 0)
 		{
-			copy = out - (in[1] * 2);
-			in += 2;
+			if (read == inSize)
+			{
+				return false;
+			}
+			out[written++] = in[read++];
+			out[written++] = tag;
+			continue;
 		}
-		else if (*in == CARMACK_FARTAG)
+		const size_t indexSize = tag == CARMACK_NEARTAG ? 1 : 2;
+		if (inSize - read < indexSize || (size_t)length * 2 > outSize - written)
 		{
-			copy = start + (ReadLittleShort((const BYTE *)(in + 1)) * 2);
-			in += 3;
+			return false;
+		}
+		size_t source;
+		if (tag == CARMACK_NEARTAG)
+		{
+			const size_t distance = (size_t)in[read] * 2;
+			if (distance == 0 || distance > written)
+			{
+				return false;
+			}
+			source = written - distance;
 		}
 		else
 		{
-			*out++ = length;
-			*out++ = *in++;
-			continue;
+			source = (size_t)ReadLittleShort(in + read) * 2;
+			if (source >= written)
+			{
+				return false;
+			}
 		}
-		if (out + (length * 2) > end)
-			break;
-		while (length-- > 0)
+		read += indexSize;
+		for (size_t i = 0; i < (size_t)length * 2; i++)
 		{
-			*out++ = *copy++;
-			*out++ = *copy++;
+			out[written++] = out[source++];
 		}
 	}
+	return true;
 }
 
 // https://moddingwiki.shikadi.net/wiki/Id_Software_RLEW_compression
-void ExpandRLEW(
-	const unsigned char *in, unsigned char *out, const WORD rlewTag,
+bool ExpandRLEW(
+	const unsigned char *in, size_t inSize, uint16_t *out,
+	const size_t outSize, const uint16_t rlewTag,
 	const bool hasFinalLength)
 {
-	DWORD length = 64 * 64 * 2; // width*height*<bytes in 16bit>
 	if (hasFinalLength)
 	{
-		length = ReadLittleShort((const BYTE *)in);
+		if (inSize < 2 || ReadLittleShort(in) != outSize * sizeof *out)
+		{
+			return false;
+		}
 		in += 2;
+		inSize -= 2;
 	}
-	const unsigned char *const end = out + length;
-
-	while (out < end)
+	size_t written = 0;
+	size_t read = 0;
+	while (written < outSize)
 	{
-		if (ReadLittleShort((const BYTE *)in) != rlewTag)
+		if (inSize - read < 2)
 		{
-			*out++ = *in++;
-			*out++ = *in++;
+			return false;
 		}
-		else
+		const uint16_t value = ReadLittleShort(in + read);
+		read += 2;
+		if (value != rlewTag)
 		{
-			WORD count = ReadLittleShort((const BYTE *)(in + 2));
-			WORD input = ReadLittleShort((const BYTE *)(in + 4));
-			in += 6;
-			for (int i = 0; i < count; i++)
-			{
-				WriteLittleShort((BYTE *)out, input);
-				out += 2;
-			}
+			out[written++] = value;
+			continue;
+		}
+		if (inSize - read < 4)
+		{
+			return false;
+		}
+		const uint16_t count = ReadLittleShort(in + read);
+		const uint16_t fill = ReadLittleShort(in + read + 2);
+		read += 4;
+		if (count > outSize - written)
+		{
+			return false;
+		}
+		for (uint16_t i = 0; i < count; i++)
+		{
+			out[written++] = fill;
 		}
 	}
+	return true;
 }

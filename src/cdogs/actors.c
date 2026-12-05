@@ -2105,22 +2105,19 @@ bool ActorTrySwitchWeapon(const TActor *a)
 {
 	// Find the next weapon to switch to
 	const int startIndex = ActorGetNumGuns(a) > 0 ? a->gunIndex : MAX_GUNS;
-	int weaponIndex = startIndex;
-	do
+	for (int offset = 1; offset < MAX_WEAPONS; offset++)
 	{
-		weaponIndex = (weaponIndex + 1) % MAX_WEAPONS;
-	} while (!ActorCanSwitchToWeapon(a, weaponIndex));
-	if (weaponIndex == startIndex)
-	{
-		// No other weapon to switch to
-		return false;
+		const int weaponIndex = (startIndex + offset) % MAX_WEAPONS;
+		if (ActorCanSwitchToWeapon(a, weaponIndex))
+		{
+			GameEvent e = GameEventNew(GAME_EVENT_ACTOR_SWITCH_GUN);
+			e.u.ActorSwitchGun.UID = a->uid;
+			e.u.ActorSwitchGun.GunIdx = weaponIndex;
+			GameEventsEnqueue(&gGameEvents, e);
+			return true;
+		}
 	}
-
-	GameEvent e = GameEventNew(GAME_EVENT_ACTOR_SWITCH_GUN);
-	e.u.ActorSwitchGun.UID = a->uid;
-	e.u.ActorSwitchGun.GunIdx = weaponIndex;
-	GameEventsEnqueue(&gGameEvents, e);
-	return true;
+	return false;
 }
 void ActorSwitchGun(const NActorSwitchGun sg)
 {

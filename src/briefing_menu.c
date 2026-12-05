@@ -34,7 +34,7 @@ menu_t *MenuCreateBriefing(const char *name, MissionBriefingMenuData *data,
 
 static int BriefingMenuInput(int cmd, void *data) {
   (void)data;
-  if (cmd == CMD_BUTTON1 || cmd == CMD_BUTTON2) {
+  if (Button1(cmd) || Button2(cmd)) {
     return 1;
   }
   return 0;

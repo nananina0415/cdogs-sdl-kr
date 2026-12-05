@@ -1717,7 +1717,10 @@ static FM_OPL *OPLCreate(const UINT8 type, int clock, int rate)
 	ptr = (char *) malloc(state_size);
 
 	if (ptr==NULL)
+	{
+		OPL_UnLockTable();
 		return NULL;
+	}
 
 	/* clear */
 	memset(ptr,0,state_size);
@@ -1823,18 +1826,16 @@ int YM3812Init(int num, int clock, int rate)
 	if (YM3812NumChips)
 		return -1;	/* duplicate init. */
 
-	YM3812NumChips = num;
-
-	for (i = 0;i < YM3812NumChips; i++)
+	for (i = 0; i < num; i++)
 	{
 		/* emulator create */
 		OPL_YM3812[i] = OPLCreate(OPL_TYPE_YM3812,clock,rate);
 		if(OPL_YM3812[i] == NULL)
 		{
-			/* it's really bad - we run out of memeory */
-			YM3812NumChips = 0;
+			YM3812Shutdown();
 			return -1;
 		}
+		YM3812NumChips++;
 		/* reset */
 		YM3812ResetChip(i);
 	}

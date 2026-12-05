@@ -28,6 +28,7 @@
 #pragma once
 
 #include "campaigns.h"
+#include "load_step.h"
 
 void MapWolfInit(void);
 void MapWolfTerminate(void);
@@ -36,6 +37,12 @@ void MapWolfTerminate(void);
 int MapWolfScan(
 	const char *filename, const int spearMission, char **title,
 	int *numMissions);
+typedef struct MapWolfLoadTask MapWolfLoadTask;
+int MapWolfPath(const char *path, char *directory);
+MapWolfLoadTask *MapWolfLoadStart(
+	const char *directory, int spearMission, CampaignSetting *campaign);
+LoadStepResult MapWolfLoadStep(MapWolfLoadTask *task);
+void MapWolfLoadEnd(MapWolfLoadTask *task);
 int MapWolfLoad(
 	const char *filename, const int spearMission, CampaignSetting *c);
 

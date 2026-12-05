@@ -421,9 +421,11 @@ static bool TryCompleteNearbyObjective(
 			break;
 		case AI_OBJECTIVE_TYPE_KILL: {
 			const TActor *target = ActorGetByUID(objState->u.UID);
-			hasNoUpdates = target->health > 0;
-			// Update target position
-			objState->Goal = target->thing.Pos;
+			hasNoUpdates = target && target->isInUse && target->health > 0;
+			if (hasNoUpdates)
+			{
+				objState->Goal = target->thing.Pos;
+			}
 		}
 		break;
 		case AI_OBJECTIVE_TYPE_PICKUP: {
@@ -504,9 +506,11 @@ static bool TryCompleteNearbyObjective(
 		}
 		objState->Goal = c->Pos;
 		*cmdOut = GotoObjective(actor, c->Distance2);
+		CArrayTerminate(&objectives);
 		return true;
 	}
 	CA_FOREACH_END()
+	CArrayTerminate(&objectives);
 	return false;
 }
 static bool ShouldPickupGun(
@@ -580,21 +584,22 @@ static void FindObjectivesSortedByDistance(
 {
 	CArrayInit(objectives, sizeof(ClosestObjective));
 
-	// If PVP, find the closest enemy and go to them
+	// 도달 가능한 상대를 고를 수 있도록 살아 있는 참가자를 모두 후보에 넣는다.
 	if (IsPVP(gCampaign.Entry.Mode))
 	{
-		const TActor *closestEnemy = AIGetClosestVisibleEnemy(actor, true);
-		if (closestEnemy != NULL)
+		CA_FOREACH(const PlayerData, player, gPlayerDatas)
+		const TActor *target = ActorGetByUID(player->ActorUID);
+		if (!target || target == actor || !target->isInUse || target->health <= 0)
 		{
-			ClosestObjective co;
-			memset(&co, 0, sizeof co);
-			co.Pos = closestEnemy->thing.Pos;
-			co.IsDestructible = false;
-			co.Type = AI_OBJECTIVE_TYPE_KILL;
-			co.Distance2 = svec2_distance_squared(actor->Pos, co.Pos);
-			co.u.UID = closestEnemy->uid;
-			CArrayPushBack(objectives, &co);
+			continue;
 		}
+		const ClosestObjective co = {
+			.Pos = target->thing.Pos,
+			.Type = AI_OBJECTIVE_TYPE_KILL,
+			.Distance2 = svec2_distance_squared(actor->Pos, target->thing.Pos),
+			.u.UID = target->uid};
+		CArrayPushBack(objectives, &co);
+		CA_FOREACH_END()
 	}
 
 	// Look for pickups

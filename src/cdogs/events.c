@@ -66,6 +66,29 @@ void EventReset(EventHandlers *handlers)
 	MouseReset(&handlers->mouse);
 }
 
+void EventAssignLocalInput(EventHandlers *handlers)
+{
+	if (handlers->LocalInput != LOCAL_INPUT_AUTOMATIC)
+	{
+		return;
+	}
+	const Joystick *first = handlers->joysticks.size ?
+		CArrayGet(&handlers->joysticks, 0) : NULL;
+	bool changed = false;
+	CA_FOREACH(PlayerData, p, gPlayerDatas)
+	if (p->IsLocal && p->inputDevice != INPUT_DEVICE_AI)
+	{
+		changed |= PlayerTrySetInputDevice(
+			p, first ? INPUT_DEVICE_JOYSTICK : INPUT_DEVICE_KEYBOARD,
+			first ? first->id : 0);
+	}
+	CA_FOREACH_END()
+	if (changed)
+	{
+		JoyLock(&handlers->joysticks);
+	}
+}
+
 void EventPoll(
 	EventHandlers *handlers, const Uint32 ticks, int (*onEvent)(SDL_Event *))
 {
@@ -112,7 +135,7 @@ void EventPoll(
 #ifndef CDOGS_PLATFORM_INPUT
 		case SDL_CONTROLLERDEVICEADDED: {
 			const SDL_JoystickID jid = JoyAdded(e.cdevice.which);
-			if (jid == -1)
+			if (jid == -1 || handlers->LocalInput == LOCAL_INPUT_AUTOMATIC)
 			{
 				break;
 			}
@@ -135,7 +158,8 @@ void EventPoll(
 			// If there was a player using this joystick,
 			// set their input device to nothing
 			CA_FOREACH(PlayerData, p, gPlayerDatas)
-			if (p->inputDevice == INPUT_DEVICE_JOYSTICK &&
+			if (handlers->LocalInput == LOCAL_INPUT_JOIN &&
+				p->inputDevice == INPUT_DEVICE_JOYSTICK &&
 				p->deviceIndex == e.cdevice.which)
 			{
 				PlayerTrySetInputDevice(p, INPUT_DEVICE_UNSET, 0);
@@ -244,6 +268,7 @@ void EventPoll(
 			onEvent(&e);
 		}
 	}
+	EventAssignLocalInput(handlers);
 	KeyPostPoll(&handlers->keyboard, ticks);
 	MousePostPoll(&handlers->mouse, ticks);
 

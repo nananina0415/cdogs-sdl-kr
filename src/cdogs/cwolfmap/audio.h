@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include <SDL_audio.h>
+#include <SDL_rwops.h>
 
 #include "common.h"
 
@@ -28,9 +29,8 @@ int CWAudioGetAdlibSound(
 	const CWAudio *audio, const int i, char **data, size_t *len);
 int CWAudioGetMusicRaw(
 	const CWAudio *audio, const int i, const char **data, size_t *len);
-int CWAudioGetMusic(
-	CWAudio *audio, const CWMapType type, const int idx, char **data,
-	size_t *len);
+int CWAudioGetWadMusic(CWAudio *audio, int idx, char **data, size_t *len);
+SDL_RWops *CWAudioOpenAdlibMusic(const CWAudio *audio, int idx);
 
 typedef enum
 {

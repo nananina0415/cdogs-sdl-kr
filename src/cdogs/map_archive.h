@@ -28,10 +28,17 @@
 #pragma once
 
 #include "campaigns.h"
+#include "load_step.h"
 
 #define MAP_VERSION 16
 
 int MapNewScanArchive(const char *filename, char **title, int *numMissions);
 int MapLoadCampaignJSON(const char *filename, CampaignSetting *c, int *version);
+typedef struct MapArchiveLoadTask MapArchiveLoadTask;
+bool MapArchiveIsPath(const char *filename);
+int MapArchiveProbe(const char *directory, char **title, int *numMissions);
+MapArchiveLoadTask *MapArchiveLoadStart(const char *filename, CampaignSetting *c);
+LoadStepResult MapArchiveLoadStep(MapArchiveLoadTask *task);
+void MapArchiveLoadEnd(MapArchiveLoadTask *task);
 int MapNewLoadArchive(const char *filename, CampaignSetting *c);
 int MapArchiveSave(const char *filename, CampaignSetting *c);

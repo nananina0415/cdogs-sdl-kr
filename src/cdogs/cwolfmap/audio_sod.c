@@ -30,7 +30,7 @@ static const musicnames songs[] = {
 };
 int CWAudioSODGetLevelMusic(const int level)
 {
-	return songs[level];
+	return (size_t)level < sizeof songs / sizeof *songs ? (int)songs[level] : -1;
 }
 
 int CWAudioSODGetSong(const CWSongType song)

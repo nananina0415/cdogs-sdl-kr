@@ -204,22 +204,22 @@ static void SetupQuickPlayEnemy(
 static void SetupQuickPlayEnemies(
 	const int numEnemies, CharacterStore *store, const bool isBg)
 {
+	const size_t gunCount = gWeaponClasses.Guns.size;
+	if (gunCount == 0) return;
+	const bool explosives = ConfigGetBool(&gConfig, "QuickPlay.EnemiesWithExplosives");
 	for (int i = 0; i < numEnemies; i++)
 	{
-		const WeaponClass *wc;
-
-		for (;;)
+		const WeaponClass *weapon = NULL;
+		const WeaponClass *fallback = NULL;
+		const size_t start = (size_t)rand() % gunCount;
+		for (size_t j = 0; j < gunCount; j++)
 		{
-			wc = CArrayGet(
-				&gWeaponClasses.Guns, rand() % (int)gWeaponClasses.Guns.size);
-			if (!wc->IsRealGun)
+			const WeaponClass *wc = CArrayGet(&gWeaponClasses.Guns, (start + j) % gunCount);
+			if (!wc->IsRealGun || (!explosives && WeaponClassIsHighDPS(wc)))
 			{
 				continue;
 			}
-			// make at least one of each type of enemy:
-			// - Short range weapon
-			// - Long range weapon
-			// - High explosive weapon
+			if (fallback == NULL) fallback = wc;
 			if (i == 0 && !WeaponClassIsShortRange(wc))
 			{
 				continue;
@@ -228,22 +228,18 @@ static void SetupQuickPlayEnemies(
 			{
 				continue;
 			}
-			if (i == 2 &&
-				ConfigGetBool(&gConfig, "QuickPlay.EnemiesWithExplosives") &&
-				!WeaponClassIsHighDPS(wc))
+			if (i == 2 && explosives && !WeaponClassIsHighDPS(wc))
 			{
 				continue;
 			}
 
-			if (!ConfigGetBool(&gConfig, "QuickPlay.EnemiesWithExplosives") &&
-				WeaponClassIsHighDPS(wc))
-			{
-				continue;
-			}
+			weapon = wc;
 			break;
 		}
+		if (weapon == NULL) weapon = fallback;
+		if (weapon == NULL) break;
 		Character *ch = CharacterStoreAddOther(store);
-		SetupQuickPlayEnemy(ch, wc, isBg);
+		SetupQuickPlayEnemy(ch, weapon, isBg);
 	}
 }
 
@@ -299,12 +295,8 @@ static void AddMission(
 	{
 		m.Size = GenerateQuickPlayMapSize(missionSizes[idx]);
 	}
-	do
-	{
-		m.Type = (MapType)(rand() % MAPTYPE_COUNT);
-	}
-	// Can't randomly generate static maps
-	while (m.Type == MAPTYPE_STATIC);
+	static const MapType generators[] = {MAPTYPE_CLASSIC, MAPTYPE_CAVE, MAPTYPE_INTERIOR};
+	m.Type = generators[rand() % (sizeof generators / sizeof generators[0])];
 	switch (m.Type)
 	{
 	case MAPTYPE_CLASSIC:
@@ -366,7 +358,7 @@ static void AddMission(
 
 	int c = 0;
 
-	if (!isBg)
+	if (!isBg && cs->OtherChars.size > 0)
 	{
 		CArrayPushBack(&m.SpecialChars, &c);
 		Objective o;

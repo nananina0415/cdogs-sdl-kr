@@ -48,6 +48,8 @@
 */
 #include "map_build.h"
 
+#include <limits.h>
+
 #include "actors.h"
 #include "collision/collision.h"
 #include "door.h"
@@ -64,89 +66,336 @@
 #define EXIT_WIDTH 8
 #define EXIT_HEIGHT 8
 
-static void MapSetupTilesAndWalls(MapBuilder *mb);
-static void MapSetupDoors(MapBuilder *mb);
+typedef enum
+{
+	MAP_BUILD_LAYOUT,
+	MAP_BUILD_STATIC_CLASSES,
+	MAP_BUILD_STATIC_TILES,
+	MAP_BUILD_TILES,
+	MAP_BUILD_ALT_FLOOR,
+	MAP_BUILD_DOORS,
+	MAP_BUILD_EXIT,
+	MAP_BUILD_EXPLORE,
+	MAP_BUILD_STATIC_OBJECTS,
+	MAP_BUILD_RANDOM_OBJECTS,
+	MAP_BUILD_PICKUPS,
+	MAP_BUILD_OBJECTIVES,
+	MAP_BUILD_KEYS,
+	MAP_BUILD_COMPLETE
+} MapBuildPhase;
+
+struct MapBuildTask
+{
+	MapBuilder Builder;
+	MapBuildPhase Phase;
+	CArray StaticClasses;
+	CArray DoorsSetup;
+	MapInteriorTask *Interior;
+	bool LoadDynamic;
+	bool Ready;
+	int MissionIndex;
+	int Next;
+	size_t PlacementGroup;
+	int PlacementAttempt;
+	int ObjectiveAttempts;
+};
+
+static void MapSetupTile(MapBuilder *mb, struct vec2i pos);
+static bool MapTileIsNormalFloor(const MapBuilder *mb, struct vec2i pos);
+static void MapSetupDoor(MapBuilder *mb, CArray *doorsSetup, struct vec2i pos);
 static void MapAddDrains(MapBuilder *mb);
 static void MapGenerateRandomExitArea(Map *map, const int mission);
-void MapBuild(
-	Map *m, const Mission *mission, const bool loadDynamic,
-	const int missionIndex, const GameMode mode,
-	const CharacterStore *characters)
+static bool AddKeys(MapBuilder *mb);
+static LoadStepResult PlaceMapObjects(MapBuildTask *task, int count);
+static LoadStepResult PlaceMapPickups(MapBuildTask *task);
+static LoadStepResult PlaceMapObjectives(MapBuildTask *task);
+
+MapBuildTask *MapBuildStart(
+	Map *map, const Mission *mission, const bool loadDynamic,
+	const int missionIndex, const GameMode mode, const CharacterStore *characters)
 {
-	MapBuilder mb;
-	MapBuilderInit(&mb, m, mission, mode, characters);
-	MapInit(mb.Map, mb.mission->Size);
+	if (mission->Size.x <= 0 || mission->Size.y <= 0 ||
+		mission->Size.x > INT_MAX / mission->Size.y ||
+		mission->Size.x > INT_MAX / TILE_WIDTH ||
+		mission->Size.y > INT_MAX / TILE_HEIGHT)
+	{
+		LOG(LM_MAP, LL_ERROR, "Invalid mission map dimensions");
+		return NULL;
+	}
+	MapBuildTask *task;
+	CCALLOC(task, sizeof *task);
+	MapBuilderInit(&task->Builder, map, mission, mode, characters);
+	MapInit(map, mission->Size);
+	task->Ready = true;
+	task->LoadDynamic = loadDynamic;
+	task->MissionIndex = missionIndex;
+	return task;
+}
 
-	switch (mb.mission->Type)
+static LoadStepResult MapBuildLayout(MapBuildTask *task)
+{
+	MapBuilder *mb = &task->Builder;
+	switch (mb->mission->Type)
 	{
 	case MAPTYPE_CLASSIC:
-		MapClassicLoad(&mb);
+		MapClassicLoad(mb);
 		break;
 	case MAPTYPE_STATIC:
-		MapStaticLoad(&mb);
-		break;
+		MapStaticPrepare(mb, &task->StaticClasses);
+		task->Phase = MAP_BUILD_STATIC_CLASSES;
+		return LOAD_STEP_PENDING;
 	case MAPTYPE_CAVE:
-		MapCaveLoad(&mb);
+		MapCaveLoad(mb);
 		break;
 	case MAPTYPE_INTERIOR:
-		MapInteriorLoad(&mb, missionIndex);
-		break;
-	default:
-		CASSERT(false, "unknown map type");
-		break;
-	}
-	CArrayCopy(&mb.Map->access, &mb.access);
-
-	MapSetupTilesAndWalls(&mb);
-	MapSetupDoors(&mb);
-	MapPrintDebug(mb.Map);
-
-	// Set exit now since we have set up all the tiles
-	switch (mb.mission->Type)
-	{
-	case MAPTYPE_CLASSIC:
-		MapAddDrains(&mb);
-		if (HasExit(gCampaign.Entry.Mode) && mb.mission->u.Classic.ExitEnabled)
+		if (!task->Interior)
 		{
-			MapGenerateRandomExitArea(mb.Map, missionIndex);
-		}
-		break;
-	case MAPTYPE_STATIC:
-		break;
-	case MAPTYPE_CAVE:
-		if (HasExit(gCampaign.Entry.Mode) && mb.mission->u.Cave.ExitEnabled)
-		{
-			MapGenerateRandomExitArea(mb.Map, missionIndex);
-		}
-		break;
-	case MAPTYPE_INTERIOR:
-		MapAddDrains(&mb);
-		break;
-	default:
-		CASSERT(false, "unknown map type");
-		break;
-	}
-
-	// Count total number of reachable tiles, for explored %
-	mb.Map->NumExplorableTiles = 0;
-	struct vec2i v;
-	for (v.y = 0; v.y < mb.Map->Size.y; v.y++)
-	{
-		for (v.x = 0; v.x < mb.Map->Size.x; v.x++)
-		{
-			if (TileCanWalk(MapGetTile(mb.Map, v)))
+			task->Interior = MapInteriorStart(mb, task->MissionIndex);
+			if (!task->Interior)
 			{
-				mb.Map->NumExplorableTiles++;
+				return LOAD_STEP_FAILED;
 			}
 		}
+		return MapInteriorStep(task->Interior);
+	default:
+		CASSERT(false, "unknown map type");
+		task->Ready = false;
+		break;
+	}
+	return task->Ready ? LOAD_STEP_READY : LOAD_STEP_FAILED;
+}
+
+static void MapBuildExit(MapBuildTask *task)
+{
+	MapBuilder *mb = &task->Builder;
+	// Set exit now since we have set up all the tiles
+	switch (mb->mission->Type)
+	{
+	case MAPTYPE_CLASSIC:
+		MapAddDrains(mb);
+		if (HasExit(mb->mode) && mb->mission->u.Classic.ExitEnabled)
+		{
+			MapGenerateRandomExitArea(mb->Map, task->MissionIndex);
+		}
+		break;
+	case MAPTYPE_STATIC:
+		break;
+	case MAPTYPE_CAVE:
+		if (HasExit(mb->mode) && mb->mission->u.Cave.ExitEnabled)
+		{
+			MapGenerateRandomExitArea(mb->Map, task->MissionIndex);
+		}
+		break;
+	case MAPTYPE_INTERIOR:
+		MapAddDrains(mb);
+		break;
+	default:
+		CASSERT(false, "unknown map type");
+		break;
 	}
 
-	if (loadDynamic)
+}
+
+LoadStepResult MapBuildStep(MapBuildTask *task)
+{
+	if (!task)
 	{
-		MapLoadDynamic(&mb);
-		ActorsPilotVehicles();
+		return LOAD_STEP_FAILED;
 	}
-	MapBuilderTerminate(&mb);
+	MapBuilder *mb = &task->Builder;
+	const int width = mb->Map->Size.x;
+	const int count = width * mb->Map->Size.y;
+	enum { TILES_PER_STEP = 128, ALT1_RATIO = 22, ALT2_RATIO = 16 };
+	switch (task->Phase)
+	{
+	case MAP_BUILD_LAYOUT:
+	{
+		const LoadStepResult result = MapBuildLayout(task);
+		if (result == LOAD_STEP_PENDING)
+		{
+			break;
+		}
+		task->Ready = result == LOAD_STEP_READY;
+		MapInteriorEnd(task->Interior);
+		task->Interior = NULL;
+		CArrayCopy(&mb->Map->access, &mb->access);
+		task->Phase = MAP_BUILD_TILES;
+		break;
+	}
+	case MAP_BUILD_STATIC_CLASSES:
+		if ((size_t)task->Next < task->StaticClasses.size)
+		{
+			TileClass **tile = CArrayGet(&task->StaticClasses, task->Next++);
+			MapStaticPrepareTileClass(mb->Map, *tile);
+		}
+		else
+		{
+			CArrayTerminate(&task->StaticClasses);
+			task->Next = 0;
+			task->Phase = MAP_BUILD_STATIC_TILES;
+		}
+		break;
+	case MAP_BUILD_STATIC_TILES:
+	case MAP_BUILD_TILES:
+	case MAP_BUILD_DOORS:
+	case MAP_BUILD_EXPLORE:
+	{
+		const int end = task->Next + MIN(TILES_PER_STEP, count - task->Next);
+		for (; task->Next < end; task->Next++)
+		{
+			const struct vec2i pos = svec2i(task->Next % width, task->Next / width);
+			if (task->Phase == MAP_BUILD_STATIC_TILES)
+			{
+				MapStaticLoadTile(mb, pos);
+			}
+			else if (task->Phase == MAP_BUILD_TILES)
+			{
+				MapSetupTile(mb, pos);
+			}
+			else if (task->Phase == MAP_BUILD_DOORS)
+			{
+				MapSetupDoor(mb, &task->DoorsSetup, pos);
+			}
+			else
+			{
+				mb->Map->NumExplorableTiles += TileCanWalk(MapGetTile(mb->Map, pos));
+			}
+		}
+		if (end == count)
+		{
+			task->Next = 0;
+			if (task->Phase == MAP_BUILD_STATIC_TILES)
+			{
+				CArrayCopy(&mb->Map->access, &mb->access);
+				task->Phase = MAP_BUILD_TILES;
+			}
+			else if (task->Phase == MAP_BUILD_TILES)
+			{
+				task->Phase = MAP_BUILD_ALT_FLOOR;
+			}
+			else if (task->Phase == MAP_BUILD_DOORS)
+			{
+				CArrayTerminate(&task->DoorsSetup);
+				task->Phase = MAP_BUILD_EXIT;
+			}
+			else
+			{
+				task->Phase = task->Ready && task->LoadDynamic ?
+					MAP_BUILD_STATIC_OBJECTS : MAP_BUILD_COMPLETE;
+			}
+		}
+		break;
+	}
+	case MAP_BUILD_ALT_FLOOR:
+	{
+		const bool alternate = mb->mission->Type != MAPTYPE_STATIC ||
+			mb->mission->u.Static.AltFloorsEnabled;
+		const int first = count / ALT1_RATIO;
+		const int total = alternate ? first + count / ALT2_RATIO : 0;
+		const int end = task->Next + MIN(TILES_PER_STEP, total - task->Next);
+		for (; task->Next < end; task->Next++)
+		{
+			const struct vec2i pos = MapGetRandomTile(mb->Map);
+			if (MapTileIsNormalFloor(mb, pos))
+			{
+				Tile *t = MapGetTile(mb->Map, pos);
+				t->Class = TileClassesGetMaskedTile(
+					mb->Map->TileClasses, t->Class, t->Class->Style,
+					task->Next < first ? "alt1" : "alt2", t->Class->Mask,
+					t->Class->MaskAlt);
+			}
+		}
+		if (end == total)
+		{
+			task->Next = 0;
+			CArrayInitFillZero(&task->DoorsSetup, sizeof(bool), count);
+			task->Phase = MAP_BUILD_DOORS;
+		}
+		break;
+	}
+	case MAP_BUILD_EXIT:
+		MapPrintDebug(mb->Map);
+		MapBuildExit(task);
+		mb->Map->NumExplorableTiles = 0;
+		task->Phase = MAP_BUILD_EXPLORE;
+		break;
+	case MAP_BUILD_STATIC_OBJECTS:
+		if (mb->mission->Type == MAPTYPE_STATIC)
+		{
+			MapStaticLoadDynamic(mb);
+		}
+		task->Phase = MAP_BUILD_RANDOM_OBJECTS;
+		break;
+	case MAP_BUILD_RANDOM_OBJECTS:
+	case MAP_BUILD_PICKUPS:
+	case MAP_BUILD_OBJECTIVES:
+	{
+		LoadStepResult result = LOAD_STEP_READY;
+		if (task->Phase == MAP_BUILD_RANDOM_OBJECTS)
+		{
+			result = PlaceMapObjects(task, count);
+		}
+		else if (task->Phase == MAP_BUILD_PICKUPS)
+		{
+			result = PlaceMapPickups(task);
+		}
+		else if (HasObjectives(mb->mode))
+		{
+			result = PlaceMapObjectives(task);
+		}
+		if (result == LOAD_STEP_FAILED)
+		{
+			task->Ready = false;
+			task->Phase = MAP_BUILD_COMPLETE;
+		}
+		else if (result == LOAD_STEP_READY)
+		{
+			task->PlacementGroup = 0;
+			task->PlacementAttempt = 0;
+			task->Phase = task->Phase == MAP_BUILD_RANDOM_OBJECTS ? MAP_BUILD_PICKUPS :
+				task->Phase == MAP_BUILD_PICKUPS ? MAP_BUILD_OBJECTIVES : MAP_BUILD_KEYS;
+		}
+		break;
+	}
+	case MAP_BUILD_KEYS:
+		task->Ready = !AreKeysAllowed(mb->mode) || AddKeys(mb);
+		if (task->Ready)
+		{
+			ActorsPilotVehicles();
+		}
+		task->Phase = MAP_BUILD_COMPLETE;
+		break;
+	case MAP_BUILD_COMPLETE:
+		return task->Ready ? LOAD_STEP_READY : LOAD_STEP_FAILED;
+	}
+	return LOAD_STEP_PENDING;
+}
+
+void MapBuildEnd(MapBuildTask *task)
+{
+	if (task)
+	{
+		MapInteriorEnd(task->Interior);
+		CArrayTerminate(&task->StaticClasses);
+		CArrayTerminate(&task->DoorsSetup);
+		MapBuilderTerminate(&task->Builder);
+		CFREE(task);
+	}
+}
+
+bool MapBuild(
+	Map *map, const Mission *mission, const bool loadDynamic,
+	const int missionIndex, const GameMode mode, const CharacterStore *characters)
+{
+	MapBuildTask *task = MapBuildStart(
+		map, mission, loadDynamic, missionIndex, mode, characters);
+	LoadStepResult result;
+	do
+	{
+		result = MapBuildStep(task);
+	} while (result == LOAD_STEP_PENDING);
+	MapBuildEnd(task);
+	return result == LOAD_STEP_READY;
 }
 void SetupWallTileClasses(Map *m, PicManager *pm, const TileClass *base)
 {
@@ -186,32 +435,24 @@ void SetupDoorTileClasses(Map *m, PicManager *pm, const TileClass *base)
 }
 static bool MapBuilderIsDoor(const MapBuilder *mb, const struct vec2i v);
 static int MapGetAccessFlags(const MapBuilder *mb, const struct vec2i v);
-static void MapSetupDoors(MapBuilder *mb)
+static void MapSetupDoor(
+	MapBuilder *mb, CArray *doorsSetup, const struct vec2i pos)
 {
-	// Mark doors as set up as we go
-	CArray doorsSetup;
-	CArrayInitFillZero(
-		&doorsSetup, sizeof(bool), mb->Map->Size.x * mb->Map->Size.y);
-
-	RECT_FOREACH(Rect2iNew(svec2i_zero(), mb->Map->Size))
 	// Check if this door tile hasn't been set up yet
-	const int idx = _v.x + _v.y * mb->Map->Size.x;
-	if (MapBuilderIsDoor(mb, _v) && !*(bool *)CArrayGet(&doorsSetup, idx))
+	const int idx = pos.x + pos.y * mb->Map->Size.x;
+	if (MapBuilderIsDoor(mb, pos) && !*(bool *)CArrayGet(doorsSetup, idx))
 	{
 		const struct vec2i groupSize =
-			MapAddDoorGroup(mb, _v, MapGetAccessFlags(mb, _v));
+			MapAddDoorGroup(mb, pos, MapGetAccessFlags(mb, pos));
 		for (int dx = 0; dx < groupSize.x; dx++)
 		{
 			for (int dy = 0; dy < groupSize.y; dy++)
 			{
-				const int idx2 = _v.x + dx + (_v.y + dy) * mb->Map->Size.x;
-				CArraySet(&doorsSetup, idx2, &gTrue);
+				const int idx2 = pos.x + dx + (pos.y + dy) * mb->Map->Size.x;
+				CArraySet(doorsSetup, idx2, &gTrue);
 			}
 		}
 	}
-	RECT_FOREACH_END()
-
-	CArrayTerminate(&doorsSetup);
 }
 static bool MapBuilderIsDoor(const MapBuilder *mb, const struct vec2i v)
 {
@@ -424,95 +665,107 @@ static int MapGetNumWallsAroundTile(const Map *map, const struct vec2i v)
 	return count;
 }
 
-static void AddObjectives(MapBuilder *mb);
-static void AddKeys(MapBuilder *mb);
-void MapLoadDynamic(MapBuilder *mb)
+static LoadStepResult PlaceMapObjects(MapBuildTask *task, const int count)
 {
-	if (mb->mission->Type == MAPTYPE_STATIC)
+	MapBuilder *mb = &task->Builder;
+	const CArray *densities = &mb->mission->MapObjectDensities;
+	if (task->PlacementGroup == densities->size)
 	{
-		MapStaticLoadDynamic(mb);
+		return LOAD_STEP_READY;
 	}
-
-	CA_FOREACH(const MapObjectDensity, mod, mb->mission->MapObjectDensities)
-	for (int j = 0;
-		 j < (mod->Density * mb->Map->Size.x * mb->Map->Size.y) / 1000; j++)
+	const MapObjectDensity *density = CArrayGet(densities, task->PlacementGroup);
+	const int64_t total = (int64_t)density->Density * count / 1000;
+	if (total > INT_MAX)
 	{
-		MapTryPlaceOneObject(mb, MapGetRandomTile(mb->Map), mod->M, 0, true);
+		return LOAD_STEP_FAILED;
 	}
-	CA_FOREACH_END()
-
-	CA_FOREACH(const PickupCount, pc, mb->mission->PickupCounts)
-	for (int j = 0; j < pc->Count; j++)
+	enum { OBJECTS_PER_STEP = 16 };
+	for (int n = 0; n < OBJECTS_PER_STEP && task->PlacementAttempt < total; n++)
 	{
-		for (int i = 0; i < 1000; i++)
+		MapTryPlaceOneObject(mb, MapGetRandomTile(mb->Map), density->M, 0, true);
+		task->PlacementAttempt++;
+	}
+	if (task->PlacementAttempt >= total)
+	{
+		task->PlacementGroup++;
+		task->PlacementAttempt = 0;
+	}
+	return LOAD_STEP_PENDING;
+}
+
+static LoadStepResult PlaceMapPickups(MapBuildTask *task)
+{
+	MapBuilder *mb = &task->Builder;
+	const CArray *pickups = &mb->mission->PickupCounts;
+	if (task->PlacementGroup == pickups->size)
+	{
+		return LOAD_STEP_READY;
+	}
+	const PickupCount *pickup = CArrayGet(pickups, task->PlacementGroup);
+	if (task->PlacementAttempt >= pickup->Count)
+	{
+		task->PlacementGroup++;
+		task->PlacementAttempt = 0;
+		return LOAD_STEP_PENDING;
+	}
+	for (int i = 0; i < 1000; i++)
+	{
+		const struct vec2 v = MapGetRandomPos(mb->Map);
+		const struct vec2i size = svec2i(COLLECTABLE_W, COLLECTABLE_H);
+		if (!IsCollisionWithWall(v, size))
 		{
-			const struct vec2 v = MapGetRandomPos(mb->Map);
-			const struct vec2i size = svec2i(COLLECTABLE_W, COLLECTABLE_H);
-			if (!IsCollisionWithWall(v, size))
-			{
-				MapPlacePickup(pc->P, v, 0);
-				break;
-			}
+			MapPlacePickup(pickup->P, v, 0);
+			break;
 		}
 	}
-	CA_FOREACH_END()
-
-	if (HasObjectives(gCampaign.Entry.Mode))
-	{
-		AddObjectives(mb);
-	}
-
-	if (AreKeysAllowed(gCampaign.Entry.Mode))
-	{
-		AddKeys(mb);
-	}
+	task->PlacementAttempt++;
+	return LOAD_STEP_PENDING;
 }
+
 static bool MapTryPlaceBlowup(
 	MapBuilder *mb, const int objective, const bool strict);
 static int MapTryPlaceCollectible(MapBuilder *mb, const int objective);
-static void AddObjectives(MapBuilder *mb)
+
+static LoadStepResult PlaceMapObjectives(MapBuildTask *task)
 {
-	// Try to add the objectives
-	// If we are unable to place them all, make sure to reduce the totals
-	// in case we create missions that are impossible to complete
-	CA_FOREACH(Objective, o, mb->mission->Objectives)
-	if (o->Type != OBJECTIVE_COLLECT && o->Type != OBJECTIVE_DESTROY)
+	MapBuilder *mb = &task->Builder;
+	const CArray *objectives = &mb->mission->Objectives;
+	if (task->PlacementGroup == objectives->size)
 	{
-		continue;
+		return LOAD_STEP_READY;
 	}
-	if (o->Type == OBJECTIVE_COLLECT)
+	const int index = (int)task->PlacementGroup;
+	Objective *o = CArrayGet(objectives, index);
+	if (o->Type == OBJECTIVE_COLLECT || o->Type == OBJECTIVE_DESTROY)
 	{
-		for (int i = o->placed; i < o->Count; i++)
+		if (task->PlacementAttempt == 0)
 		{
-			if (MapTryPlaceCollectible(mb, _ca_index))
+			task->ObjectiveAttempts = o->Count - o->placed;
+		}
+		if (task->PlacementAttempt < task->ObjectiveAttempts)
+		{
+			const bool found = o->Type == OBJECTIVE_COLLECT ?
+				MapTryPlaceCollectible(mb, index) :
+				MapTryPlaceBlowup(mb, index, task->PlacementAttempt < 1000);
+			task->PlacementAttempt++;
+			if (found)
 			{
 				o->placed++;
 			}
+			return LOAD_STEP_PENDING;
 		}
-	}
-	else if (o->Type == OBJECTIVE_DESTROY)
-	{
-		// Try using strict rule when placing objective, at least for a bit
-		int strictCounter = 1000;
-		for (int i = o->placed; i < o->Count; i++)
+		if (o->placed < o->Required)
 		{
-			if (MapTryPlaceBlowup(mb, _ca_index, strictCounter > 0))
-			{
-				o->placed++;
-			}
-			if (strictCounter > 0)
-			{
-				strictCounter--;
-			}
+			LOG(LM_MAP, LL_ERROR, "Could only place %d of %d required objects for objective %d",
+				o->placed, o->Required, index);
+			return LOAD_STEP_FAILED;
 		}
 	}
-	o->Count = o->placed;
-	if (o->Count < o->Required)
-	{
-		o->Required = o->Count;
-	}
-	CA_FOREACH_END()
+	task->PlacementGroup++;
+	task->PlacementAttempt = 0;
+	return LOAD_STEP_PENDING;
 }
+
 static int MapTryPlaceCollectible(MapBuilder *mb, const int objective)
 {
 	const Objective *o = CArrayGet(&mb->mission->Objectives, objective);
@@ -538,43 +791,62 @@ static int MapTryPlaceCollectible(MapBuilder *mb, const int objective)
 	}
 	return 0;
 }
-static void MapPlaceCard(
-	MapBuilder *mb, const int keyIndex, const int mapAccess);
-static void AddKeys(MapBuilder *mb)
+static struct vec2i FindKeyTile(const MapBuilder *mb, const uint16_t mapAccess);
+static bool AddKeys(MapBuilder *mb)
 {
-	if (mb->Map->keyAccessCount >= 5)
+	struct vec2i positions[] = {{0, 0}, {0, 0}, {0, 0}, {0, 0}};
+	const int keyCount = CLAMP(
+		mb->Map->keyAccessCount - 1, 0, (int)(sizeof positions / sizeof *positions));
+	for (int keyIndex = keyCount - 1; keyIndex >= 0; keyIndex--)
 	{
-		MapPlaceCard(mb, 3, MAP_ACCESS_BLUE);
-	}
-	if (mb->Map->keyAccessCount >= 4)
-	{
-		MapPlaceCard(mb, 2, MAP_ACCESS_GREEN);
-	}
-	if (mb->Map->keyAccessCount >= 3)
-	{
-		MapPlaceCard(mb, 1, MAP_ACCESS_YELLOW);
-	}
-	if (mb->Map->keyAccessCount >= 2)
-	{
-		MapPlaceCard(mb, 0, 0);
-	}
-}
-static void MapPlaceCard(
-	MapBuilder *mb, const int keyIndex, const int mapAccess)
-{
-	for (;;)
-	{
-		const struct vec2i v = MapGetRandomTile(mb->Map);
-		const Tile *t = MapGetTile(mb->Map, v);
-		if (t->Class->IsRoom && TileIsClear(t) && TileCanWalk(t) &&
-			MapBuildGetAccess(mb, v) == mapAccess &&
-			// Ensure keys are visible, not hidden behind walls
-			TileIsClear(MapGetTile(mb->Map, svec2i(v.x, v.y + 1))))
+		positions[keyIndex] = FindKeyTile(mb, GetAccessMask(keyIndex - 1));
+		if (positions[keyIndex].x < 0)
 		{
-			MapPlaceKey(mb, v, keyIndex);
-			return;
+			LOG(LM_MAP, LL_ERROR, "No reachable position for key %d", keyIndex);
+			return false;
 		}
 	}
+	for (int keyIndex = keyCount - 1; keyIndex >= 0; keyIndex--)
+	{
+		MapPlaceKey(mb, positions[keyIndex], keyIndex);
+	}
+	return true;
+}
+static struct vec2i FindKeyTile(const MapBuilder *mb, const uint16_t mapAccess)
+{
+	const int width = mb->Map->Size.x;
+	const int height = mb->Map->Size.y;
+	struct vec2i fallback = svec2i(-1, -1);
+	if (width <= 0 || height <= 0)
+		return fallback;
+	const struct vec2i start = MapGetRandomTile(mb->Map);
+	const int count = width * height;
+	int index = start.y * width + start.x;
+	uint16_t fallbackAccess = 0;
+	bool fallbackIsRoom = false;
+	for (int i = 0; i < count; i++)
+	{
+		const struct vec2i v = svec2i(index % width, index / width);
+		if (++index == count) index = 0;
+		const Tile *t = MapGetTile(mb->Map, v);
+		const uint16_t access = MapBuildGetAccess(mb, v);
+		if (access > mapAccess || !TileIsClear(t))
+			continue;
+		if (access == mapAccess && t->Class->IsRoom &&
+			TileIsClear(MapGetTile(mb->Map, svec2i(v.x, v.y + 1))))
+		{
+			return v;
+		}
+		// 앞 단계에서 들어갈 수 있는 구역에도 열쇠를 둘 수 있다.
+		if (fallback.x < 0 || access > fallbackAccess ||
+			(access == fallbackAccess && !fallbackIsRoom && t->Class->IsRoom))
+		{
+			fallback = v;
+			fallbackAccess = access;
+			fallbackIsRoom = t->Class->IsRoom;
+		}
+	}
+	return fallback;
 }
 typedef struct
 {
@@ -654,40 +926,6 @@ static bool MapTileIsNormalFloor(const MapBuilder *mb, const struct vec2i pos)
 	return true;
 }
 
-static void MapSetupTilesAndWalls(MapBuilder *mb)
-{
-	RECT_FOREACH(Rect2iNew(svec2i_zero(), mb->Map->Size))
-	MapSetupTile(mb, _v);
-	RECT_FOREACH_END()
-
-	if (mb->mission->Type != MAPTYPE_STATIC ||
-		mb->mission->u.Static.AltFloorsEnabled)
-	{
-		// Randomly change normal floor tiles to alternative floor tiles
-		for (int i = 0; i < mb->Map->Size.x * mb->Map->Size.y / 22; i++)
-		{
-			const struct vec2i pos = MapGetRandomTile(mb->Map);
-			if (MapTileIsNormalFloor(mb, pos))
-			{
-				Tile *t = MapGetTile(mb->Map, pos);
-				t->Class = TileClassesGetMaskedTile(
-					mb->Map->TileClasses, t->Class, t->Class->Style, "alt1",
-					t->Class->Mask, t->Class->MaskAlt);
-			}
-		}
-		for (int i = 0; i < mb->Map->Size.x * mb->Map->Size.y / 16; i++)
-		{
-			const struct vec2i pos = MapGetRandomTile(mb->Map);
-			if (MapTileIsNormalFloor(mb, pos))
-			{
-				Tile *t = MapGetTile(mb->Map, pos);
-				t->Class = TileClassesGetMaskedTile(
-					mb->Map->TileClasses, t->Class, t->Class->Style, "alt2",
-					t->Class->Mask, t->Class->MaskAlt);
-			}
-		}
-	}
-}
 static const char *MapGetWallPic(const MapBuilder *m, const struct vec2i pos);
 // Set tile properties for a map tile
 static void MapSetupTile(MapBuilder *mb, const struct vec2i pos)

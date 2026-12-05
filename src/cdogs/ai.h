@@ -49,9 +49,13 @@
 #pragma once
 
 #include "actors.h"
+#include "load_step.h"
 #include "mission.h"
 
-void InitializeBadGuys(void);
+LoadStepResult InitializeBadGuysStep(size_t *nextObjective);
+bool InitializeBadGuys(void);
+int InitialEnemyCount(void);
+bool CreateInitialEnemy(void);
 void CreateEnemies(void);
 // Returns number of random enemies
 int AICommand(const int ticks);

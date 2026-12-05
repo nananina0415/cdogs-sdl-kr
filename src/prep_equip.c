@@ -229,7 +229,7 @@ static GameLoopResult PlayerEquipUpdate(GameLoopData *data, LoopRunner *l)
 	PlayerEquipData *pData = data->Data;
 
 	// If no human players, don't show equip screen
-	if (GetNumPlayers(PLAYER_ANY, false, true) == 0 ||
+	if (GetNumPlayers(PLAYER_ANY, true, true) == 0 ||
 		gCampaign.Setting.SkipWeaponMenu)
 	{
 		pData->waitResult = EVENT_WAIT_OK;
@@ -251,8 +251,12 @@ static GameLoopResult PlayerEquipUpdate(GameLoopData *data, LoopRunner *l)
 	bool isDone = true;
 	for (int i = 0; i < GetNumPlayers(PLAYER_ANY, false, true); i++)
 	{
-		EquipMenuUpdate(&pData->menus[i], cmds[i]);
-		isDone = isDone && EquipMenuIsDone(&pData->menus[i]);
+		EquipMenu *menu = &pData->menus[i];
+		if (IsPlayerHuman(PlayerDataGetByUID(menu->PlayerUID)))
+		{
+			EquipMenuUpdate(menu, cmds[i]);
+			isDone = isDone && EquipMenuIsDone(menu);
+		}
 	}
 	if (isDone)
 	{

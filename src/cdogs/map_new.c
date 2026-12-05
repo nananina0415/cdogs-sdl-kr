@@ -95,24 +95,16 @@ int MapNewLoad(const char *filename, CampaignSetting *c)
 		return err;
 	}
 
-	if (strcmp(StrGetFileExt(filename), "cdogscpn") == 0 ||
-		strcmp(StrGetFileExt(filename), "CDOGSCPN") == 0)
+	if (MapArchiveIsPath(filename))
 	{
 		return MapNewLoadArchive(filename, c);
 	}
 
-	int spearMission = 1;
-	char buf[CDOGS_PATH_MAX];
-	if (filename[strlen(filename) - 2] == '?')
+	char directory[CDOGS_PATH_MAX];
+	const int spearMission = MapWolfPath(filename, directory);
+	if (spearMission)
 	{
-		spearMission = atoi(&filename[strlen(filename) - 1]);
-		strcpy(buf, filename);
-		buf[strlen(buf) - 2] = '\0';
-		filename = buf;
-	}
-	if (CWGetType(filename, NULL, NULL, spearMission) != CWMAPTYPE_UNKNOWN)
-	{
-		return MapWolfLoad(filename, spearMission, c);
+		return MapWolfLoad(directory, spearMission, c);
 	}
 
 	// try to load the new map format
@@ -184,176 +176,180 @@ static void LoadDoors(DoorParams *d, json_t *doorsNode);
 static void LoadPillars(PillarParams *p, json_t *pillarsNode);
 void LoadMissions(CArray *missions, json_t *missionsNode, int version)
 {
-	json_t *child;
 	int mission = 0;
-	for (child = missionsNode->child; child; child = child->next, mission++)
+	for (json_t *child = missionsNode->child; child; child = child->next)
 	{
-		Mission m;
-		MissionInit(&m);
-		m.Title = GetDisplayText(child, "Title");
-		m.Description = GetDisplayText(child, "Description");
-		JSON_UTILS_LOAD_ENUM(m.Type, child, "Type", StrMapType);
-		LoadInt(&m.Size.x, child, "Width");
-		LoadInt(&m.Size.y, child, "Height");
-		if (version <= 9)
+		MapLoadMissionJSON(missions, child, version, mission++);
+	}
+}
+
+void MapLoadMissionJSON(
+	CArray *missions, json_t *child, const int version, const int mission)
+{
+	Mission m;
+	MissionInit(&m);
+	m.Title = GetDisplayText(child, "Title");
+	m.Description = GetDisplayText(child, "Description");
+	JSON_UTILS_LOAD_ENUM(m.Type, child, "Type", StrMapType);
+	LoadInt(&m.Size.x, child, "Width");
+	LoadInt(&m.Size.y, child, "Height");
+	if (version <= 9)
+	{
+		int style;
+		LoadInt(&style, child, "ExitStyle");
+		strcpy(m.ExitStyle, IntExitStyle(style));
+	}
+	else
+	{
+		char *tmp = GetString(child, "ExitStyle");
+		strcpy(m.ExitStyle, tmp);
+		CFREE(tmp);
+	}
+	if (version <= 8)
+	{
+		int keyStyle;
+		LoadInt(&keyStyle, child, "KeyStyle");
+		strcpy(m.KeyStyle, IntKeyStyle(keyStyle));
+	}
+	else
+	{
+		char *tmp = GetString(child, "KeyStyle");
+		strcpy(m.KeyStyle, tmp);
+		CFREE(tmp);
+	}
+	LoadMissionObjectives(
+		&m.Objectives, json_find_first_label(child, "Objectives")->child,
+		version);
+	LoadIntArray(&m.Enemies, child, "Enemies");
+	LoadIntArray(&m.SpecialChars, child, "SpecialChars");
+	if (version <= 3)
+	{
+		CArray items;
+		CArrayInit(&items, sizeof(int));
+		LoadIntArray(&items, child, "Items");
+		CArray densities;
+		CArrayInit(&densities, sizeof(int));
+		LoadIntArray(&densities, child, "ItemDensities");
+		for (int i = 0; i < (int)items.size; i++)
 		{
-			int style;
-			LoadInt(&style, child, "ExitStyle");
-			strcpy(m.ExitStyle, IntExitStyle(style));
+			MapObjectDensity mod;
+			mod.M = IntMapObject(*(int *)CArrayGet(&items, i));
+			mod.Density = *(int *)CArrayGet(&densities, i);
+			CArrayPushBack(&m.MapObjectDensities, &mod);
 		}
-		else
+	}
+	else
+	{
+		json_t *modsNode =
+			json_find_first_label(child, "MapObjectDensities");
+		if (modsNode && modsNode->child)
 		{
-			char *tmp = GetString(child, "ExitStyle");
-			strcpy(m.ExitStyle, tmp);
-			CFREE(tmp);
-		}
-		if (version <= 8)
-		{
-			int keyStyle;
-			LoadInt(&keyStyle, child, "KeyStyle");
-			strcpy(m.KeyStyle, IntKeyStyle(keyStyle));
-		}
-		else
-		{
-			char *tmp = GetString(child, "KeyStyle");
-			strcpy(m.KeyStyle, tmp);
-			CFREE(tmp);
-		}
-		LoadMissionObjectives(
-			&m.Objectives, json_find_first_label(child, "Objectives")->child,
-			version);
-		LoadIntArray(&m.Enemies, child, "Enemies");
-		LoadIntArray(&m.SpecialChars, child, "SpecialChars");
-		if (version <= 3)
-		{
-			CArray items;
-			CArrayInit(&items, sizeof(int));
-			LoadIntArray(&items, child, "Items");
-			CArray densities;
-			CArrayInit(&densities, sizeof(int));
-			LoadIntArray(&densities, child, "ItemDensities");
-			for (int i = 0; i < (int)items.size; i++)
+			modsNode = modsNode->child;
+			for (json_t *modNode = modsNode->child; modNode;
+				 modNode = modNode->next)
 			{
 				MapObjectDensity mod;
-				mod.M = IntMapObject(*(int *)CArrayGet(&items, i));
-				mod.Density = *(int *)CArrayGet(&densities, i);
+				mod.M = StrMapObject(
+					json_find_first_label(modNode, "MapObject")
+						->child->text);
+				LoadInt(&mod.Density, modNode, "Density");
 				CArrayPushBack(&m.MapObjectDensities, &mod);
 			}
 		}
-		else
+	}
+	json_t *pcsNode = json_find_first_label(child, "PickupCounts");
+	if (pcsNode && pcsNode->child)
+	{
+		for (json_t *pcNode = pcsNode->child->child; pcNode;
+			pcNode = pcNode->next)
 		{
-			json_t *modsNode =
-				json_find_first_label(child, "MapObjectDensities");
-			if (modsNode && modsNode->child)
-			{
-				modsNode = modsNode->child;
-				for (json_t *modNode = modsNode->child; modNode;
-					 modNode = modNode->next)
-				{
-					MapObjectDensity mod;
-					mod.M = StrMapObject(
-						json_find_first_label(modNode, "MapObject")
-							->child->text);
-					LoadInt(&mod.Density, modNode, "Density");
-					CArrayPushBack(&m.MapObjectDensities, &mod);
-				}
-			}
+			PickupCount pc;
+			pc.P = StrPickupClass(
+				json_find_first_label(pcNode, "Pickup")->child->text);
+			LoadInt(&pc.Count, pcNode, "Count");
+			CArrayPushBack(&m.PickupCounts, &pc);
 		}
-		json_t *pcsNode =
-			   json_find_first_label(child, "PickupCounts");
-		   if (pcsNode && pcsNode->child)
-		   {
-			   pcsNode = pcsNode->child;
-			   for (json_t *pcNode = pcsNode->child; pcNode;
-					pcNode = pcNode->next)
-			   {
-				   PickupCount pc;
-				   pc.P = StrPickupClass(
-					   json_find_first_label(pcNode, "Pickup")
-						   ->child->text);
-				   LoadInt(&pc.Count, pcNode, "Count");
-				   CArrayPushBack(&m.PickupCounts, &pc);
-			   }
-		   }
-		LoadInt(&m.EnemyDensity, child, "EnemyDensity");
-		LoadWeapons(
-			&m.Weapons, json_find_first_label(child, "Weapons")->child);
-		LoadBool(&m.WeaponPersist, child, "WeaponPersist");
-		LoadBool(&m.SkipDebrief, child, "SkipDebrief");
-		m.Music.Type = MUSIC_SRC_DYNAMIC;
-		LoadStr(&m.Music.Data.Filename, child, "Song");
-		switch (m.Type)
+	}
+	LoadInt(&m.EnemyDensity, child, "EnemyDensity");
+	LoadWeapons(
+		&m.Weapons, json_find_first_label(child, "Weapons")->child);
+	LoadBool(&m.WeaponPersist, child, "WeaponPersist");
+	LoadBool(&m.SkipDebrief, child, "SkipDebrief");
+	m.Music.Type = MUSIC_SRC_DYNAMIC;
+	LoadStr(&m.Music.Data.Filename, child, "Song");
+	switch (m.Type)
+	{
+	case MAPTYPE_CLASSIC:
+		LoadMissionTileClasses(&m.u.Classic.TileClasses, child, version);
+		LoadInt(&m.u.Classic.Walls, child, "Walls");
+		LoadInt(&m.u.Classic.WallLength, child, "WallLength");
+		LoadInt(&m.u.Classic.CorridorWidth, child, "CorridorWidth");
+		LoadRooms(
+			&m.u.Classic.Rooms,
+			json_find_first_label(child, "Rooms")->child);
+		LoadInt(&m.u.Classic.Squares, child, "Squares");
+		m.u.Classic.ExitEnabled = true;
+		LoadBool(&m.u.Classic.ExitEnabled, child, "ExitEnabled");
+		LoadDoors(
+			&m.u.Classic.Doors,
+			json_find_first_label(child, "Doors")->child);
+		LoadPillars(
+			&m.u.Classic.Pillars,
+			json_find_first_label(child, "Pillars")->child);
+		break;
+	case MAPTYPE_STATIC:
+		if (!MissionStaticTryLoadJSON(
+				&m.u.Static, child, m.Size, version, mission))
 		{
-		case MAPTYPE_CLASSIC:
-			LoadMissionTileClasses(&m.u.Classic.TileClasses, child, version);
-			LoadInt(&m.u.Classic.Walls, child, "Walls");
-			LoadInt(&m.u.Classic.WallLength, child, "WallLength");
-			LoadInt(&m.u.Classic.CorridorWidth, child, "CorridorWidth");
-			LoadRooms(
-				&m.u.Classic.Rooms,
-				json_find_first_label(child, "Rooms")->child);
-			LoadInt(&m.u.Classic.Squares, child, "Squares");
-			m.u.Classic.ExitEnabled = true;
-			LoadBool(&m.u.Classic.ExitEnabled, child, "ExitEnabled");
-			LoadDoors(
-				&m.u.Classic.Doors,
-				json_find_first_label(child, "Doors")->child);
-			LoadPillars(
-				&m.u.Classic.Pillars,
-				json_find_first_label(child, "Pillars")->child);
-			break;
-		case MAPTYPE_STATIC:
-			if (!MissionStaticTryLoadJSON(
-					&m.u.Static, child, m.Size, version, mission))
-			{
-				continue;
-			}
-			break;
-		case MAPTYPE_CAVE: {
-			LoadMissionTileClasses(&m.u.Cave.TileClasses, child, version);
-			LoadInt(&m.u.Cave.FillPercent, child, "FillPercent");
-			LoadInt(&m.u.Cave.Repeat, child, "Repeat");
-			LoadInt(&m.u.Cave.R1, child, "R1");
-			LoadInt(&m.u.Cave.R2, child, "R2");
-			json_t *roomsNode = json_find_first_label(child, "Rooms");
-			if (roomsNode != NULL && roomsNode->child != NULL)
-			{
-				LoadRooms(&m.u.Cave.Rooms, roomsNode->child);
-			}
-			LoadInt(&m.u.Cave.Squares, child, "Squares");
-			m.u.Cave.ExitEnabled = true;
-			LoadBool(&m.u.Cave.ExitEnabled, child, "ExitEnabled");
-			if (version < 14)
-			{
-				m.u.Cave.DoorsEnabled = true;
-			}
-			else
-			{
-				LoadBool(&m.u.Cave.DoorsEnabled, child, "DoorsEnabled");
-			}
+			MissionTerminate(&m);
+			return;
 		}
 		break;
-		case MAPTYPE_INTERIOR:
-			LoadMissionTileClasses(&m.u.Interior.TileClasses, child, version);
-			LoadInt(&m.u.Interior.CorridorWidth, child, "CorridorWidth");
-			LoadRooms(
-				&m.u.Interior.Rooms,
-				json_find_first_label(child, "Rooms")->child);
-			m.u.Interior.ExitEnabled = true;
-			LoadBool(&m.u.Interior.ExitEnabled, child, "ExitEnabled");
-			LoadDoors(
-				&m.u.Interior.Doors,
-				json_find_first_label(child, "Doors")->child);
-			LoadPillars(
-				&m.u.Interior.Pillars,
-				json_find_first_label(child, "Pillars")->child);
-			break;
-		default:
-			assert(0 && "unknown map type");
-			continue;
+	case MAPTYPE_CAVE: {
+		LoadMissionTileClasses(&m.u.Cave.TileClasses, child, version);
+		LoadInt(&m.u.Cave.FillPercent, child, "FillPercent");
+		LoadInt(&m.u.Cave.Repeat, child, "Repeat");
+		LoadInt(&m.u.Cave.R1, child, "R1");
+		LoadInt(&m.u.Cave.R2, child, "R2");
+		json_t *roomsNode = json_find_first_label(child, "Rooms");
+		if (roomsNode != NULL && roomsNode->child != NULL)
+		{
+			LoadRooms(&m.u.Cave.Rooms, roomsNode->child);
 		}
-		CArrayPushBack(missions, &m);
+		LoadInt(&m.u.Cave.Squares, child, "Squares");
+		m.u.Cave.ExitEnabled = true;
+		LoadBool(&m.u.Cave.ExitEnabled, child, "ExitEnabled");
+		if (version < 14)
+		{
+			m.u.Cave.DoorsEnabled = true;
+		}
+		else
+		{
+			LoadBool(&m.u.Cave.DoorsEnabled, child, "DoorsEnabled");
+		}
 	}
+	break;
+	case MAPTYPE_INTERIOR:
+		LoadMissionTileClasses(&m.u.Interior.TileClasses, child, version);
+		LoadInt(&m.u.Interior.CorridorWidth, child, "CorridorWidth");
+		LoadRooms(
+			&m.u.Interior.Rooms,
+			json_find_first_label(child, "Rooms")->child);
+		m.u.Interior.ExitEnabled = true;
+		LoadBool(&m.u.Interior.ExitEnabled, child, "ExitEnabled");
+		LoadDoors(
+			&m.u.Interior.Doors,
+			json_find_first_label(child, "Doors")->child);
+		LoadPillars(
+			&m.u.Interior.Pillars,
+			json_find_first_label(child, "Pillars")->child);
+		break;
+	default:
+		assert(0 && "unknown map type");
+		MissionTerminate(&m);
+		return;
+	}
+	CArrayPushBack(missions, &m);
 }
 
 void LoadMissionTileClasses(

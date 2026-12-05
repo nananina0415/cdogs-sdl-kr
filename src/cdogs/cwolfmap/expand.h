@@ -1,12 +1,10 @@
 #pragma once
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
-#define BYTE uint8_t
-#define WORD uint16_t
-#define DWORD uint32_t
-
-void ExpandCarmack(const unsigned char *in, unsigned char *out);
-void ExpandRLEW(
-	const unsigned char *in, unsigned char *out, const WORD rlewTag,
-	const bool hasFinalLength);
+bool ExpandCarmack(
+	const unsigned char *in, size_t inSize, unsigned char *out, size_t outSize);
+bool ExpandRLEW(
+	const unsigned char *in, size_t inSize, uint16_t *out, size_t outSize,
+	uint16_t rlewTag, bool hasFinalLength);

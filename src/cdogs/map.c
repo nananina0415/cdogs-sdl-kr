@@ -217,23 +217,24 @@ void MapRemoveThing(Map *map, Thing *t)
 
 struct vec2i MapGetRandomTile(const Map *map)
 {
+	if (map->Size.x <= 0 || map->Size.y <= 0)
+	{
+		return svec2i_zero();
+	}
 	return svec2i(rand() % map->Size.x, rand() % map->Size.y);
 }
 
 struct vec2 MapGetRandomPos(const Map *map)
 {
-	for (;;)
+	const int width = map->Size.x * TILE_WIDTH;
+	const int height = map->Size.y * TILE_HEIGHT;
+	if (width <= 0 || height <= 0)
 	{
-		const struct vec2 pos = svec2(
-			RAND_FLOAT(0, map->Size.x * TILE_WIDTH),
-			RAND_FLOAT(0, map->Size.y * TILE_HEIGHT));
-		// RAND_FLOAT can sometimes produce the max size
-		if (pos.x < map->Size.x * TILE_WIDTH &&
-			pos.y < map->Size.y * TILE_HEIGHT)
-		{
-			return pos;
-		}
+		return svec2_zero();
 	}
+	const float x = RAND_FLOAT(0, width);
+	const float y = RAND_FLOAT(0, height);
+	return svec2(x < width ? x : width - 1, y < height ? y : height - 1);
 }
 
 static void MapChangeFloor(

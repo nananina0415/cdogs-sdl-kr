@@ -327,8 +327,12 @@ static void OnReceive(NetServer *n, ENetEvent event)
 					const PlayerData *pData = PlayerDataGetByUID(cid);
 					if (pData != NULL)
 					{
-						defaultSpawnPosition = PlacePlayer(
+						const struct vec2 pos = PlacePlayer(
 							&gMap, pData, defaultSpawnPosition, true);
+						if (svec2_is_zero(pos))
+							PlayerExhaustSpawnLives(pData);
+						else
+							defaultSpawnPosition = pos;
 					}
 				}
 			}

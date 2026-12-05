@@ -32,6 +32,7 @@
 
 #include "config.h"
 #include "events.h"
+#include "log.h"
 #include "net_client.h"
 #include "net_server.h"
 #include "sounds.h"
@@ -153,16 +154,15 @@ static GameLoopData *GetParentLoop(LoopRunner *l);
 
 LoopRunner LoopRunnerNew(void)
 {
-	LoopRunner l;
+	LoopRunner l = {.Revision = 0};
 	CArrayInit(&l.Loops, sizeof(GameLoopData *));
 	return l;
 }
-static void GameLoopTerminate(GameLoopData *data);
 void LoopRunnerTerminate(LoopRunner *l)
 {
 	for (int i = (int)l->Loops.size - 1; i >= 0; i--)
 	{
-		GameLoopData *g = CArrayGet(&l->Loops, i);
+		GameLoopData *g = *(GameLoopData **)CArrayGet(&l->Loops, i);
 		GameLoopTerminate(g);
 	}
 	CArrayTerminate(&l->Loops);
@@ -172,12 +172,13 @@ static void GameLoopOnEnter(GameLoopData *data);
 static void GameLoopOnExit(GameLoopData *data);
 typedef struct
 {
-	GameLoopResult Result;
 	Uint32 TicksNow;
 	Uint32 TicksElapsed;
+	Uint32 LastSlowFrame;
 	int FrameDurationMs;
 	int FramesSkipped;
 	int MaxFrameskip;
+	bool DrawPending;
 } LoopRunParams;
 typedef struct
 {
@@ -188,6 +189,20 @@ typedef struct
 static LoopRunParams LoopRunParamsNew(const GameLoopData *data);
 static bool LoopRunParamsShouldSleep(LoopRunParams *p);
 static bool LoopRunParamsShouldSkip(LoopRunParams *p);
+static void TraceSlowFrame(
+	LoopRunParams *p, const Uint32 start, const Uint32 inputEnd,
+	const Uint32 updateEnd, const Uint32 end)
+{
+	if (end - start <= (Uint32)(2 * p->FrameDurationMs) ||
+		(p->LastSlowFrame && end - p->LastSlowFrame < 1000))
+	{
+		return;
+	}
+	p->LastSlowFrame = end;
+	LOG(LM_MAIN, LL_DEBUG, "Slow frame: input/network %u ms, update %u ms, draw/present %u ms",
+		(unsigned)(inputEnd - start), (unsigned)(updateEnd - inputEnd),
+		(unsigned)(end - updateEnd));
+}
 bool LoopRunnerRunInner(LoopRunInnerData *ctx)
 {
 #ifndef __EMSCRIPTEN__
@@ -199,6 +214,8 @@ bool LoopRunnerRunInner(LoopRunInnerData *ctx)
 	}
 #endif
 
+	const bool trace = LogModuleGetLevel(LM_MAIN) <= LL_DEBUG;
+	const Uint32 start = trace ? SDL_GetTicks() : 0;
 	// Input
 	EventPoll(&gEventHandlers, ctx->p.TicksElapsed, NULL);
 	if (ctx->data->InputFunc)
@@ -210,13 +227,15 @@ bool LoopRunnerRunInner(LoopRunInnerData *ctx)
 	NetServerPoll(&gNetServer);
 
 	// Update
-	ctx->p.Result = ctx->data->UpdateFunc(ctx->data, ctx->l);
+	const Uint32 inputEnd = trace ? SDL_GetTicks() : 0;
+	const unsigned revision = ctx->l->Revision;
+	const GameLoopResult result = ctx->data->UpdateFunc(ctx->data, ctx->l);
 	GameLoopData *newData = GetCurrentLoop(ctx->l);
 	if (newData == NULL)
 	{
 		return false;
 	}
-	else if (newData != ctx->data)
+	else if (revision != ctx->l->Revision)
 	{
 		GameLoopData *parent = GetParentLoop(ctx->l);
 		CA_FOREACH(GameLoopData *, data, ctx->l->Loops)
@@ -233,6 +252,12 @@ bool LoopRunnerRunInner(LoopRunInnerData *ctx)
 		CA_FOREACH_END()
 		ctx->data = newData;
 		GameLoopOnEnter(ctx->data);
+		EventReset(&gEventHandlers);
+		if (trace)
+		{
+			const Uint32 end = SDL_GetTicks();
+			TraceSlowFrame(&ctx->p, start, inputEnd, end, end);
+		}
 		ctx->p = LoopRunParamsNew(ctx->data);
 		return true;
 	}
@@ -240,14 +265,15 @@ bool LoopRunnerRunInner(LoopRunInnerData *ctx)
 	NetServerFlush(&gNetServer);
 	NetClientFlush(&gNetClient);
 
-	bool draw = !ctx->data->HasDrawnFirst;
-	switch (ctx->p.Result)
+	const Uint32 updateEnd = trace ? SDL_GetTicks() : 0;
+	if (gEventHandlers.HasResolutionChanged) ctx->p.DrawPending = true;
+	switch (result)
 	{
 	case UPDATE_RESULT_OK:
 		// Do nothing
 		break;
 	case UPDATE_RESULT_DRAW:
-		draw = true;
+		ctx->p.DrawPending = true;
 		break;
 	default:
 		CASSERT(false, "Unknown loop result");
@@ -258,10 +284,13 @@ bool LoopRunnerRunInner(LoopRunInnerData *ctx)
 	// frame skip
 	if (LoopRunParamsShouldSkip(&(ctx->p)))
 	{
+		if (trace) TraceSlowFrame(&ctx->p, start, inputEnd, updateEnd, updateEnd);
 		return true;
 	}
 #endif
 
+	// 프레임을 건너뛰어도 다음 출력까지 화면 갱신 요청을 유지한다.
+	const bool draw = ctx->p.DrawPending || !ctx->data->HasDrawnFirst;
 	// Draw
 	if (draw)
 	{
@@ -289,8 +318,10 @@ bool LoopRunnerRunInner(LoopRunInnerData *ctx)
 			WindowContextPostRender(&gGraphicsDevice.secondWindow);
 		}
 		ctx->data->HasDrawnFirst = true;
+		ctx->p.DrawPending = false;
 	}
 
+	if (trace) TraceSlowFrame(&ctx->p, start, inputEnd, updateEnd, SDL_GetTicks());
 	return true;
 }
 
@@ -311,6 +342,7 @@ void LoopRunnerRun(LoopRunner *l)
 		return;
 	}
 	GameLoopOnEnter(data);
+	EventReset(&gEventHandlers);
 
 	LoopRunInnerData ctx;
 	ctx.l = l;
@@ -332,8 +364,7 @@ void LoopRunnerRun(LoopRunner *l)
 }
 static LoopRunParams LoopRunParamsNew(const GameLoopData *data)
 {
-	LoopRunParams p;
-	p.Result = UPDATE_RESULT_OK;
+	LoopRunParams p = {0};
 	p.TicksNow = SDL_GetTicks();
 	p.TicksElapsed = 0;
 	p.FrameDurationMs = 1000 / data->FPS;
@@ -377,6 +408,16 @@ void LoopRunnerChange(LoopRunner *l, GameLoopData *newData)
 void LoopRunnerPush(LoopRunner *l, GameLoopData *newData)
 {
 	CArrayPushBack(&l->Loops, &newData);
+	l->Revision++;
+}
+void LoopRunnerCoverParent(LoopRunner *l)
+{
+	GetCurrentLoop(l)->DrawParent = false;
+	GameLoopData *parent = GetParentLoop(l);
+	if (parent)
+	{
+		GameLoopOnExit(parent);
+	}
 }
 void LoopRunnerPop(LoopRunner *l)
 {
@@ -384,9 +425,10 @@ void LoopRunnerPop(LoopRunner *l)
 	GameLoopOnExit(data);
 	GameLoopTerminate(data);
 	CArrayDelete(&l->Loops, l->Loops.size - 1);
+	l->Revision++;
 }
 
-static void GameLoopTerminate(GameLoopData *data)
+void GameLoopTerminate(GameLoopData *data)
 {
 	if (data->OnTerminate)
 	{
@@ -401,7 +443,6 @@ static void GameLoopOnEnter(GameLoopData *data)
 	{
 		data->OnEnter(data);
 	}
-	EventReset(&gEventHandlers);
 	data->HasEntered = true;
 	data->HasExited = false;
 }

@@ -31,6 +31,7 @@
 #include <stdbool.h>
 
 #include <cdogs/c_array.h>
+#include <cdogs/load_step.h>
 
 // Result from calling update callback,
 // what the game loop should do after update
@@ -43,6 +44,7 @@ typedef enum
 typedef struct
 {
 	CArray Loops; // of GameLoopData *
+	unsigned Revision;
 } LoopRunner;
 
 // Generic game loop manager, with callbacks for update/draw
@@ -53,6 +55,9 @@ typedef struct sGameLoopData
 	void (*OnEnter)(struct sGameLoopData *);
 	void (*OnExit)(struct sGameLoopData *);
 	void (*InputFunc)(struct sGameLoopData *);
+	LoadStepResult (*PrepareFunc)(struct sGameLoopData *);
+	void (*OnPrepareFailed)(struct sGameLoopData *);
+	const char *PrepareError;
 	GameLoopResult (*UpdateFunc)(struct sGameLoopData *, LoopRunner *);
 	void (*DrawFunc)(struct sGameLoopData *);
 	int FPS;
@@ -79,3 +84,5 @@ void LoopRunnerRun(LoopRunner *l);
 void LoopRunnerChange(LoopRunner *l, GameLoopData *newData);
 void LoopRunnerPush(LoopRunner *l, GameLoopData *newData);
 void LoopRunnerPop(LoopRunner *l);
+void LoopRunnerCoverParent(LoopRunner *l);
+void GameLoopTerminate(GameLoopData *data);

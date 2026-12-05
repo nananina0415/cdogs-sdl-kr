@@ -123,8 +123,8 @@ static void FillRooms(MapBuilder *mb, const CArray *areas);
 static Adjacency SetupAdjacencyMatrix(const CArray *areas);
 static void AddDoorsToClosestCorridors(
 	MapBuilder *mb, CArray *areas, Adjacency *am);
-static void ConnectUnconnectedRooms(
-	MapBuilder *mb, CArray *areas, Adjacency *am);
+static bool TryConnectRooms(
+	MapBuilder *mb, CArray *areas, Adjacency *am, BSPArea *a1, int aIdx);
 static void FindAndMarkCriticalPath(
 	MapBuilder *mb, const CArray *areas, const int missionIndex);
 static void FillCorridors(MapBuilder *mb, const CArray *areas);
@@ -137,64 +137,149 @@ static void AddPillars(
 	MapBuilder *mb, const CArray *areas, Adjacency *am,
 	const CArray *dCriticalPath);
 static void AddRoomWalls(MapBuilder *mb, const CArray *areas);
-void MapInteriorLoad(MapBuilder *mb, const int missionIndex)
+typedef enum
 {
-	// TODO: multiple tile types
+	INTERIOR_SPLIT,
+	INTERIOR_ROOMS,
+	INTERIOR_CONNECT,
+	INTERIOR_DECORATE,
+	INTERIOR_FINISH,
+	INTERIOR_COMPLETE,
+	INTERIOR_FAILED
+} MapInteriorPhase;
+
+struct MapInteriorTask
+{
+	MapBuilder *Builder;
+	int MissionIndex;
+	MapInteriorPhase Phase;
+	CArray Areas;
+	Adjacency Adjacency;
+	CArray CriticalDistances;
+	size_t NextRoom;
+	bool PassConnected;
+	bool PassIncomplete;
+};
+
+MapInteriorTask *MapInteriorStart(MapBuilder *mb, const int missionIndex)
+{
 	MissionSetupTileClasses(
 		mb->Map, &gPicManager, &mb->mission->u.Interior.TileClasses);
-
-	CArray areas;
-	CArrayInit(&areas, sizeof(BSPArea));
-	BSPArea a = BSPAreaRoot(mb->Map->Size);
-
-	// Split the map for a number of iterations, choosing alternating axis and
-	// random location
-	CArrayPushBack(&areas, &a);
-	SplitAreas(mb, &areas);
-
-	// Try to split leaf rooms into more rooms, by longest axis
-	SplitLeafRooms(mb, &areas);
-
-	FillRooms(mb, &areas);
-
-	if (areas.size > 1)
+	const RoomParams *rooms = &mb->mission->u.Interior.Rooms;
+	if (mb->mission->u.Interior.CorridorWidth <= 0 || rooms->Min < 2 ||
+		rooms->Max < rooms->Min)
 	{
-		Adjacency am = SetupAdjacencyMatrix(&areas);
+		LOG(LM_MAP, LL_ERROR, "Invalid room or corridor dimensions");
+		return NULL;
+	}
+	MapInteriorTask *task;
+	CCALLOC(task, sizeof *task);
+	task->Builder = mb;
+	task->MissionIndex = missionIndex;
+	CArrayInit(&task->Areas, sizeof(BSPArea));
+	const BSPArea root = BSPAreaRoot(mb->Map->Size);
+	CArrayPushBack(&task->Areas, &root);
+	return task;
+}
 
-		// Add doors leading to the closest corridor in the hierarchy
-		AddDoorsToClosestCorridors(mb, &areas, &am);
+static void ConnectRoomStep(MapInteriorTask *task)
+{
+	CArray *areas = &task->Areas;
+	Adjacency *adjacency = &task->Adjacency;
+	enum { ROOMS_PER_STEP = 4 };
+	for (int n = 0; n < ROOMS_PER_STEP && task->NextRoom < areas->size; n++)
+	{
+		const int index = (int)task->NextRoom++;
+		BSPArea *area = CArrayGet(areas, index);
+		if (AdjacencyHasConnections(adjacency, index) || area->isCorridor ||
+			!BSPAreaIsLeaf(area))
+		{
+			continue;
+		}
+		if (TryConnectRooms(task->Builder, areas, adjacency, area, index))
+		{
+			task->PassConnected = true;
+		}
+		else
+		{
+			task->PassIncomplete = true;
+		}
+	}
+	if (task->NextRoom == areas->size)
+	{
+		if (!task->PassIncomplete)
+		{
+			task->Phase = INTERIOR_DECORATE;
+		}
+		else if (!task->PassConnected)
+		{
+			LOG(LM_MAP, LL_ERROR, "Could not connect all interior rooms");
+			task->Phase = INTERIOR_FAILED;
+		}
+		task->NextRoom = 0;
+		task->PassIncomplete = false;
+		task->PassConnected = false;
+	}
+}
 
-		// For every room, connect it to a random shallower room
-		// Keep going until all rooms are connected
-		ConnectUnconnectedRooms(mb, &areas, &am);
-
-		// Find deepest leaf going down both branches; place start/end
-		// This represents longest/critical path
-		FindAndMarkCriticalPath(mb, &areas, missionIndex);
-
-		FillCorridors(mb, &areas);
-
-		CArray dCriticalPath = CalcDistanceToCriticalPath(&areas, &am);
-
+LoadStepResult MapInteriorStep(MapInteriorTask *task)
+{
+	MapBuilder *mb = task->Builder;
+	CArray *areas = &task->Areas;
+	Adjacency *adjacency = &task->Adjacency;
+	switch (task->Phase)
+	{
+	case INTERIOR_SPLIT:
+		SplitAreas(mb, areas);
+		SplitLeafRooms(mb, areas);
+		task->Phase = INTERIOR_ROOMS;
+		break;
+	case INTERIOR_ROOMS:
+		FillRooms(mb, areas);
+		if (areas->size <= 1)
+		{
+			task->Phase = INTERIOR_COMPLETE;
+			break;
+		}
+		*adjacency = SetupAdjacencyMatrix(areas);
+		AddDoorsToClosestCorridors(mb, areas, adjacency);
+		task->Phase = INTERIOR_CONNECT;
+		break;
+	case INTERIOR_CONNECT:
+		ConnectRoomStep(task);
+		break;
+	case INTERIOR_DECORATE:
+		FindAndMarkCriticalPath(mb, areas, task->MissionIndex);
+		FillCorridors(mb, areas);
+		task->CriticalDistances = CalcDistanceToCriticalPath(areas, adjacency);
 		if (mb->mission->u.Interior.Doors.Enabled)
 		{
-			// For each locked street (street on critical path), place a key in
-			// a non-critical leaf Do so by following a child away from the
-			// critical path
-			PlaceKeys(mb, &areas, &am, &dCriticalPath);
+			PlaceKeys(mb, areas, adjacency, &task->CriticalDistances);
 		}
-
-		// Fill random leaf rooms
-		AddPillars(mb, &areas, &am, &dCriticalPath);
-
-		// Add rooms after placing keys to avoid overlaps
-		AddRoomWalls(mb, &areas);
-
-		CArrayTerminate(&dCriticalPath);
-		AdjacencyTerminate(&am);
+		task->Phase = INTERIOR_FINISH;
+		break;
+	case INTERIOR_FINISH:
+		AddPillars(mb, areas, adjacency, &task->CriticalDistances);
+		AddRoomWalls(mb, areas);
+		task->Phase = INTERIOR_COMPLETE;
+		break;
+	case INTERIOR_COMPLETE:
+		return LOAD_STEP_READY;
+	case INTERIOR_FAILED:
+		return LOAD_STEP_FAILED;
 	}
+	return LOAD_STEP_PENDING;
+}
 
-	CArrayTerminate(&areas);
+void MapInteriorEnd(MapInteriorTask *task)
+{
+	if (task)
+	{
+		CArrayTerminate(&task->CriticalDistances);
+		AdjacencyTerminate(&task->Adjacency);
+		CArrayTerminate(&task->Areas);
+		CFREE(task);
+	}
 }
 
 static bool BSPAreaTrySplit(
@@ -336,8 +421,8 @@ static void SplitLeafRooms(MapBuilder *mb, CArray *areas)
 
 		// Add children
 		a->child1 = (int)areas->size;
+		a->child2 = (int)areas->size + 1;
 		CArrayPushBack(areas, &a1);
-		a->child2 = (int)areas->size;
 		CArrayPushBack(areas, &a2);
 	}
 	CA_FOREACH_END()
@@ -441,28 +526,6 @@ static void AddDoorsToClosestCorridors(
 	CA_FOREACH_END()
 }
 
-static bool TryConnectRooms(
-	MapBuilder *mb, CArray *areas, Adjacency *am, BSPArea *a1, const int aIdx);
-static void ConnectUnconnectedRooms(
-	MapBuilder *mb, CArray *areas, Adjacency *am)
-{
-	int numUnconnected = 0;
-	do
-	{
-		numUnconnected = 0;
-		CA_FOREACH(BSPArea, a, *areas)
-		if (AdjacencyHasConnections(am, _ca_index) || a->isCorridor ||
-			!BSPAreaIsLeaf(a))
-		{
-			continue;
-		}
-		if (!TryConnectRooms(mb, areas, am, a, _ca_index))
-		{
-			numUnconnected++;
-		}
-		CA_FOREACH_END()
-	} while (numUnconnected > 0);
-}
 static bool RectIsAdjacent(
 	const Rect2i r1, const Rect2i r2, const int overlapSize);
 static bool TryConnectRooms(

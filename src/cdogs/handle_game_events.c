@@ -341,28 +341,21 @@ static void HandleGameEvent(
 	break;
 	case GAME_EVENT_ACTOR_DIE: {
 		TActor *a = ActorGetByUID(e.u.ActorDie.UID);
+		const struct vec2 deathPos = a->Pos;
 
 		// Check if the player has lives to revive
 		PlayerData *p = PlayerDataGetByUID(a->PlayerUID);
+		ActorDestroy(a);
 		if (p != NULL)
 		{
 			p->Lives--;
 			CASSERT(p->Lives >= 0, "Player has died too many times");
-			if (p->Lives > 0 && !gCampaign.IsClient)
+			if (p->Lives > 0 && !gCampaign.IsClient &&
+				!RespawnPlayer(&gMap, p, deathPos))
 			{
-				// Find the closest player alive; try to spawn next to that
-				// position if no other suitable position exists
-				struct vec2 defaultSpawnPosition = svec2_zero();
-				const TActor *closestActor = AIGetClosestPlayer(a->Pos);
-				if (closestActor != NULL)
-				{
-					defaultSpawnPosition = closestActor->Pos;
-				}
-				PlacePlayer(&gMap, p, defaultSpawnPosition, false);
+				PlayerExhaustSpawnLives(p);
 			}
 		}
-
-		ActorDestroy(a);
 	}
 	break;
 	case GAME_EVENT_ACTOR_BARK:

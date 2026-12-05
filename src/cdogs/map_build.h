@@ -49,6 +49,7 @@
 #pragma once
 
 #include "game_mode.h"
+#include "load_step.h"
 #include "map.h"
 #include "mission.h"
 
@@ -65,13 +66,18 @@ typedef struct
 	CArray leaveFree; // of bool
 } MapBuilder;
 
-void MapBuild(
+typedef struct MapBuildTask MapBuildTask;
+MapBuildTask *MapBuildStart(
+	Map *map, const Mission *mission, bool loadDynamic, int missionIndex,
+	GameMode mode, const CharacterStore *characters);
+LoadStepResult MapBuildStep(MapBuildTask *task);
+void MapBuildEnd(MapBuildTask *task);
+bool MapBuild(
 	Map *m, const Mission *mission, const bool loadDynamic, const int missionIndex, const GameMode mode, const CharacterStore *characters);
 void MapBuilderInit(
 	MapBuilder *mb, Map *m, const Mission *mission, const GameMode mode, const CharacterStore *characters);
 void MapBuilderTerminate(MapBuilder *mb);
 
-void MapLoadDynamic(MapBuilder *mb);
 
 uint16_t MapBuildGetAccess(const MapBuilder *mb, const struct vec2i pos);
 void MapBuildSetAccess(MapBuilder *mb, struct vec2i pos, const uint16_t v);

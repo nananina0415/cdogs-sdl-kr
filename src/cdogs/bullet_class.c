@@ -670,8 +670,9 @@ void BulletInitialize(BulletClasses *bullets)
 }
 static void BulletClassFree(BulletClass *b);
 void BulletLoadJSON(
-	BulletClasses *bullets, CArray *classes, json_t *bulletNode)
+	BulletClasses *bullets, CArray *classes, json_t **bulletRoot)
 {
+	json_t *bulletNode = *bulletRoot;
 	LOG(LM_MAP, LL_DEBUG, "loading bullets");
 	int version;
 	LoadInt(&version, bulletNode, "Version");
@@ -698,6 +699,7 @@ void BulletLoadJSON(
 	}
 
 	bullets->root = bulletNode;
+	*bulletRoot = NULL;
 }
 static void LoadParticle(
 	const ParticleClass **p, json_t *node, const char *name);
@@ -1031,6 +1033,7 @@ void BulletTerminate(BulletClasses *bullets)
 	CArrayTerminate(&bullets->Classes);
 	BulletClassesClear(&bullets->CustomClasses);
 	CArrayTerminate(&bullets->CustomClasses);
+	json_free_value(&bullets->root);
 }
 void BulletClassesClear(CArray *classes)
 {

@@ -137,8 +137,9 @@ int BulletClassesCount(const BulletClasses *classes);
 BulletClass *StrBulletClass(const char *s);
 
 void BulletInitialize(BulletClasses *bullets);
+// 무기 참조를 연결할 때까지 탄환 JSON의 소유권을 넘겨받는다.
 void BulletLoadJSON(
-	BulletClasses *bullets, CArray *classes, json_t *bulletNode);
+	BulletClasses *bullets, CArray *classes, json_t **bulletRoot);
 // 2-step initialisation since bullet and weapon reference each other
 void BulletLoadWeapons(BulletClasses *bullets);
 void BulletClassesClear(CArray *classes);

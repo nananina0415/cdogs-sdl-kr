@@ -735,7 +735,6 @@ void BulletAndWeaponInitialize(
 	enum json_error e;
 
 	// 2-pass bullet loading will free root for us
-	bool freeBRoot = true;
 	char buf[CDOGS_PATH_MAX];
 	GetDataFilePath(buf, bpath);
 	bf = fopen(buf, "r");
@@ -751,7 +750,7 @@ void BulletAndWeaponInitialize(
 			(int)e);
 		goto bail;
 	}
-	BulletLoadJSON(b, &b->Classes, broot);
+	BulletLoadJSON(b, &b->Classes, &broot);
 
 	WeaponClassesInitialize(wcs);
 	GetDataFilePath(buf, gpath);
@@ -771,7 +770,6 @@ void BulletAndWeaponInitialize(
 	WeaponClassesLoadJSON(wcs, &wcs->Guns, groot);
 
 	BulletLoadWeapons(b);
-	freeBRoot = false;
 
 bail:
 	if (bf)
@@ -782,9 +780,6 @@ bail:
 	{
 		fclose(gf);
 	}
-	if (freeBRoot)
-	{
-		json_free_value(&broot);
-	}
+	json_free_value(&broot);
 	json_free_value(&groot);
 }

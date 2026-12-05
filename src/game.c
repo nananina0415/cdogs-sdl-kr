@@ -110,6 +110,8 @@ static void PlayerSpecialCommands(TActor *actor, const int cmd)
 }
 
 static void RunGameTerminate(GameLoopData *data);
+static LoadStepResult RunGamePrepare(GameLoopData *data);
+static void RunGamePrepareFailed(GameLoopData *data);
 static void RunGameOnEnter(GameLoopData *data);
 static void RunGameOnExit(GameLoopData *data);
 static void RunGameInput(GameLoopData *data);
@@ -123,6 +125,9 @@ GameLoopData *RunGame(Campaign *co, struct MissionOptions *m, Map *map)
 	GameLoopData *g = GameLoopDataNew(
 		data, RunGameTerminate, RunGameOnEnter, RunGameOnExit, RunGameInput,
 		RunGameUpdate, RunGameDraw);
+	g->PrepareFunc = RunGamePrepare;
+	g->OnPrepareFailed = RunGamePrepareFailed;
+	g->PrepareError = TextUI(TXT_GAME_MISSION_START_FAILED);
 	g->FPS = ConfigGetInt(&gConfig, "Game.FPS");
 	g->SuperhotMode = ConfigGetBool(&gConfig, "Game.Superhot(tm)Mode");
 	return g;
@@ -148,63 +153,130 @@ static void OnGfxChangeCallback(void *data, const bool resetBg)
 static void RunGameTerminate(GameLoopData *data)
 {
 	RunGameData *rData = data->Data;
-
+	MapBuildEnd(rData->MapTask);
 	CFREE(rData);
 }
+
+static void PrepareMissionPlayers(RunGameData *rData)
+{
+	if (IsPVP(rData->co->Entry.Mode))
+	{
+		MapMarkAllAsVisited(rData->map);
+	}
+
+	CA_FOREACH(const PlayerData, p, gPlayerDatas)
+	// 원격 플레이어는 클라이언트의 준비 메시지를 받은 뒤 초기화한다.
+	if (!p->IsLocal)
+		continue;
+	GameEvent e = GameEventNew(GAME_EVENT_PLAYER_DATA);
+	e.u.PlayerData = PlayerDataMissionReset(p);
+	GameEventsEnqueue(&gGameEvents, e);
+	CA_FOREACH_END()
+	HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
+
+	// 적의 배치 기준이 되는 플레이어 위치를 먼저 정한다.
+	struct vec2 firstPos = svec2_zero();
+	CA_FOREACH(const PlayerData, p, gPlayerDatas)
+	if (!p->Ready)
+		continue;
+	firstPos = PlacePlayer(&gMap, p, firstPos, true);
+	if (svec2_is_zero(firstPos))
+	{
+		rData->SetupFailed = true;
+		break;
+	}
+	CA_FOREACH_END()
+}
+
+static LoadStepResult RunGamePrepare(GameLoopData *data)
+{
+	RunGameData *rData = data->Data;
+	switch (rData->SetupPhase)
+	{
+	case MISSION_SETUP_BEGIN:
+		BlitFillBuf(&gGraphicsDevice, colorBlack);
+		BlitUpdateFromBuf(&gGraphicsDevice, gGraphicsDevice.bkg);
+		CampaignSeedRandom(rData->co);
+		LOG(LM_MAIN, LL_DEBUG, "Building mission %d: %s", rData->m->index + 1,
+			rData->m->missionData->Title);
+		if (LogModuleGetLevel(LM_MAIN) <= LL_DEBUG) LOG_FLUSH();
+		rData->MapTask = MapBuildStart(
+			rData->map, rData->m->missionData, !rData->co->IsClient,
+			rData->m->index, rData->co->Entry.Mode, &rData->co->Setting.characters);
+		rData->SetupPhase = MISSION_SETUP_MAP;
+		return LOAD_STEP_PENDING;
+	case MISSION_SETUP_MAP:
+	{
+		const LoadStepResult result = MapBuildStep(rData->MapTask);
+		if (result == LOAD_STEP_PENDING)
+		{
+			return result;
+		}
+		MapBuildEnd(rData->MapTask);
+		rData->MapTask = NULL;
+		if (result == LOAD_STEP_FAILED)
+		{
+			return LOAD_STEP_FAILED;
+		}
+
+		// 대전 시작 위치가 매번 같아지지 않도록 맵 생성 뒤 시드를 바꾼다.
+		if (IsPVP(rData->co->Entry.Mode))
+		{
+			srand((unsigned int)time(NULL));
+		}
+		rData->SetupPhase = MISSION_SETUP_PLAYERS;
+		return LOAD_STEP_PENDING;
+	}
+	case MISSION_SETUP_PLAYERS:
+		if (rData->co->IsClient)
+		{
+			return LOAD_STEP_READY;
+		}
+		PrepareMissionPlayers(rData);
+		if (rData->SetupFailed)
+		{
+			return LOAD_STEP_FAILED;
+		}
+		if (IsPVP(rData->co->Entry.Mode))
+		{
+			return LOAD_STEP_READY;
+		}
+		rData->SetupPhase = MISSION_SETUP_OBJECTIVES;
+		return LOAD_STEP_PENDING;
+	case MISSION_SETUP_OBJECTIVES:
+	{
+		const LoadStepResult result = InitializeBadGuysStep(&rData->NextActorObjective);
+		if (result != LOAD_STEP_READY)
+		{
+			return result;
+		}
+		rData->InitialEnemiesLeft = InitialEnemyCount();
+		rData->SetupPhase = MISSION_SETUP_ENEMIES;
+		return LOAD_STEP_PENDING;
+	}
+	case MISSION_SETUP_ENEMIES:
+		if (rData->InitialEnemiesLeft > 0 && CreateInitialEnemy())
+		{
+			rData->InitialEnemiesLeft--;
+			return LOAD_STEP_PENDING;
+		}
+		return LOAD_STEP_READY;
+	}
+	return LOAD_STEP_FAILED;
+}
+
+static void RunGamePrepareFailed(GameLoopData *data)
+{
+	RunGameData *rData = data->Data;
+	LOG(LM_MAIN, LL_ERROR, "Could not start mission %d", rData->m->index + 1);
+	const NMissionEnd end = {.IsQuit = true, .Mission = rData->m->index};
+	MissionDone(rData->m, end);
+	gNetClient.Ready = false;
+}
+
 static void RunGameOnEnter(GameLoopData *data)
 {
 	RunGameData *rData = data->Data;
-
-	RunGameReset(rData);
-
-	CampaignSeedRandom(rData->co);
-	MapBuild(
-		rData->map, rData->m->missionData, !rData->co->IsClient,
-		rData->m->index, rData->co->Entry.Mode,
-		&rData->co->Setting.characters);
-
-	// Seed random if PVP mode (otherwise players will always spawn in same
-	// position)
-	if (IsPVP(rData->co->Entry.Mode))
-	{
-		srand((unsigned int)time(NULL));
-	}
-
-	if (!rData->co->IsClient)
-	{
-		// For PVP modes, mark all map as explored
-		if (IsPVP(rData->co->Entry.Mode))
-		{
-			MapMarkAllAsVisited(rData->map);
-		}
-
-		// Reset players for the mission
-		CA_FOREACH(const PlayerData, p, gPlayerDatas)
-		// Only reset for local players; for remote ones wait for the
-		// client ready message
-		if (!p->IsLocal)
-			continue;
-		GameEvent e = GameEventNew(GAME_EVENT_PLAYER_DATA);
-		e.u.PlayerData = PlayerDataMissionReset(p);
-		GameEventsEnqueue(&gGameEvents, e);
-		CA_FOREACH_END()
-		// Process the events to force add the players
-		HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
-
-		// Note: place players first,
-		// as bad guys are placed away from players
-		struct vec2 firstPos = svec2_zero();
-		CA_FOREACH(const PlayerData, p, gPlayerDatas)
-		if (!p->Ready)
-			continue;
-		firstPos = PlacePlayer(&gMap, p, firstPos, true);
-		CA_FOREACH_END()
-		if (!IsPVP(rData->co->Entry.Mode))
-		{
-			InitializeBadGuys();
-			CreateEnemies();
-		}
-	}
 
 	CameraInit(&rData->Camera);
 	// If there are no players, show the full map before starting
@@ -234,7 +306,6 @@ static void RunGameOnEnter(GameLoopData *data)
 	rData->m->state = MISSION_STATE_WAITING;
 	rData->m->isDone = false;
 	rData->m->DoneCounter = 0;
-
 	NetServerSendGameStartMessages(&gNetServer, NET_SERVER_BCAST);
 	GameEvent start = GameEventNew(GAME_EVENT_GAME_START);
 	GameEventsEnqueue(&gGameEvents, start);
@@ -264,6 +335,8 @@ static void RunGameOnEnter(GameLoopData *data)
 	}
 	e.u.SetMessage.Ticks = 3000;
 	GameEventsEnqueue(&gGameEvents, e);
+	LOG(LM_MAIN, LL_DEBUG, "Mission ready");
+	if (LogModuleGetLevel(LM_MAIN) <= LL_DEBUG) LOG_FLUSH();
 }
 static void RunGameOnExit(GameLoopData *data)
 {
@@ -582,7 +655,8 @@ static void NextLoop(RunGameData *rData, LoopRunner *l)
 			break;
 		}
 	}
-	LoopRunnerPush(l, ScreenLoading(TXT_GAME_DEBRIEFING, true, nextScreen, true));
+	LoopRunnerPush(
+		l, ScreenLoading(TXT_GAME_DEBRIEFING, true, nextScreen, true));
 	if (!HasRounds(rData->co->Entry.Mode) && !rData->co->IsComplete)
 	{
 		rData->co->MissionIndex = rData->m->NextMission;

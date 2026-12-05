@@ -165,13 +165,13 @@ void MusicPlayGeneral(MusicPlayer *mp, const MusicType type)
 		return;
 	}
 	mp->u.general = *(Mix_Music **)CArrayGet(tracks, 0);
-	// Shuffle tracks
 	if (tracks->size > 1)
 	{
-		while (mp->u.general == *(Mix_Music **)CArrayGet(tracks, 0))
-		{
-			CArrayShuffle(tracks);
-		}
+		const size_t index = 1 + (size_t)rand() % (tracks->size - 1);
+		Mix_Music **next = CArrayGet(tracks, index);
+		Mix_Music **first = CArrayGet(tracks, 0);
+		*first = *next;
+		*next = mp->u.general;
 	}
 	PlayMusic(mp);
 }
@@ -330,7 +330,11 @@ const char *MusicGetErrorMessage(const MusicPlayer *mp)
 
 void MusicChunkTerminate(MusicChunk *chunk)
 {
-	if (!chunk->isMusic && chunk->u.Chunk)
+	if (chunk->isMusic && chunk->u.Music)
+	{
+		Mix_FreeMusic(chunk->u.Music);
+	}
+	else if (!chunk->isMusic && chunk->u.Chunk)
 	{
 		Mix_FreeChunk(chunk->u.Chunk);
 	}
@@ -341,11 +345,22 @@ void MusicChunkTerminate(MusicChunk *chunk)
 void MusicPlayFromChunk(
 	MusicPlayer *mp, const MusicType type, MusicChunk *chunk)
 {
+	if (!mp->isInitialised)
+	{
+		return;
+	}
 	if ((chunk->isMusic ? chunk->u.Music == NULL : chunk->u.Chunk == NULL) &&
 		chunk->GetData)
 	{
 		chunk->isMusic = chunk->GetData(chunk, chunk->Data);
 		// Note: don't free the data; we need to reload it after it is freed in MusicStop
 	}
-	MusicPlayChunk(mp, type, chunk);
+	if (chunk->isMusic ? chunk->u.Music != NULL : chunk->u.Chunk != NULL)
+	{
+		MusicPlayChunk(mp, type, chunk);
+	}
+	else
+	{
+		MusicStop(mp);
+	}
 }

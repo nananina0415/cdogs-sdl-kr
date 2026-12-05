@@ -34,25 +34,32 @@ static char *LoadLanguageEnuString(
 	char linebuf[1024];
 	while (start)
 	{
-		long long len = MIN(1024, strlen(start));
-		char *nl = strchr(start, '\n');
-		if (nl != NULL)
+		const char *nl = strchr(start, '\n');
+		const size_t len = nl ? (size_t)(nl - start) : strlen(start);
+		if (len >= sizeof linebuf)
 		{
-			len = MIN(len, nl - start);
+			start = nl ? nl + 1 : NULL;
+			continue;
 		}
-		strncpy(linebuf, start, 1024);
+		memcpy(linebuf, start, len);
 		linebuf[len] = '\0';
 
 		// Find entry lines
-		char *equals = strstr(linebuf, " = ");
+		const char separator[] = " = \"";
+		char *equals = strstr(linebuf, separator);
 		if (equals != NULL)
 		{
 			// Key is now the start of the line
 			*equals = '\0';
 			if (strcmp(linebuf, key) == 0)
 			{
-				char *value = equals + strlen(" = \"");
+				char *value = equals + sizeof separator - 1;
 				char *endQuote = strstr(value, "\";");
+				if (!endQuote)
+				{
+					start = nl ? nl + 1 : NULL;
+					continue;
+				}
 				if (comment)
 				{
 					const char *commentStart = strstr(endQuote, "// ");

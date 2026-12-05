@@ -1,4 +1,6 @@
 #pragma once
+
+#include "../load_step.h"
 #include <stdbool.h>
 
 #include "audio.h"
@@ -57,10 +59,14 @@ CWMapType CWGetType(
 	const char *path, const char **ext, const char **ext1,
 	const int spearMission);
 int CWLoad(CWolfMap *map, const char *path, const int spearMission);
-void CWCopy(CWolfMap *dst, const CWolfMap *src);
+typedef struct CWReadTask CWReadTask;
+CWReadTask *CWReadStart(CWolfMap *map, const char *path, int spearMission);
+LoadStepResult CWReadStep(CWReadTask *task);
+void CWReadEnd(CWReadTask *task);
+bool CWHasFallbackResources(const CWolfMap *fallback, CWMapType type);
+bool CWUseFallbackResources(CWolfMap *map, const CWolfMap *fallback);
 void CWFree(CWolfMap *map);
 
-const char *CWGetDescription(CWolfMap *map, const int spearMission);
 
 void CWN3DLoadQuizzes(CWolfMap *map, const char *languageBuf);
 

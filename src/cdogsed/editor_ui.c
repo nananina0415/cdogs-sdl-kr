@@ -550,10 +550,13 @@ static EditorResult MissionChangeType(void *data, int d)
 	MissionOptionsTerminate(&gMission);
 	CampaignAndMissionSetup(mct->C, &gMission);
 	CampaignSeedRandom(mct->C);
-	MapBuild(&map, gMission.missionData, true, gMission.index, GAME_MODE_NORMAL, &mct->C->Setting.characters);
-	MissionConvertToType(gMission.missionData, &map, mct->Type);
+	const bool mapReady = MapBuild(
+		&map, gMission.missionData, true, gMission.index, GAME_MODE_NORMAL,
+		&mct->C->Setting.characters);
+	if (mapReady)
+		MissionConvertToType(gMission.missionData, &map, mct->Type);
 	MapTerminate(&map);
-	return EDITOR_RESULT_CHANGED;
+	return mapReady ? EDITOR_RESULT_CHANGED : EDITOR_RESULT_NONE;
 }
 static EditorResult MissionChangeWallStyle(void *data, int d)
 {

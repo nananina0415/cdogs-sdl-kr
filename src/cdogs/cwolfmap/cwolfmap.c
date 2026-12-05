@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <SDL_endian.h>
 #ifdef _MSC_VER
 #include <direct.h>
 #include <io.h>
@@ -33,6 +34,10 @@ CWMapType CWGetType(
 	const int spearMission)
 {
 	char pathBuf[PATH_MAX];
+	if (strlen(path) > sizeof pathBuf - sizeof "/MAPHEAD.SD2147483647")
+	{
+		return CWMAPTYPE_UNKNOWN;
+	}
 	sprintf(pathBuf, "%s/MAPHEAD.WL1", path);
 	if (access(pathBuf, F_OK) != -1)
 	{
@@ -105,83 +110,239 @@ CWMapType CWGetType(
 }
 
 static int LoadMapHead(CWolfMap *map, const char *path);
-static int LoadMapData(CWolfMap *map, const char *path);
-int CWLoad(CWolfMap *map, const char *path, const int spearMission)
+static void LevelsFree(CWolfMap *map);
+static void LevelFree(CWLevel *level);
+static int LoadLevel(
+	const CWolfMap *map, CWLevel *level, const unsigned char *data,
+	size_t dataSize, size_t offset);
+
+typedef enum
 {
+	CW_READ_MAP_HEADER,
+	CW_READ_MAP_FILE,
+	CW_READ_LEVELS,
+	CW_READ_AUDIO_HEADER,
+	CW_READ_AUDIO,
+	CW_READ_SWAP,
+	CW_READ_N3D,
+	CW_READ_COMPLETE,
+	CW_READ_FAILED
+} CWReadPhase;
+
+struct CWReadTask
+{
+	CWolfMap *Map;
+	char *Directory;
+	const char *Extension;
+	const char *Alternate;
+	CWReadPhase Phase;
+	bool ResourceFailed;
+	bool RepeatingMapFile;
+	unsigned char *MapData;
+	size_t MapDataSize;
+	int NextLevel;
+};
+
+static bool BuildWolfPath(
+	char *buffer, const size_t size, const char *directory, const char *file,
+	const char *extension)
+{
+	const int length = snprintf(buffer, size, "%s/%s.%s", directory, file, extension);
+	return length >= 0 && (size_t)length < size;
+}
+
+CWReadTask *CWReadStart(CWolfMap *map, const char *path, const int spearMission)
+{
+	CWReadTask *task = calloc(1, sizeof *task);
 	memset(map, 0, sizeof *map);
-	char pathBuf[PATH_MAX];
-	int err = 0;
-	int loadErr = 0;
-
-	const char *ext = "WL1";
-	const char *ext1 = "WL1";
-	map->type = CWGetType(path, &ext, &ext1, spearMission);
-	if (map->type == CWMAPTYPE_UNKNOWN)
+	if (task)
 	{
-		err = -1;
-		fprintf(stderr, "Cannot find map at %s\n", path);
-		goto bail;
-	}
-
-#define _TRY_LOAD(_fn, _loadFunc, ...)                                        \
-	sprintf(pathBuf, "%s/" _fn ".%s", path, ext);                             \
-	loadErr = _loadFunc(__VA_ARGS__);                                         \
-	if (loadErr != 0)                                                         \
-	{                                                                         \
-		sprintf(pathBuf, "%s/" _fn ".%s", path, ext1);                        \
-		loadErr = _loadFunc(__VA_ARGS__);                                     \
-		if (loadErr != 0)                                                     \
-		{                                                                     \
-			err = loadErr;                                                    \
-		}                                                                     \
-	}
-	_TRY_LOAD("MAPHEAD", LoadMapHead, map, pathBuf);
-
-	if (map->type == CWMAPTYPE_BS1 || map->type == CWMAPTYPE_BS6)
-	{
-		_TRY_LOAD("MAPTEMP", LoadMapData, map, pathBuf);
-	}
-	else
-	{
-		_TRY_LOAD("GAMEMAPS", LoadMapData, map, pathBuf);
-	}
-
-	_TRY_LOAD("AUDIOHED", CWAudioLoadHead, &map->audio.head, pathBuf);
-
-	_TRY_LOAD("AUDIOT", CWAudioLoadAudioT, &map->audio, map->type, pathBuf);
-
-	if (map->type == CWMAPTYPE_N3D)
-	{
-		// N3D stores music as ogg files in wad
-		sprintf(pathBuf, "%s/noah3d.wad", path);
-		loadErr = CWAudioN3DLoadAudioWAD(&map->audio, pathBuf);
-		if (loadErr != 0)
+		task->Map = map;
+		task->Directory = malloc(strlen(path) + 1);
+		if (!task->Directory)
 		{
-			err = loadErr;
+			free(task);
+			return NULL;
 		}
+		strcpy(task->Directory, path);
+		task->Extension = task->Alternate = "WL1";
+		map->type = CWGetType(path, &task->Extension, &task->Alternate, spearMission);
+		if (map->type == CWMAPTYPE_UNKNOWN)
+		{
+			task->Phase = CW_READ_FAILED;
+		}
+	}
+	return task;
+}
 
-		// Load custom level data
-		sprintf(pathBuf, "%s/noah3d.pk3", path);
-		char *languageBuf = CWN3DLoadLanguageEnu(pathBuf);
+static int ReadLevelFile(CWReadTask *task, const char *path);
+static int CWReadFile(CWReadTask *task, const char *file, const char *extension)
+{
+	char path[PATH_MAX];
+	if (!BuildWolfPath(path, sizeof path, task->Directory, file, extension))
+	{
+		return -1;
+	}
+	CWolfMap *map = task->Map;
+	switch (task->Phase)
+	{
+	case CW_READ_MAP_HEADER:
+		return LoadMapHead(map, path);
+	case CW_READ_MAP_FILE:
+		return ReadLevelFile(task, path);
+	case CW_READ_AUDIO_HEADER:
+		return CWAudioLoadHead(&map->audio.head, path);
+	case CW_READ_AUDIO:
+		return CWAudioLoadAudioT(&map->audio, map->type, path);
+	case CW_READ_SWAP:
+		return CWVSwapLoad(&map->vswap, path);
+	default:
+		return -1;
+	}
+}
+
+static int CWReadWithAlternate(CWReadTask *task, const char *file)
+{
+	int result = CWReadFile(task, file, task->Extension);
+	if (result != 0 && strcmp(task->Extension, task->Alternate) != 0)
+	{
+		result = CWReadFile(task, file, task->Alternate);
+		if (task->Phase == CW_READ_MAP_FILE)
+		{
+			task->RepeatingMapFile = true;
+		}
+	}
+	return result;
+}
+
+static void CWReadN3D(CWReadTask *task)
+{
+	CWolfMap *map = task->Map;
+	char path[PATH_MAX];
+	if (!BuildWolfPath(path, sizeof path, task->Directory, "noah3d", "wad") ||
+		CWAudioN3DLoadAudioWAD(&map->audio, path) != 0)
+	{
+		task->ResourceFailed = true;
+	}
+	if (BuildWolfPath(path, sizeof path, task->Directory, "noah3d", "pk3"))
+	{
+		char *language = CWN3DLoadLanguageEnu(path);
 		for (int i = 0; i < map->nLevels; i++)
 		{
-			map->levels[i].description =
-				CWLevelN3DLoadDescription(languageBuf, i);
+			map->levels[i].description = CWLevelN3DLoadDescription(language, i);
 		}
-
-		CWN3DLoadQuizzes(map, languageBuf);
-		free(languageBuf);
+		CWN3DLoadQuizzes(map, language);
+		free(language);
 	}
+}
 
-	_TRY_LOAD("VSWAP", CWVSwapLoad, &map->vswap, pathBuf);
+static const char *WolfLevelFile(const CWolfMap *map)
+{
+	return map->type == CWMAPTYPE_BS1 || map->type == CWMAPTYPE_BS6 ?
+		"MAPTEMP" : "GAMEMAPS";
+}
 
-bail:
-	return err;
+LoadStepResult CWReadStep(CWReadTask *task)
+{
+	if (!task)
+	{
+		return LOAD_STEP_FAILED;
+	}
+	CWolfMap *map = task->Map;
+	switch (task->Phase)
+	{
+	case CW_READ_MAP_HEADER:
+		task->Phase = CWReadWithAlternate(task, "MAPHEAD") == 0 ?
+			CW_READ_MAP_FILE : CW_READ_FAILED;
+		break;
+	case CW_READ_MAP_FILE:
+		task->Phase = CWReadWithAlternate(task, WolfLevelFile(map)) == 0 ?
+			CW_READ_LEVELS : CW_READ_FAILED;
+		break;
+	case CW_READ_LEVELS:
+	{
+		const int n = task->NextLevel;
+		if (LoadLevel(map, &map->levels[n], task->MapData,
+				task->MapDataSize, map->mapHead.ptr[n]) != 0)
+		{
+			LevelsFree(map);
+			free(task->MapData);
+			task->MapData = NULL;
+			task->Phase = CW_READ_FAILED;
+			if (!task->RepeatingMapFile &&
+				strcmp(task->Extension, task->Alternate) != 0)
+			{
+				task->Phase = CW_READ_MAP_FILE;
+				if (CWReadFile(task, WolfLevelFile(map), task->Alternate) == 0)
+				{
+					task->Phase = CW_READ_LEVELS;
+				}
+				else
+				{
+					task->Phase = CW_READ_FAILED;
+				}
+				task->RepeatingMapFile = true;
+			}
+			break;
+		}
+		if (++task->NextLevel == map->nLevels)
+		{
+			free(task->MapData);
+			task->MapData = NULL;
+			task->Phase = CW_READ_AUDIO_HEADER;
+		}
+		break;
+	}
+	case CW_READ_AUDIO_HEADER:
+		task->ResourceFailed |= CWReadWithAlternate(task, "AUDIOHED") != 0;
+		task->Phase = CW_READ_AUDIO;
+		break;
+	case CW_READ_AUDIO:
+		task->ResourceFailed |= CWReadWithAlternate(task, "AUDIOT") != 0;
+		task->Phase = CW_READ_SWAP;
+		break;
+	case CW_READ_SWAP:
+		task->ResourceFailed |= CWReadWithAlternate(task, "VSWAP") != 0;
+		task->Phase = map->type == CWMAPTYPE_N3D ? CW_READ_N3D : CW_READ_COMPLETE;
+		break;
+	case CW_READ_N3D:
+		CWReadN3D(task);
+		task->Phase = CW_READ_COMPLETE;
+		break;
+	case CW_READ_COMPLETE:
+		return task->ResourceFailed ? LOAD_STEP_FAILED : LOAD_STEP_READY;
+	case CW_READ_FAILED:
+		return LOAD_STEP_FAILED;
+	}
+	return LOAD_STEP_PENDING;
+}
+
+void CWReadEnd(CWReadTask *task)
+{
+	if (task)
+	{
+		free(task->Directory);
+		free(task->MapData);
+		free(task);
+	}
+}
+
+int CWLoad(CWolfMap *map, const char *path, const int spearMission)
+{
+	CWReadTask *task = CWReadStart(map, path, spearMission);
+	LoadStepResult result;
+	do
+	{
+		result = CWReadStep(task);
+	} while (result == LOAD_STEP_PENDING);
+	CWReadEnd(task);
+	return result == LOAD_STEP_READY ? 0 : -1;
 }
 static int LoadMapHead(CWolfMap *map, const char *path)
 {
 	int err = 0;
-	memset(&map->mapHead, 0, sizeof map->mapHead);
+	CWMapHead loaded;
+	memset(&loaded, 0, sizeof loaded);
 	FILE *f = fopen(path, "rb");
 	if (!f)
 	{
@@ -189,16 +350,28 @@ static int LoadMapHead(CWolfMap *map, const char *path)
 		fprintf(stderr, "Failed to read %s\n", path);
 		goto bail;
 	}
-	const size_t size = sizeof map->mapHead;
 	// Read as many maps as we can; some versions of the game (SOD MP) truncate
 	// the headers
-	(void)!fread((void *)&map->mapHead, 1, size, f);
-	if (map->mapHead.magic != MAGIC)
+	const size_t count = fread(&loaded, 1, sizeof loaded, f);
+	if (count < sizeof loaded.magic ||
+		(count - sizeof loaded.magic) % sizeof *loaded.ptr != 0 ||
+		ferror(f))
 	{
 		err = -1;
-		fprintf(stderr, "Unexpected magic value: %x\n", map->mapHead.magic);
 		goto bail;
 	}
+	loaded.magic = SDL_SwapLE16(loaded.magic);
+	if (loaded.magic != MAGIC)
+	{
+		err = -1;
+		fprintf(stderr, "Unexpected magic value: %x\n", loaded.magic);
+		goto bail;
+	}
+	for (int i = 0; i < CW_LEVELS; i++)
+	{
+		loaded.ptr[i] = (int32_t)SDL_SwapLE32((uint32_t)loaded.ptr[i]);
+	}
+	map->mapHead = loaded;
 
 bail:
 	if (f)
@@ -208,15 +381,13 @@ bail:
 	return err;
 }
 
-static void LevelsFree(CWolfMap *map);
-
-static int LoadLevel(
-	const CWolfMap *map, CWLevel *level, const unsigned char *data,
-	const int off);
-static int LoadMapData(CWolfMap *map, const char *path)
+static int ReadLevelFile(CWReadTask *task, const char *path)
 {
+	CWolfMap *map = task->Map;
 	int err = 0;
 	unsigned char *buf = NULL;
+	CWLevel *levels = NULL;
+	int count = 0;
 	FILE *f = fopen(path, "rb");
 	if (!f)
 	{
@@ -224,33 +395,46 @@ static int LoadMapData(CWolfMap *map, const char *path)
 		fprintf(stderr, "Failed to read %s\n", path);
 		goto bail;
 	}
-	fseek(f, 0, SEEK_END);
+	if (fseek(f, 0, SEEK_END) != 0)
+	{
+		err = -1;
+		goto bail;
+	}
 	const long fsize = ftell(f);
-	fseek(f, 0, SEEK_SET);
+	if (fsize <= 0 || fseek(f, 0, SEEK_SET) != 0)
+	{
+		err = -1;
+		goto bail;
+	}
 	buf = malloc(fsize);
-	if (fread(buf, 1, fsize, f) != (size_t)fsize)
+	if (!buf || fread(buf, 1, fsize, f) != (size_t)fsize)
 	{
 		err = -1;
 		fprintf(stderr, "Failed to read file\n");
 		goto bail;
 	}
 
-	LevelsFree(map);
-
-	for (const int32_t *ptr = &map->mapHead.ptr[0]; *ptr > 0; ptr++)
+	while (count < CW_LEVELS && map->mapHead.ptr[count] > 0)
 	{
-		map->nLevels++;
+		count++;
 	}
-	map->levels = malloc(sizeof(CWLevel) * map->nLevels);
-	CWLevel *lPtr = map->levels;
-	for (const int32_t *ptr = &map->mapHead.ptr[0]; *ptr > 0; ptr++, lPtr++)
+	if (count == 0)
 	{
-		err = LoadLevel(map, lPtr, buf, *ptr);
-		if (err != 0)
-		{
-			goto bail;
-		}
+		err = -1;
+		goto bail;
 	}
+	levels = calloc(count, sizeof *levels);
+	if (!levels)
+	{
+		err = -1;
+		goto bail;
+	}
+	map->levels = levels;
+	map->nLevels = count;
+	task->MapData = buf;
+	task->MapDataSize = (size_t)fsize;
+	task->NextLevel = 0;
+	buf = NULL;
 
 bail:
 	if (f)
@@ -258,41 +442,49 @@ bail:
 		fclose(f);
 	}
 	free(buf);
-	if (err != 0)
-	{
-		CWFree(map);
-	}
 	return err;
 }
 static int LoadPlane(
-	const CWolfMap *map, CWPlane *plane, const unsigned char *data,
-	const uint32_t off, unsigned char *buf, const int bufSize);
+	CWPlane *plane, const unsigned char *data, size_t compressedLen,
+	size_t cellCount, bool hasFinalLength);
 // https://moddingwiki.shikadi.net/wiki/GameMaps_Format#Level_headers
 static int LoadLevel(
 	const CWolfMap *map, CWLevel *level, const unsigned char *data,
-	const int off)
+	const size_t dataSize, const size_t off)
 {
-	int err = 0;
-	unsigned char *buf = NULL;
-	level->description = NULL;
+	if (off > dataSize || sizeof level->header > dataSize - off)
+	{
+		return -1;
+	}
 	memcpy(&level->header, data + off, sizeof(level->header));
-
-	const int bufSize =
-		level->header.width * level->header.height * sizeof(uint16_t);
-	buf = malloc(bufSize);
+	level->header.width = SDL_SwapLE16(level->header.width);
+	level->header.height = SDL_SwapLE16(level->header.height);
+	if (level->header.width == 0 || level->header.height == 0 ||
+		level->header.width > UINT16_MAX / sizeof(uint16_t) / level->header.height)
+	{
+		return -1;
+	}
+	const size_t cellCount = (size_t)level->header.width * level->header.height;
+	const bool hasFinalLength =
+		map->type != CWMAPTYPE_BS6 && map->type != CWMAPTYPE_BS1;
+	const uint32_t offsets[] = {
+		SDL_SwapLE32(level->header.offPlane0), SDL_SwapLE32(level->header.offPlane1),
+		SDL_SwapLE32(level->header.offPlane2)};
+	const uint16_t lengths[] = {
+		SDL_SwapLE16(level->header.lenPlane0), SDL_SwapLE16(level->header.lenPlane1),
+		SDL_SwapLE16(level->header.lenPlane2)};
 	for (int i = 0; i < NUM_PLANES; i++)
 	{
-		const int32_t plen = *(&level->header.lenPlane0 + i);
-		if (plen <= 0)
+		const size_t poff = offsets[i];
+		const size_t plen = lengths[i];
+		if (plen == 0)
 		{
-			memset(&level->planes[i], 0, sizeof level->planes[i]);
 			continue;
 		}
-		const uint32_t poff = *(&level->header.offPlane0 + i);
-		err = LoadPlane(map, &level->planes[i], data, poff, buf, bufSize);
-		if (err != 0)
+		if (poff == 0 || poff > dataSize || plen > dataSize - poff ||
+			LoadPlane(&level->planes[i], data + poff, plen, cellCount, hasFinalLength) != 0)
 		{
-			goto bail;
+			return -1;
 		}
 	}
 
@@ -314,67 +506,95 @@ static int LoadLevel(
 		}
 	}
 
-bail:
-	free(buf);
-	return err;
+	return 0;
 }
 static int LoadPlane(
-	const CWolfMap *map, CWPlane *plane, const unsigned char *data,
-	const uint32_t off, unsigned char *buf, const int bufSize)
+	CWPlane *plane, const unsigned char *data, const size_t compressedLen,
+	const size_t cellCount, const bool hasFinalLength)
 {
-	int err = 0;
-
-	if (off == 0)
+	if (compressedLen < 2)
 	{
-		goto bail;
+		return -1;
 	}
-
-	ExpandCarmack(data + off, buf);
-	plane->len = bufSize;
-	plane->plane = malloc(bufSize);
-	const bool hasFinalLength =
-		map->type != CWMAPTYPE_BS6 && map->type != CWMAPTYPE_BS1;
-	ExpandRLEW(buf, (unsigned char *)plane->plane, MAGIC, hasFinalLength);
-
-bail:
-	return err;
+	const size_t intermediateLen = (uint16_t)(data[0] | (data[1] << 8));
+	if (intermediateLen < 2)
+	{
+		return -1;
+	}
+	unsigned char *intermediate = malloc(intermediateLen);
+	plane->plane = malloc(cellCount * sizeof *plane->plane);
+	const bool success = intermediate && plane->plane &&
+		ExpandCarmack(data, compressedLen, intermediate, intermediateLen) &&
+		ExpandRLEW(intermediate, intermediateLen, plane->plane, cellCount,
+			MAGIC, hasFinalLength);
+	free(intermediate);
+	if (!success)
+	{
+		free(plane->plane);
+		plane->plane = NULL;
+		return -1;
+	}
+	plane->len = (int)(cellCount * sizeof *plane->plane);
+	return 0;
 }
 
-void CWCopy(CWolfMap *dst, const CWolfMap *src)
+bool CWHasFallbackResources(const CWolfMap *fallback, const CWMapType type)
 {
-	memcpy(dst, src, sizeof *dst);
-	const size_t levelsSize = sizeof(CWLevel) * dst->nLevels;
-	dst->levels = malloc(levelsSize);
-	memcpy(dst->levels, src->levels, levelsSize);
-	for (int i = 0; i < dst->nLevels; i++)
+	return fallback && fallback->type == type && fallback->audio.data &&
+		fallback->audio.head.offsets && fallback->vswap.data &&
+		!fallback->audio.wad;
+}
+
+bool CWUseFallbackResources(CWolfMap *map, const CWolfMap *fallback)
+{
+	if (map->nLevels == 0 || !CWHasFallbackResources(fallback, map->type))
 	{
-		for (int j = 0; j < NUM_PLANES; j++)
-		{
-			const int len = dst->levels[i].planes[j].len;
-			dst->levels[i].planes[j].plane = malloc(len);
-			memcpy(
-				dst->levels[i].planes[j].plane, src->levels[i].planes[j].plane,
-				len);
-		}
-		if (src->levels[i].description)
-		{
-			dst->levels[i].description = strdup(src->levels[i].description);
-		}
+		return false;
 	}
-	const size_t audioHeadLen = dst->audio.head.nOffsets * sizeof(uint32_t);
-	dst->audio.head.offsets = malloc(audioHeadLen);
-	memcpy(dst->audio.head.offsets, src->audio.head.offsets, audioHeadLen);
-	const uint32_t audioDataLen =
-		dst->audio.head.offsets[dst->audio.head.nOffsets - 1];
-	dst->audio.data = malloc(audioDataLen);
-	memcpy(dst->audio.data, src->audio.data, audioDataLen);
-	dst->vswap.data = malloc(dst->vswap.dataLen);
-	memcpy(dst->vswap.data, src->vswap.data, dst->vswap.dataLen);
-	const size_t vswapSoundsLen = dst->vswap.nSounds * sizeof(CWVSwapSound);
-	dst->vswap.sounds = malloc(vswapSoundsLen);
-	memcpy(dst->vswap.sounds, src->vswap.sounds, vswapSoundsLen);
-	// TODO: copy wad
-	// TODO: copy quizzes
+	CWAudio audio = {0};
+	CWVSwap vswap = {0};
+	if (!map->audio.data || !map->audio.head.offsets)
+	{
+		audio = fallback->audio;
+		const size_t headSize = audio.head.nOffsets * sizeof *audio.head.offsets;
+		audio.head.offsets = malloc(headSize);
+		audio.data = malloc(audio.dataLen);
+		if (!audio.head.offsets || !audio.data)
+		{
+			goto fail;
+		}
+		memcpy(audio.head.offsets, fallback->audio.head.offsets, headSize);
+		memcpy(audio.data, fallback->audio.data, audio.dataLen);
+	}
+	if (!map->vswap.data)
+	{
+		vswap = fallback->vswap;
+		const size_t soundsSize = vswap.nSounds * sizeof *vswap.sounds;
+		vswap.data = malloc(vswap.dataLen);
+		vswap.sounds = soundsSize ? malloc(soundsSize) : NULL;
+		if (!vswap.data || (soundsSize && !vswap.sounds))
+		{
+			goto fail;
+		}
+		memcpy(vswap.data, fallback->vswap.data, vswap.dataLen);
+		if (soundsSize) memcpy(vswap.sounds, fallback->vswap.sounds, soundsSize);
+	}
+	if (audio.data)
+	{
+		CWAudioFree(&map->audio);
+		map->audio = audio;
+	}
+	if (vswap.data)
+	{
+		CWVSwapFree(&map->vswap);
+		map->vswap = vswap;
+	}
+	return true;
+
+fail:
+	CWAudioFree(&audio);
+	CWVSwapFree(&vswap);
+	return false;
 }
 
 void CWFree(CWolfMap *map)
@@ -393,7 +613,6 @@ void CWFree(CWolfMap *map)
 	free(map->quizzes);
 	memset(map, 0, sizeof *map);
 }
-static void LevelFree(CWLevel *level);
 static void LevelsFree(CWolfMap *map)
 {
 	for (int i = 0; i < map->nLevels; i++)
@@ -401,6 +620,7 @@ static void LevelsFree(CWolfMap *map)
 		LevelFree(&map->levels[i]);
 	}
 	free(map->levels);
+	map->levels = NULL;
 	map->nLevels = 0;
 }
 static void LevelFree(CWLevel *level)
@@ -410,107 +630,6 @@ static void LevelFree(CWLevel *level)
 		free(level->planes[i].plane);
 	}
 	free(level->description);
-}
-
-const char *CWGetDescription(CWolfMap *map, const int spearMission)
-{
-	switch (map->type)
-	{
-	case CWMAPTYPE_BS1:
-	case CWMAPTYPE_BS6: // fallthrough
-		return "You're pitted against Dr. Pyrus Goldfire. He's found a way to "
-			   "replicate pure gold, which he's using to fund his maniacal "
-			   "plan. Goldfire has built six highly-secure, futuristic "
-			   "locations where his creations are being hatched. It's up to "
-			   "you to penetrate his security and stop him at all costs.";
-	case CWMAPTYPE_N3D:
-		return "It's been a long journey. In just a few days, the ark doors "
-			   "will open and Noah, his family & the animals will be back on "
-			   "dry land. But the animals have become a bit restless and are "
-			   "out of their cages. Camels, giraffes, monkeys, kangaroos and "
-			   "more are wandering throughout the corridors of the ark. As "
-			   "Noah, it's your job to regain order & get the animals to "
-			   "sleep until you leave the ark. Your only tool to accomplish "
-			   "this is the food you brought aboard the ark. Can it be done? "
-			   "You bet! But how?";
-	case CWMAPTYPE_SOD:
-		switch (spearMission)
-		{
-		case 1:
-			return "It's World War II and you are B.J. Blazkowicz, the "
-				   "Allies' "
-				   "most valuable agent. In the midst of the German "
-				   "Blitzkrieg, "
-				   "the Spear that pierced the side of Christ is taken from "
-				   "Versailles by the Nazis and secured in the impregnable "
-				   "Castle "
-				   "Wolfenstein. According to legend, no man can be defeated "
-				   "when "
-				   "he has the Spear. Hitler believes himself to be "
-				   "invincible "
-				   "with the power of the Spear as his brutal army sweeps "
-				   "across "
-				   "Europe.\n\nYour mission is to infiltrate the heavily "
-				   "guarded "
-				   "Nazi stronghold and recapture the Spear from an already "
-				   "unbalanced Hitler. The loss of his most coveted weapon "
-				   "could "
-				   "push him over the edge. It could also get you ripped to "
-				   "pieces.";
-		case 2:
-			return "Six weeks after the Spear of Destiny has been brought out "
-				   "of enemy hands, the Axis mounts a successful commando "
-				   "raid to recover it! After a bloody battle and narrow "
-				   "escape, it's taken to the Nazis' Secret Scandinavian "
-				   "Base, excavated from the solid rock of a fjord. The "
-				   "fortress is said to be impregnable!";
-		case 3:
-			return "As the Allies' top agent, you face your toughest "
-				   "challenge yet! Learning from his past mistakes, Hitler "
-				   "has expanded his subterranean command bunker beneath the "
-				   "chancellery in Berlin so that he can keep the Spear of "
-				   "Destiny nearby and well-guarded!\n\nCalling upon the dark "
-				   "forces of the occult, Hitler can see into the future and "
-				   "obtain the plans to future weapon systems!";
-		}
-		break;
-	case CWMAPTYPE_WL1:
-		return "Captured in your attempt to grab the secret plans, you "
-			   "were taken to the Nazi prison Castle Wolfenstein for "
-			   "questioning and eventual execution. Now for twelve long "
-			   "days you've been imprisoned beneath the castle fortress. "
-			   "Just beyond your cell door sits a lone thick-necked Nazi "
-			   "guard. He assisted an SS Dentist / Mechanic in an attempt "
-			   "to jump start your tonsils earlier that morning. You're "
-			   "at your breaking point! Quivering on the floor you beg "
-			   "for medical assistance in return for information. His "
-			   "face hints a smug grin of victory as he reaches for his "
-			   "keys. He opens the door, tumblers in the lock echo "
-			   "through the corridors and the door squeaks open. HIS "
-			   "MISTAKE!\n\nA single kick to his knee sends him to the "
-			   "floor. Giving him your version of the victory sign, you "
-			   "grab his knife and quickly finish the job. You stand over "
-			   "the guard's fallen body, grabbing frantically for his "
-			   "gun. You're not sure if the other guards heard his "
-			   "muffled scream. Deep in the belly of a Nazi dungeon, you "
-			   "must escape. This desperate act has sealed your fate-get "
-			   "out or die trying.";
-	case CWMAPTYPE_WL6:
-		return "You're William J. \"B.J.\" Blazkowicz, the Allies' bad "
-			   "boy of espionage and a terminal action seeker. Your "
-			   "mission was to infiltrate the Nazi fortress Castle "
-			   "Hollehammer and find the plans for Operation Eisenfaust "
-			   "(Iron Fist), the Nazi's blueprint for building the "
-			   "perfect army. Rumors are that deep within Castle "
-			   "Hollehammer the diabolical Dr. Schabbs has perfected a "
-			   "technique for building a fierce army from the bodies of "
-			   "the dead. It's so far removed from reality that it would "
-			   "seem silly if it wasn't so sick. But what if it were "
-			   "true?";
-	default:
-		break;
-	}
-	return NULL;
 }
 
 void CWN3DLoadQuizzes(CWolfMap *map, const char *languageBuf)
@@ -573,8 +692,13 @@ int CWGetAudioSampleRate(const CWolfMap *map)
 uint16_t CWLevelGetCh(
 	const CWLevel *level, const int planeIndex, const int x, const int y)
 {
+	if ((unsigned int)planeIndex >= NUM_PLANES || (unsigned int)x >= level->header.width ||
+		(unsigned int)y >= level->header.height)
+	{
+		return 0;
+	}
 	const CWPlane *plane = &level->planes[planeIndex];
-	return plane->plane[y * level->header.width + x];
+	return plane->plane ? plane->plane[(size_t)y * level->header.width + x] : 0;
 }
 
 static const CWTile tileMap[] = {

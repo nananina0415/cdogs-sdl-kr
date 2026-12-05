@@ -51,8 +51,12 @@ typedef struct
 	CampaignSetting *c;
 	GameMode gameMode;
 	const CampaignEntry *entry;
+	CampaignLoadTask *LoadTask;
+	char *WrappedDescription;
+	int WrapWidth, Language;
 } ScreenCampaignIntroData;
 static void CampaignIntroTerminate(GameLoopData *data);
+static LoadStepResult CampaignIntroPrepare(GameLoopData *data);
 static void CampaignIntroOnEnter(GameLoopData *data);
 static void CampaignIntroOnExit(GameLoopData *data);
 static void CampaignIntroInput(GameLoopData *data);
@@ -62,35 +66,51 @@ GameLoopData *ScreenCampaignIntro(
 	CampaignSetting *c, const GameMode gameMode, const CampaignEntry *entry)
 {
 	ScreenCampaignIntroData *data;
-	CMALLOC(data, sizeof *data);
+	CCALLOC(data, sizeof *data);
+	data->waitResult = EVENT_WAIT_CONTINUE;
 	data->c = c;
 	data->gameMode = gameMode;
 	data->entry = entry;
-	return GameLoopDataNew(
+	GameLoopData *loop = GameLoopDataNew(
 		data, CampaignIntroTerminate, CampaignIntroOnEnter,
 		CampaignIntroOnExit, CampaignIntroInput, CampaignIntroUpdate,
 		CampaignIntroDraw);
+	if (!gCampaign.IsLoaded)
+	{
+		loop->PrepareFunc = CampaignIntroPrepare;
+		loop->PrepareError = TextUI(TXT_GAMEDATA_FAILED_TO_LOAD_CAMPAIGN);
+	}
+	return loop;
 }
 static void CampaignIntroTerminate(GameLoopData *data)
 {
 	ScreenCampaignIntroData *mData = data->Data;
+	CampaignLoadEnd(mData->LoadTask);
+	CFREE(mData->WrappedDescription);
 	CFREE(mData);
 }
-static void CampaignIntroOnEnter(GameLoopData *data)
+static LoadStepResult CampaignIntroPrepare(GameLoopData *data)
 {
 	ScreenCampaignIntroData *sData = data->Data;
-	gCampaign.Entry.Mode = sData->gameMode;
-	if (!gCampaign.IsLoaded && !CampaignLoad(&gCampaign, sData->entry))
+	if (!sData->LoadTask)
 	{
-		// Failed to load
-		LOG(LM_MAIN, LL_ERROR, "cannot load campaign %s", sData->entry->Info);
+		gCampaign.Entry.Mode = sData->gameMode;
+		sData->LoadTask = CampaignLoadStart(&gCampaign, sData->entry);
 	}
-	else
+	const LoadStepResult result = CampaignLoadStep(sData->LoadTask);
+	if (result != LOAD_STEP_PENDING)
 	{
-		MusicPlayFromChunk(
-			&gSoundDevice.music, MUSIC_MENU,
-			&sData->c->CustomSongs[MUSIC_MENU]);
+		CampaignLoadEnd(sData->LoadTask);
+		sData->LoadTask = NULL;
 	}
+	return result;
+}
+
+static void CampaignIntroOnEnter(GameLoopData *data)
+{
+	const ScreenCampaignIntroData *sData = data->Data;
+	MusicPlayFromChunk(
+		&gSoundDevice.music, MUSIC_MENU, &sData->c->CustomSongs[MUSIC_MENU]);
 }
 static void CampaignIntroOnExit(GameLoopData *data)
 {
@@ -122,6 +142,8 @@ static GameLoopResult CampaignIntroUpdate(GameLoopData *data, LoopRunner *l)
 		sData->waitResult == EVENT_WAIT_OK)
 	{
 		// Switch to num players selection
+		LOG(LM_MAIN, LL_DEBUG, "Opening player selection");
+		if (LogModuleGetLevel(LM_MAIN) <= LL_DEBUG) LOG_FLUSH();
 		LoopRunnerPush(
 			l,
 			ScreenLoading(
@@ -129,6 +151,23 @@ static GameLoopResult CampaignIntroUpdate(GameLoopData *data, LoopRunner *l)
 				NumPlayersSelection(&gGraphicsDevice, &gEventHandlers), true));
 	}
 	return UPDATE_RESULT_OK;
+}
+static const char *CampaignWrappedDescription(ScreenCampaignIntroData *data, const int width)
+{
+	const int language = ConfigGetEnum(&gConfig, "Interface.Language");
+	if (width != data->WrapWidth || language != data->Language)
+	{
+		CFREE(data->WrappedDescription);
+		const char *text = TextLocal(data->c->Description);
+		if (text && *text)
+		{
+			CMALLOC(data->WrappedDescription, strlen(text) * 2 + 1);
+			FontSplitLines(text, data->WrappedDescription, width);
+		}
+		data->WrapWidth = width;
+		data->Language = language;
+	}
+	return data->WrappedDescription;
 }
 static void CampaignIntroDraw(GameLoopData *data)
 {
@@ -159,10 +198,10 @@ static void CampaignIntroDraw(GameLoopData *data)
 	FontStrEllipsis(title, svec2i_zero(), opts);
 	CFREE(buf);
 
-	const char *description = TextLocal(sData->c->Description);
-	if (description && *description)
+	const char *description = CampaignWrappedDescription(data->Data, w * 5 / 6);
+	if (description)
 	{
-		FontStrMaskWrap(description, svec2i(w / 12, y), colorWhite, w * 5 / 6);
+		FontStrMask(description, svec2i(w / 12, y), colorWhite);
 	}
 
 	BlitUpdateFromBuf(&gGraphicsDevice, gGraphicsDevice.screen);
@@ -173,9 +212,8 @@ typedef struct
   MissionBriefingData *bData;
 	char Password[32];
 	FontOpts PasswordOpts;
-	int TypewriterCount;
-	char *TypewriterBuf;
-	bool FinishTypewriter;
+	TextReveal Reveal;
+	bool Advance;
 	CampaignSetting *C;
 	EventWaitResult waitResult;
 } MissionBriefingScreenData;
@@ -207,8 +245,8 @@ GameLoopData *ScreenMissionBriefing(
 	{
     // Split the description, and prepare it for typewriter effect
     MissionBriefingDescription(mData->bData, m, w, h, y);
-    CCALLOC(mData->TypewriterBuf, strlen(mData->bData->Description) + 1);
 	}
+	TextRevealInit(&mData->Reveal, mData->bData->Description);
 	mData->C = c;
 	mData->bData->MissionOptions = m;
 
@@ -224,7 +262,7 @@ static void MissionBriefingTerminate(GameLoopData *data)
 	CFREE(mData->bData->Title);
 	CFREE(mData->bData->Description);
 	CFREE(mData->bData);
-	CFREE(mData->TypewriterBuf);
+	TextRevealTerminate(&mData->Reveal);
 	CFREE(mData);
 }
 static void MissionBriefingOnEnter(GameLoopData *data)
@@ -253,31 +291,19 @@ static void MissionBriefingInput(GameLoopData *data)
 	int cmds[MAX_LOCAL_PLAYERS];
 	memset(cmds, 0, sizeof cmds);
 	GetPlayerCmds(&gEventHandlers, &cmds);
-	if (mData->bData->Description)
-	{
-		// Check for player input; if any then skip to the end of the briefing
-		for (int i = 0; i < MAX_LOCAL_PLAYERS; i++)
-		{
-			if (AnyButton(cmds[i]))
-			{
-				// If the typewriter is still going, skip to end
-				if (mData->bData->Description[mData->TypewriterCount] != '\0')
-				{
-					mData->FinishTypewriter = true;
-					return;
-				}
-				// Otherwise, exit out of loop
-				mData->waitResult = EVENT_WAIT_OK;
-				MenuPlaySound(MENU_SOUND_ENTER);
-			}
-		}
-	}
-	// Check if anyone pressed escape
-	if (EventIsEscape(
-			&gEventHandlers, cmds, GetMenuCmd(&gEventHandlers, false)))
+	const int menuCmd = GetMenuCmd(&gEventHandlers, false);
+	if (EventIsEscape(&gEventHandlers, cmds, menuCmd))
 	{
 		mData->waitResult = EVENT_WAIT_CANCEL;
+		return;
 	}
+	int advanceCmd = menuCmd;
+	for (int i = 0; i < MAX_LOCAL_PLAYERS; i++)
+	{
+		advanceCmd |= cmds[i];
+	}
+	mData->Advance = gEventHandlers.LocalInput == LOCAL_INPUT_AUTOMATIC ?
+		Button1(advanceCmd) : AnyButton(advanceCmd);
 }
 static GameLoopResult MissionBriefingUpdate(GameLoopData *data, LoopRunner *l)
 {
@@ -295,23 +321,16 @@ static GameLoopResult MissionBriefingUpdate(GameLoopData *data, LoopRunner *l)
 		goto bail;
 	}
 
-	if (mData->FinishTypewriter)
+	switch (TextRevealUpdate(&mData->Reveal, mData->Advance))
 	{
-		strcpy(mData->TypewriterBuf, mData->bData->Description);
-		mData->TypewriterCount = (int)strlen(mData->bData->Description);
-		mData->FinishTypewriter = false;
+	case TEXT_REVEAL_UPDATED:
 		return UPDATE_RESULT_DRAW;
-	}
-
-	// Update the typewriter effect
-	const char *next = mData->bData->Description + mData->TypewriterCount;
-	if (*next)
-	{
-		const char *start = next;
-		TextNextUnit(&next);
-		memcpy(mData->TypewriterBuf + mData->TypewriterCount, start, next - start);
-		mData->TypewriterCount += next - start;
-		return UPDATE_RESULT_DRAW;
+	case TEXT_REVEAL_CONFIRMED:
+		MenuPlaySound(MENU_SOUND_ENTER);
+		mData->waitResult = EVENT_WAIT_OK;
+		goto bail;
+	case TEXT_REVEAL_WAITING:
+		break;
 	}
 
 	// Auto skip if on demo mode
@@ -341,7 +360,7 @@ static void MissionBriefingDraw(GameLoopData *data)
 	BlitClearBuf(&gGraphicsDevice);
 
 	// Display description with typewriter effect
-	FontStr(mData->TypewriterBuf, mData->bData->DescriptionPos);
+	FontStr(mData->Reveal.Visible, mData->bData->DescriptionPos);
 	// Display password
 	FontStrOpt(mData->Password, svec2i_zero(), mData->PasswordOpts);
   MissionBriefingDrawData(mData->bData);

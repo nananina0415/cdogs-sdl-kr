@@ -106,7 +106,7 @@ static void SoundLoad(map_t sounds, const char *name, const char *path)
 	bool isNumber = true;
 	for (const char *c = basename; *c != '\0'; c++)
 	{
-		if (!isdigit(*c))
+		if (!isdigit((unsigned char)*c))
 		{
 			isNumber = false;
 			break;
@@ -423,23 +423,22 @@ static int SoundPlayAtPosition(
 }
 static int GetChannel(SoundDevice *s, Mix_Chunk *data)
 {
-	for (;;)
+	enum { MAX_SOUND_CHANNELS = 256 };
+	int channel = Mix_PlayChannel(-1, data, 0);
+	while (channel < 0 && s->channels > 0 && s->channels < MAX_SOUND_CHANNELS)
 	{
-		const int channel = Mix_PlayChannel(-1, data, 0);
-		if (channel >= 0 || s->channels > 128)
-		{
-			return channel;
-		}
-		// Check if we cannot play the sound; allocate more channels
-		s->channels *= 2;
-		if (Mix_AllocateChannels(s->channels) != s->channels)
+		const int next = MIN(s->channels * 2, MAX_SOUND_CHANNELS);
+		if (Mix_AllocateChannels(next) != next)
 		{
 			LOG(LM_SOUND, LL_ERROR, "Cannot allocate channels");
 			return -1;
 		}
+		s->channels = next;
 		// When allocating new channels, need to reset their volume
 		Mix_Volume(-1, ConfigGetInt(&gConfig, "Sound.SoundVolume"));
+		channel = Mix_PlayChannel(-1, data, 0);
 	}
+	return channel;
 }
 static void SetSoundEffect(
 	const int channel, const Sint16 bearingDegrees, const Uint8 distance,

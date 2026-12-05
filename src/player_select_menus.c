@@ -415,6 +415,11 @@ static void ColorMenuPostUpdate(menu_t *menu, void *data)
 static int HandleInputColorMenu(int cmd, void *data)
 {
 	ColorMenuData *d = data;
+	if (Button1(cmd) || Button2(cmd))
+	{
+		MenuPlaySound(MENU_SOUND_ENTER);
+		return 1;
+	}
 	struct vec2i selected = d->selectedColor;
 	switch (cmd)
 	{
@@ -430,10 +435,6 @@ static int HandleInputColorMenu(int cmd, void *data)
 	case CMD_DOWN:
 		selected.y++;
 		break;
-	case CMD_BUTTON1:
-	case CMD_BUTTON2: // fallthrough
-		MenuPlaySound(MENU_SOUND_ENTER);
-		return cmd;
 	default:
 		break;
 	}

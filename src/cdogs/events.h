@@ -34,6 +34,12 @@
 #include "mouse.h"
 #include "player.h"
 
+typedef enum
+{
+	LOCAL_INPUT_JOIN,
+	LOCAL_INPUT_AUTOMATIC
+} LocalInputPolicy;
+
 typedef struct
 {
 	keyboard_t keyboard;
@@ -43,6 +49,7 @@ typedef struct
 	char *DropFile;
 
 	bool HasResolutionChanged;
+	LocalInputPolicy LocalInput;
 	bool HasQuit;
 	bool HasLostFocus;
 	int DemoQuitTimer;
@@ -53,6 +60,7 @@ extern EventHandlers gEventHandlers;
 void EventInit(EventHandlers *handlers);
 void EventTerminate(EventHandlers *handlers);
 void EventReset(EventHandlers *handlers);
+void EventAssignLocalInput(EventHandlers *handlers);
 
 void EventPoll(
 	EventHandlers *handlers, const Uint32 ticks, int (*onEvent)(SDL_Event *));

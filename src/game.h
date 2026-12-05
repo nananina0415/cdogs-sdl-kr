@@ -53,6 +53,7 @@
 #include <cdogs/camera.h>
 #include <cdogs/campaigns.h>
 #include <cdogs/map.h>
+#include <cdogs/map_build.h>
 #include <cdogs/mission.h>
 #include <cdogs/player.h>
 #include <cdogs/powerup.h>
@@ -61,6 +62,15 @@
 #include "pause_menu.h"
 
 GameLoopData *RunGame(Campaign *co, struct MissionOptions *m, Map *map);
+
+typedef enum
+{
+	MISSION_SETUP_BEGIN,
+	MISSION_SETUP_MAP,
+	MISSION_SETUP_PLAYERS,
+	MISSION_SETUP_OBJECTIVES,
+	MISSION_SETUP_ENEMIES
+} MissionSetupPhase;
 
 typedef struct
 {
@@ -76,6 +86,11 @@ typedef struct
 	int aiUpdateCounter;
 	PowerupSpawner healthSpawner;
 	CArray ammoSpawners; // of PowerupSpawner
+	MissionSetupPhase SetupPhase;
+	MapBuildTask *MapTask;
+	size_t NextActorObjective;
+	int InitialEnemiesLeft;
+	bool SetupFailed;
 } RunGameData;
 void GameInit(
 	RunGameData *data, Campaign *co, struct MissionOptions *m, Map *map);

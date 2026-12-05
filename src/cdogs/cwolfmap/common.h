@@ -28,6 +28,7 @@ typedef struct
 	int startAdlibSounds;
 	int startMusic;
 	char *data;
+	size_t dataLen;
 	wad_t *wad;
 } CWAudio;
 

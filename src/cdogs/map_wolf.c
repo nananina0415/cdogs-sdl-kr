@@ -26,8 +26,10 @@
 	POSSIBILITY OF SUCH DAMAGE.
 */
 #include "map_wolf.h"
+#include <SDL_stdinc.h>
 #include <cdogs/text.h>
 #include <cdogs/text_catalog.h>
+#include <limits.h>
 
 #ifndef CDOGS_NO_SYSTEM_GAME_DISCOVERY
 #include <find_steam_game.h>
@@ -98,10 +100,14 @@ void MapWolfInit(void)
 }
 void MapWolfTerminate(void)
 {
+	if (gSoundDevice.music.isInitialised)
+	{
+		MusicStop(&gSoundDevice.music);
+	}
 	CWFree(defaultWolfMap);
-	defaultWolfMap = NULL;
+	CFREE(defaultWolfMap);
 	CWFree(defaultSpearMap);
-	defaultSpearMap = NULL;
+	CFREE(defaultSpearMap);
 	CWAudioTerminate();
 }
 
@@ -141,6 +147,30 @@ static void GetCampaignPath(
 		// TODO: implement unknown map types
 		LOG(LM_MAP, LL_ERROR, "Unknown wolf map type %d", (int)type);
 		buf[0] = '\0';
+		break;
+	}
+}
+static void GetCommonCampaignPath(
+	const CWMapType type, const int spearMission, char *buf)
+{
+	switch (type)
+	{
+	case CWMAPTYPE_N3D:
+		GetDataFilePath(buf, WOLF_DATA_DIR "N3Ddata.cdogscpn");
+		break;
+	default:
+		switch (spearMission)
+		{
+		case 2:
+			GetDataFilePath(buf, WOLF_DATA_DIR "SD2data.cdogscpn");
+			break;
+		case 3:
+			GetDataFilePath(buf, WOLF_DATA_DIR "SD3data.cdogscpn");
+			break;
+		default:
+			GetDataFilePath(buf, WOLF_DATA_DIR "common.cdogscpn");
+			break;
+		}
 		break;
 	}
 }
@@ -219,19 +249,18 @@ static const char *soundsN3D[] = {
 // https://github.com/bibendovsky/bstone/blob/3dea1ef72a101519afd17aa95c881da40a18040d/src/bstone_audio_content_mgr.cpp#L320-L398
 static const char *GetSound(const CWMapType type, const int i)
 {
-	// Map sound index to string
+	// 원본 리소스의 효과음 중 이름이 매핑된 항목만 가져온다.
 	switch (type)
 	{
 	case CWMAPTYPE_WL1:
-		return soundsW1[i];
+		return (size_t)i < SDL_arraysize(soundsW1) ? soundsW1[i] : NULL;
 	case CWMAPTYPE_WL6:
-		return soundsW6[i];
+		return (size_t)i < SDL_arraysize(soundsW6) ? soundsW6[i] : NULL;
 	case CWMAPTYPE_SOD:
-		return soundsSOD[i];
+		return (size_t)i < SDL_arraysize(soundsSOD) ? soundsSOD[i] : NULL;
 	case CWMAPTYPE_N3D:
-		return soundsN3D[i];
+		return (size_t)i < SDL_arraysize(soundsN3D) ? soundsN3D[i] : NULL;
 	default:
-		CASSERT(false, "unknown map type");
 		return NULL;
 	}
 }
@@ -537,15 +566,14 @@ static const char *GetAdlibSound(const CWMapType type, const int i)
 	switch (type)
 	{
 	case CWMAPTYPE_WL1:
-		return adlibSoundsW1[i];
+		return (size_t)i < SDL_arraysize(adlibSoundsW1) ? adlibSoundsW1[i] : NULL;
 	case CWMAPTYPE_WL6:
-		return adlibSoundsW6[i];
+		return (size_t)i < SDL_arraysize(adlibSoundsW6) ? adlibSoundsW6[i] : NULL;
 	case CWMAPTYPE_SOD:
-		return adlibSoundsSOD[i];
+		return (size_t)i < SDL_arraysize(adlibSoundsSOD) ? adlibSoundsSOD[i] : NULL;
 	case CWMAPTYPE_N3D:
-		return adlibSoundsN3D[i];
+		return (size_t)i < SDL_arraysize(adlibSoundsN3D) ? adlibSoundsN3D[i] : NULL;
 	default:
-		CASSERT(false, "unknown map type");
 		return NULL;
 	}
 }
@@ -558,23 +586,36 @@ static const CWSongType songsCampaign[] = {
 	SONG_ROSTER,  // lose
 	SONG_VICTORY, // victory
 };
+static int SDLCALL CloseWadMusic(SDL_RWops *rw)
+{
+	free(rw->hidden.mem.base);
+	SDL_FreeRW(rw);
+	return 0;
+}
 static bool LoadMusic(CWolfMap *map, MusicChunk *chunk, const int i)
 {
+	if (map->type != CWMAPTYPE_N3D)
+	{
+		SDL_RWops *rw = CWAudioOpenAdlibMusic(&map->audio, i);
+		chunk->u.Music = rw ? Mix_LoadMUSType_RW(rw, MUS_WAV, 1) : NULL;
+		return chunk->u.Music != NULL;
+	}
 	char *data;
 	size_t len;
-	const int err = CWAudioGetMusic(&map->audio, map->type, i, &data, &len);
-	if (err != 0)
+	const int err = CWAudioGetWadMusic(&map->audio, i, &data, &len);
+	if (err != 0 || len == 0)
 	{
 		return false;
 	}
-	if (map->type == CWMAPTYPE_N3D)
+	SDL_RWops *rwops = SDL_RWFromMem(data, (int)len);
+	if (!rwops)
 	{
-		SDL_RWops *rwops = SDL_RWFromMem(data, (int)len);
-		chunk->u.Music = Mix_LoadMUS_RW(rwops, 1);
-		return true;
+		free(data);
+		return false;
 	}
-	chunk->u.Chunk = Mix_QuickLoad_RAW((Uint8 *)data, (Uint32)len);
-	return false;
+	rwops->close = CloseWadMusic;
+	chunk->u.Music = Mix_LoadMUS_RW(rwops, 1);
+	return chunk->u.Music != NULL;
 }
 
 static bool IsDefaultMap(const char *filename)
@@ -605,38 +646,71 @@ static void AdjustCampaignTitle(const char *filename, char **title)
 	{
 		char buf[CDOGS_PATH_MAX];
 		RealPath(filename, buf);
-		const char *basename = strrchr(buf, '/') + 1;
-		char titleBuf[CDOGS_PATH_MAX];
-		sprintf(titleBuf, TXT_MAP_WOLF_FORMAT, *title, basename);
+		const char *basename = PathGetBasename(buf);
+		const size_t size = strlen(*title) + strlen(basename) +
+			sizeof TXT_MAP_WOLF_FORMAT;
+		char *titleBuf;
+		CMALLOC(titleBuf, size);
+		snprintf(titleBuf, size, TXT_MAP_WOLF_FORMAT, *title, basename);
 		CFREE(*title);
-		CSTRDUP(*title, titleBuf);
+		*title = titleBuf;
 	}
 }
 
-static bool LoadDefault(CWolfMap *map, const char *filename)
+static const CWolfMap *DefaultWolfResources(const CWMapType type)
 {
-	memset(map, 0, sizeof *map);
-	map->type = CWGetType(filename, NULL, NULL, 1);
-	switch (map->type)
+	switch (type)
 	{
 	case CWMAPTYPE_WL6:
-		if (defaultWolfMap != NULL)
-		{
-			CWCopy(map, defaultWolfMap);
-			return true;
-		}
-		break;
+		return defaultWolfMap;
 	case CWMAPTYPE_SOD:
-		if (defaultSpearMap != NULL)
-		{
-			CWCopy(map, defaultSpearMap);
-			return true;
-		}
-		break;
+		return defaultSpearMap;
 	default:
-		break;
+		return NULL;
 	}
-	return false;
+}
+
+int MapWolfPath(const char *path, char *directory)
+{
+	const size_t length = strlen(path);
+	if (length >= CDOGS_PATH_MAX)
+	{
+		return 0;
+	}
+	memcpy(directory, path, length + 1);
+	int spearMission = 1;
+	if (length >= 2 && directory[length - 2] == '?')
+	{
+		const char suffix = directory[length - 1];
+		if (suffix < '1' || suffix > '3')
+		{
+			return 0;
+		}
+		spearMission = suffix - '0';
+		directory[length - 2] = '\0';
+	}
+	return CWGetType(directory, NULL, NULL, spearMission) != CWMAPTYPE_UNKNOWN ?
+		spearMission : 0;
+}
+
+static int CountPlayableLevels(const CWolfMap *map)
+{
+	int count = 0;
+	for (int i = 0; i < map->nLevels; i++)
+	{
+		count += map->levels[i].hasPlayerSpawn;
+	}
+	return count;
+}
+
+static bool WolfResourcesReady(
+	CWolfMap *map, const LoadStepResult loaded, const bool scanning)
+{
+	const CWolfMap *fallback = DefaultWolfResources(map->type);
+	const bool hasResources = loaded == LOAD_STEP_READY ||
+		(CWHasFallbackResources(fallback, map->type) &&
+		 (scanning || CWUseFallbackResources(map, fallback)));
+	return hasResources && CountPlayableLevels(map) > 0;
 }
 
 int MapWolfScan(
@@ -646,47 +720,44 @@ int MapWolfScan(
 	int err = 0;
 	bool usedAsDefault = false;
 	CWolfMap map;
-	const bool loadedFromDefault = LoadDefault(&map, filename);
-	err = CWLoad(&map, filename, spearMission);
-	if (loadedFromDefault)
+	const bool isDefault = IsDefaultMap(filename);
+	const LoadStepResult loaded = CWLoad(&map, filename, spearMission) == 0 ?
+		LOAD_STEP_READY : LOAD_STEP_FAILED;
+	if (!WolfResourcesReady(&map, loaded, true))
 	{
-		err = 0;
-	}
-	else if (err != 0)
-	{
-		goto bail;
-	}
-
-	// Look for a campaign.json in the folder and use that if available
-	if (MapNewScanArchive(filename, title, numMissions) == 0)
-	{
+		err = -1;
 		goto bail;
 	}
 
 	char buf[CDOGS_PATH_MAX];
-	GetCampaignPath(map.type, spearMission, buf);
-	err = MapNewScanArchive(buf, title, NULL);
+	GetCommonCampaignPath(map.type, spearMission, buf);
+	err = MapArchiveProbe(buf, NULL, NULL);
 	if (err != 0)
 	{
 		goto bail;
 	}
-	AdjustCampaignTitle(filename, title);
-	if (numMissions)
+	GetCampaignPath(map.type, spearMission, buf);
+	err = MapArchiveProbe(buf, NULL, NULL);
+	if (err != 0)
 	{
-		// Count the number of valid levels
-		*numMissions = 0;
-		for (int i = 0; i < map.nLevels; i++)
+		goto bail;
+	}
+	if (MapNewScanArchive(filename, title, NULL) != 0)
+	{
+		err = MapArchiveProbe(buf, title, NULL);
+		if (err == 0)
 		{
-			const CWLevel *level = &map.levels[i];
-			if (level->hasPlayerSpawn)
-			{
-				(*numMissions)++;
-			}
+			AdjustCampaignTitle(filename, title);
 		}
+	}
+	if (err == 0 && numMissions)
+	{
+		*numMissions = CountPlayableLevels(&map);
 	}
 
 bail:
-	if (err == 0 && IsDefaultMap(filename))
+	if (err == 0 && isDefault &&
+		map.audio.data && map.audio.head.offsets && map.vswap.data)
 	{
 		switch (map.type)
 		{
@@ -721,7 +792,8 @@ bail:
 	return err;
 }
 
-static void LoadSounds(const SoundDevice *s, const CWolfMap *map);
+static void LoadAdlibSound(const SoundDevice *s, const CWolfMap *map, int i);
+static void LoadDigitizedSound(const SoundDevice *s, const CWolfMap *map, int i);
 static void LoadN3DScrolls(const CWolfMap *map);
 static void LoadMission(
 	CampaignSetting *c, const map_t tileClasses, CWolfMap *map,
@@ -739,78 +811,110 @@ static bool GetCampaignSong(MusicChunk *chunk, void *data)
 	return LoadMusic(
 		csd->Map, chunk, CWAudioGetSong(csd->Map->type, songIndex));
 }
-int MapWolfLoad(
-	const char *filename, const int spearMission, CampaignSetting *c)
+static const char *CampaignDescription(CWMapType type, const int spearMission)
 {
-	int err = 0;
-	CWolfMap *map = NULL;
-	CMALLOC(map, sizeof *map);
-	c->CustomData = map;
-	c->CustomDataTerminate = (void (*)(void *))CWFree;
-	map_t tileClasses = NULL;
-	CharacterStore cs;
-	memset(&cs, 0, sizeof cs);
-	IdxShuffler scrollShuffler;
-	memset(&scrollShuffler, 0, sizeof scrollShuffler);
-
-	const bool loadedFromDefault = LoadDefault(map, filename);
-	err = CWLoad(map, filename, spearMission);
-	if (loadedFromDefault)
+	switch (type)
 	{
-		err = 0;
-	}
-	else if (err != 0)
-	{
-		goto bail;
-	}
-
-	LoadSounds(&gSoundDevice, map);
-	for (int i = 0; i < MUSIC_COUNT; i++)
-	{
-		CampaignSongData *csd;
-		CMALLOC(csd, sizeof *csd);
-		csd->Map = map;
-		csd->Type = i;
-		c->CustomSongs[i].Data = csd;
-		c->CustomSongs[i].GetData = GetCampaignSong;
-		c->CustomSongs[i].isMusic = false;
-		c->CustomSongs[i].u.Chunk = NULL;
-	}
-
-	char buf[CDOGS_PATH_MAX];
-	// Copy data from common campaign
-	switch (map->type)
-	{
+	case CWMAPTYPE_WL1:
+		return TXT_MAP_WOLF_DESCRIPTION_WL1;
+	case CWMAPTYPE_WL6:
+		return TXT_MAP_WOLF_DESCRIPTION_WL6;
+	case CWMAPTYPE_BS1:
+	case CWMAPTYPE_BS6:
+		return TXT_MAP_WOLF_DESCRIPTION_BLAKE_STONE;
 	case CWMAPTYPE_N3D:
-		GetDataFilePath(buf, WOLF_DATA_DIR "N3Ddata.cdogscpn");
-		break;
-	default:
+		return TXT_MAP_WOLF_DESCRIPTION_NOAHS_ARK;
+	case CWMAPTYPE_SOD:
 		switch (spearMission)
 		{
+		case 1:
+			return TXT_MAP_WOLF_DESCRIPTION_SPEAR;
 		case 2:
-			GetDataFilePath(buf, WOLF_DATA_DIR "SD2data.cdogscpn");
-			break;
+			return TXT_MAP_WOLF_DESCRIPTION_SPEAR_2;
 		case 3:
-			GetDataFilePath(buf, WOLF_DATA_DIR "SD3data.cdogscpn");
-			break;
-		default:
-			GetDataFilePath(buf, WOLF_DATA_DIR "common.cdogscpn");
-			break;
+			return TXT_MAP_WOLF_DESCRIPTION_SPEAR_3;
 		}
 		break;
+	default:
+		break;
 	}
-	CampaignSetting cCommon;
-	CampaignSettingInit(&cCommon);
-	err = MapNewLoadArchive(buf, &cCommon);
-	if (err != 0)
+	return NULL;
+}
+static void FreeWolfCampaign(void *data)
+{
+	CWFree(data);
+	free(data);
+}
+typedef enum
+{
+	WOLF_LOAD_OPEN,
+	WOLF_LOAD_ADLIB,
+	WOLF_LOAD_DIGITIZED,
+	WOLF_LOAD_COMMON_ARCHIVE,
+	WOLF_LOAD_MISSION_ARCHIVE,
+	WOLF_LOAD_METADATA,
+	WOLF_LOAD_MISSIONS,
+	WOLF_LOAD_COMPLETE,
+	WOLF_LOAD_FAILED
+} MapWolfLoadPhase;
+
+struct MapWolfLoadTask
+{
+	MapWolfLoadPhase Phase;
+	CampaignSetting *Campaign;
+	CWolfMap *Map;
+	CWReadTask *Reader;
+	MapArchiveLoadTask *Archive;
+	CampaignSetting Common;
+	char Directory[CDOGS_PATH_MAX];
+	int SpearMission;
+	int MissionCount;
+	int Next;
+	map_t TileClasses;
+	IdxShuffler Scrolls;
+};
+
+MapWolfLoadTask *MapWolfLoadStart(
+	const char *directory, const int spearMission, CampaignSetting *campaign)
+{
+	MapWolfLoadTask *task;
+	CCALLOC(task, sizeof *task);
+	CCALLOC(task->Map, sizeof *task->Map);
+	task->Campaign = campaign;
+	task->SpearMission = spearMission;
+	snprintf(task->Directory, sizeof task->Directory, "%s", directory);
+	task->Reader = CWReadStart(task->Map, directory, spearMission);
+	return task;
+}
+
+static void StartWolfCommonArchive(MapWolfLoadTask *task)
+{
+	char buf[CDOGS_PATH_MAX];
+	GetCommonCampaignPath(task->Map->type, task->SpearMission, buf);
+	CampaignSettingInit(&task->Common);
+	task->Archive = MapArchiveLoadStart(buf, &task->Common);
+	task->Phase = WOLF_LOAD_COMMON_ARCHIVE;
+}
+
+static bool StartWolfMissionArchive(MapWolfLoadTask *task)
+{
+	if (!task->Common.Missions.size)
 	{
-		goto bail;
+		return false;
 	}
-	Mission *m = CArrayGet(&cCommon.Missions, 0);
-	tileClasses = hashmap_copy(m->u.Static.TileClasses, TileClassCopyHashMap);
-	CharacterStoreCopy(
-		&cs, &cCommon.characters, &gPlayerTemplates.CustomClasses);
-	CampaignSettingTerminate(&cCommon);
+	const Mission *m = CArrayGet(&task->Common.Missions, 0);
+	if (m->Type != MAPTYPE_STATIC)
+	{
+		return false;
+	}
+	task->TileClasses = hashmap_copy(
+		m->u.Static.TileClasses, TileClassCopyHashMap);
+	if (!task->TileClasses)
+	{
+		return false;
+	}
+	char buf[CDOGS_PATH_MAX];
+	const map_t tileClasses = task->TileClasses;
 	// Create walk-through copies of all the walls
 	for (int i = 3; i <= 65; i++)
 	{
@@ -835,44 +939,54 @@ int MapWolfLoad(
 		}
 	}
 
-	GetCampaignPath(map->type, spearMission, buf);
-	err = MapNewLoadArchive(buf, c);
-	if (err != 0)
-	{
-		goto bail;
-	}
-	// Try to load campaign.json if available
-	int numMissions = map->nLevels;
+	GetCampaignPath(task->Map->type, task->SpearMission, buf);
+	task->Archive = MapArchiveLoadStart(buf, task->Campaign);
+	return true;
+}
+
+static bool PrepareWolfMetadata(MapWolfLoadTask *task)
+{
+	CampaignSetting *c = task->Campaign;
+	CWolfMap *map = task->Map;
+	const int spearMission = task->SpearMission;
+	const char *filename = task->Directory;
+	task->MissionCount = map->nLevels;
 	if (MapLoadCampaignJSON(filename, c, NULL) == 0)
 	{
 		AdjustCampaignTitle(filename, &c->Title);
-		MapNewScanArchive(filename, NULL, &numMissions);
+		MapNewScanArchive(filename, NULL, &task->MissionCount);
 	}
 
 	CFREE(c->Description);
-	const char *description = CWGetDescription(map, spearMission);
-	CSTRDUP(c->Description, description);
+	const char *description = CampaignDescription(map->type, spearMission);
+	CSTRDUP(c->Description, description ? description : "");
 
-	CharacterStoreCopy(&c->characters, &cs, &gPlayerTemplates.CustomClasses);
+	CharacterStoreCopy(
+		&c->characters, &task->Common.characters, &gPlayerTemplates.CustomClasses);
+	CampaignSettingTerminate(&task->Common);
 
 	// Special case for N3D: generate scrolls with unique questions/answers
 	if (map->type == CWMAPTYPE_N3D && map->nQuizzes > 0)
 	{
 		LoadN3DScrolls(map);
-		IdxShufflerInit(&scrollShuffler, map->nQuizzes);
+		IdxShufflerInit(&task->Scrolls, map->nQuizzes);
 	}
 	// Special case for N3D: copy enemies and make goodguy versions for the end
 	// cast
 	if (map->type == CWMAPTYPE_N3D)
 	{
+		if (c->characters.OtherChars.size <= 16)
+		{
+			return false;
+		}
 		// 1-5: regular enemies
 		// 10-16: bosses
 		for (int i = 1; i <= 16; i++)
 		{
 			if (i >= 6 && i <= 9)
 				continue;
-			const Character *orig = CArrayGet(&c->characters.OtherChars, i);
 			Character *ch = CharacterStoreAddOther(&c->characters);
+			const Character *orig = CArrayGet(&c->characters.OtherChars, i);
 			CharacterCopy(ch, orig, NULL);
 			ch->flags |= FLAGS_GOOD_GUY;
 			// Don't let them shoot
@@ -880,22 +994,150 @@ int MapWolfLoad(
 		}
 	}
 
-	for (int i = 0; i < map->nLevels; i++)
+	return true;
+}
+
+LoadStepResult MapWolfLoadStep(MapWolfLoadTask *task)
+{
+	CWolfMap *map = task->Map;
+	switch (task->Phase)
 	{
-		LoadMission(
-			c, tileClasses, map, spearMission, i, numMissions,
-			&scrollShuffler);
+	case WOLF_LOAD_OPEN:
+	{
+		const LoadStepResult result = CWReadStep(task->Reader);
+		if (result == LOAD_STEP_PENDING)
+		{
+			break;
+		}
+		CWReadEnd(task->Reader);
+		task->Reader = NULL;
+		if (!WolfResourcesReady(map, result, false))
+		{
+			task->Phase = WOLF_LOAD_FAILED;
+		}
+		else if (gSoundDevice.isInitialised)
+		{
+			task->Phase = WOLF_LOAD_ADLIB;
+		}
+		else
+		{
+			StartWolfCommonArchive(task);
+		}
+		break;
+	}
+	case WOLF_LOAD_ADLIB:
+		if (task->Next < map->audio.nSound)
+		{
+			LoadAdlibSound(&gSoundDevice, map, task->Next++);
+			break;
+		}
+		task->Next = 0;
+		task->Phase = WOLF_LOAD_DIGITIZED;
+		break;
+	case WOLF_LOAD_DIGITIZED:
+		if (task->Next < map->vswap.nSounds)
+		{
+			LoadDigitizedSound(&gSoundDevice, map, task->Next++);
+			break;
+		}
+		task->Next = 0;
+		StartWolfCommonArchive(task);
+		break;
+	case WOLF_LOAD_COMMON_ARCHIVE:
+	case WOLF_LOAD_MISSION_ARCHIVE:
+	{
+		const LoadStepResult result = MapArchiveLoadStep(task->Archive);
+		if (result == LOAD_STEP_PENDING)
+		{
+			break;
+		}
+		MapArchiveLoadEnd(task->Archive);
+		task->Archive = NULL;
+		if (result == LOAD_STEP_FAILED)
+		{
+			task->Phase = WOLF_LOAD_FAILED;
+		}
+		else if (task->Phase == WOLF_LOAD_COMMON_ARCHIVE)
+		{
+			task->Phase = StartWolfMissionArchive(task) ?
+				WOLF_LOAD_MISSION_ARCHIVE : WOLF_LOAD_FAILED;
+		}
+		else
+		{
+			task->Phase = WOLF_LOAD_METADATA;
+		}
+		break;
+	}
+	case WOLF_LOAD_METADATA:
+		task->Phase = PrepareWolfMetadata(task) ?
+			WOLF_LOAD_MISSIONS : WOLF_LOAD_FAILED;
+		break;
+	case WOLF_LOAD_MISSIONS:
+		LoadMission(task->Campaign, task->TileClasses, map,
+			task->SpearMission, task->Next, task->MissionCount, &task->Scrolls);
+		if (++task->Next == map->nLevels)
+		{
+			task->Phase = WOLF_LOAD_COMPLETE;
+		}
+		break;
+	case WOLF_LOAD_COMPLETE:
+		return LOAD_STEP_READY;
+	case WOLF_LOAD_FAILED:
+		return LOAD_STEP_FAILED;
 	}
 
-bail:
-	if (err != 0)
+	if (task->Phase == WOLF_LOAD_FAILED)
 	{
-		CWFree(map);
+		return LOAD_STEP_FAILED;
 	}
-	hashmap_destroy(tileClasses, TileClassDestroy);
-	CharacterStoreTerminate(&cs);
-	IdxShufflerTerminate(&scrollShuffler);
-	return err;
+	if (task->Phase != WOLF_LOAD_COMPLETE)
+	{
+		return LOAD_STEP_PENDING;
+	}
+	CampaignSetting *c = task->Campaign;
+	c->CustomData = map;
+	c->CustomDataTerminate = FreeWolfCampaign;
+	task->Map = NULL;
+	for (int i = 0; i < MUSIC_COUNT; i++)
+	{
+		CampaignSongData *song;
+		CMALLOC(song, sizeof *song);
+		song->Map = map;
+		song->Type = i;
+		MusicChunkTerminate(&c->CustomSongs[i]);
+		c->CustomSongs[i] = (MusicChunk){.Data = song, .GetData = GetCampaignSong};
+	}
+	return LOAD_STEP_READY;
+}
+
+void MapWolfLoadEnd(MapWolfLoadTask *task)
+{
+	if (task)
+	{
+		CWReadEnd(task->Reader);
+		MapArchiveLoadEnd(task->Archive);
+		CampaignSettingTerminate(&task->Common);
+		if (task->Map)
+		{
+			FreeWolfCampaign(task->Map);
+		}
+		hashmap_destroy(task->TileClasses, TileClassDestroy);
+		IdxShufflerTerminate(&task->Scrolls);
+		CFREE(task);
+	}
+}
+
+int MapWolfLoad(
+	const char *filename, const int spearMission, CampaignSetting *c)
+{
+	MapWolfLoadTask *task = MapWolfLoadStart(filename, spearMission, c);
+	LoadStepResult result;
+	do
+	{
+		result = MapWolfLoadStep(task);
+	} while (result == LOAD_STEP_PENDING);
+	MapWolfLoadEnd(task);
+	return result == LOAD_STEP_READY ? 0 : -1;
 }
 
 static Mix_Chunk *LoadSoundData(const CWolfMap *map, const int i);
@@ -904,22 +1146,11 @@ static void AddNormalSound(
 	const SoundDevice *s, const char *name, Mix_Chunk *data);
 static void AddRandomSound(
 	const SoundDevice *s, const char *name, Mix_Chunk *data);
-static void LoadSounds(const SoundDevice *s, const CWolfMap *map)
+static void AddMappedSound(
+	const SoundDevice *s, const char *name, Mix_Chunk *data)
 {
-	if (!s->isInitialised)
+	if (data)
 	{
-		return;
-	}
-
-	// Load adlib sounds
-	for (int i = 0; i < map->audio.nSound; i++)
-	{
-		const char *name = GetAdlibSound(map->type, i);
-		if (name == NULL)
-		{
-			continue;
-		}
-		Mix_Chunk *data = LoadAdlibSoundData(map, i);
 		if (name[strlen(name) - 1] == '/')
 		{
 			AddRandomSound(s, name, data);
@@ -929,37 +1160,40 @@ static void LoadSounds(const SoundDevice *s, const CWolfMap *map)
 			AddNormalSound(s, name, data);
 		}
 	}
+}
 
-	// Load digi sounds
-	for (int i = 0; i < map->vswap.nSounds; i++)
+static void LoadAdlibSound(const SoundDevice *s, const CWolfMap *map, const int i)
+{
+	const char *name = GetAdlibSound(map->type, i);
+	if (name && *name)
 	{
-		const char *names = GetSound(map->type, i);
-		if (names == NULL)
-		{
-			continue;
-		}
-		// Tokenise names
-		char *namesCopy;
-		CSTRDUP(namesCopy, names);
-		char *name = strtok(namesCopy, "|");
-		while (name != NULL)
-		{
-			Mix_Chunk *data = LoadSoundData(map, i);
-			if (data != NULL)
-			{
-				if (name[strlen(name) - 1] == '/')
-				{
-					AddRandomSound(s, name, data);
-				}
-				else
-				{
-					AddNormalSound(s, name, data);
-				}
-			}
-			name = strtok(NULL, "|");
-		}
-		CFREE(namesCopy);
+		AddMappedSound(s, name, LoadAdlibSoundData(map, i));
 	}
+}
+
+static void LoadDigitizedSound(
+	const SoundDevice *s, const CWolfMap *map, const int i)
+{
+	const char *names = GetSound(map->type, i);
+	if (!names)
+	{
+		return;
+	}
+	char *namesCopy;
+	CSTRDUP(namesCopy, names);
+	for (char *name = strtok(namesCopy, "|"); name; name = strtok(NULL, "|"))
+	{
+		AddMappedSound(s, name, LoadSoundData(map, i));
+	}
+	CFREE(namesCopy);
+}
+
+static Mix_Chunk *LoadOwnedPCM(Uint8 *data, const Uint32 len)
+{
+	Mix_Chunk *chunk = Mix_QuickLoad_RAW(data, len);
+	if (chunk) chunk->allocated = 1;
+	else SDL_free(data);
+	return chunk;
 }
 static Mix_Chunk *LoadSoundData(const CWolfMap *map, const int i)
 {
@@ -977,14 +1211,26 @@ static Mix_Chunk *LoadSoundData(const CWolfMap *map, const int i)
 		return NULL;
 	}
 	SDL_AudioCVT cvt;
-	SDL_BuildAudioCVT(
-		&cvt, AUDIO_U8, 1, CWGetAudioSampleRate(map), CDOGS_SND_FMT,
-		CDOGS_SND_CHANNELS, CDOGS_SND_RATE);
+	if (SDL_BuildAudioCVT(
+			&cvt, AUDIO_U8, 1, CWGetAudioSampleRate(map), CDOGS_SND_FMT,
+			CDOGS_SND_CHANNELS, CDOGS_SND_RATE) < 0 ||
+		len > (size_t)INT_MAX / cvt.len_mult)
+	{
+		return NULL;
+	}
 	cvt.len = (int)len;
 	cvt.buf = (Uint8 *)SDL_malloc(cvt.len * cvt.len_mult);
+	if (!cvt.buf)
+	{
+		return NULL;
+	}
 	memcpy(cvt.buf, data, len);
-	SDL_ConvertAudio(&cvt);
-	return Mix_QuickLoad_RAW(cvt.buf, cvt.len_cvt);
+	if (SDL_ConvertAudio(&cvt) != 0)
+	{
+		SDL_free(cvt.buf);
+		return NULL;
+	}
+	return LoadOwnedPCM(cvt.buf, cvt.len_cvt);
 }
 static Mix_Chunk *LoadAdlibSoundData(const CWolfMap *map, const int i)
 {
@@ -1002,7 +1248,7 @@ static Mix_Chunk *LoadAdlibSoundData(const CWolfMap *map, const int i)
 		LOG(LM_MAP, LL_ERROR, "Wolf sound %d has 0 len\n", i);
 		return NULL;
 	}
-	return Mix_QuickLoad_RAW((Uint8 *)data, (Uint32)len);
+	return LoadOwnedPCM((Uint8 *)data, (Uint32)len);
 }
 static void AddNormalSound(
 	const SoundDevice *s, const char *name, Mix_Chunk *data)
@@ -3489,7 +3735,7 @@ static void AdjustTurningPoint(Mission *m, const struct vec2i v)
 	// into them Therefore unlock any locked doors directly in front of
 	// a turning point
 	const uint16_t unlockedAccess = 0;
-	CArraySet(&m->u.Static.Access, v.x + v.y * m->Size.y, &unlockedAccess);
+	CArraySet(&m->u.Static.Access, v.x + v.y * m->Size.x, &unlockedAccess);
 }
 
 #ifdef CDOGS_NO_SYSTEM_GAME_DISCOVERY

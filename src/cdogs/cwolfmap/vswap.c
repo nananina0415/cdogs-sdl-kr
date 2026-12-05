@@ -5,64 +5,100 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <SDL_endian.h>
+
 // https://web.archive.org/web/20201206195550/http://gaarabis.free.fr/_sites/specs/wlspec_index.html
 
-#define PATH_MAX 4096
+static uint16_t ReadChunkLength(const char *lengths, const int index)
+{
+	uint16_t length;
+	memcpy(&length, lengths + index * sizeof length, sizeof length);
+	return SDL_SwapLE16(length);
+}
 
 int CWVSwapLoad(CWVSwap *vswap, const char *path)
 {
-	int err = 0;
+	int err = -1;
+	CWVSwap loaded;
+	memset(&loaded, 0, sizeof loaded);
 	FILE *f = fopen(path, "rb");
 	if (!f)
 	{
-		err = -1;
 		fprintf(stderr, "Failed to read %s\n", path);
 		goto bail;
 	}
 
-	CWVSwapFree(vswap);
-
-	fseek(f, 0, SEEK_END);
-	vswap->dataLen = (size_t)ftell(f);
-	fseek(f, 0, SEEK_SET);
-	vswap->data = malloc(vswap->dataLen);
-	if (fread(vswap->data, 1, vswap->dataLen, f) != vswap->dataLen)
+	if (fseek(f, 0, SEEK_END) != 0)
 	{
-		err = -1;
+		goto bail;
+	}
+	const long fsize = ftell(f);
+	if (fsize < (long)sizeof loaded.head || fseek(f, 0, SEEK_SET) != 0)
+	{
+		goto bail;
+	}
+	loaded.dataLen = fsize;
+	loaded.data = malloc(loaded.dataLen);
+	if (!loaded.data || fread(loaded.data, 1, loaded.dataLen, f) != loaded.dataLen)
+	{
 		fprintf(stderr, "Failed to read chunk data\n");
 		goto bail;
 	}
-	memcpy(&vswap->head, vswap->data, sizeof vswap->head);
-	vswap->chunkOffset = (uint32_t *)(vswap->data + sizeof vswap->head);
-	vswap->chunkLength = (uint16_t *)(vswap->chunkOffset + vswap->head.chunkCount);
+	memcpy(&loaded.head, loaded.data, sizeof loaded.head);
+	loaded.head.chunkCount = SDL_SwapLE16(loaded.head.chunkCount);
+	loaded.head.firstSprite = SDL_SwapLE16(loaded.head.firstSprite);
+	loaded.head.firstSound = SDL_SwapLE16(loaded.head.firstSound);
+	const size_t tableLen =
+		(size_t)loaded.head.chunkCount * (sizeof(uint32_t) + sizeof(uint16_t));
+	if (tableLen > loaded.dataLen - sizeof loaded.head ||
+		loaded.head.firstSound > loaded.head.chunkCount ||
+		loaded.head.firstSprite > loaded.head.firstSound)
+	{
+		goto bail;
+	}
+	const char *offsets = loaded.data + sizeof loaded.head;
+	const char *lengths = offsets + loaded.head.chunkCount * sizeof(uint32_t);
 
-	// Read sounds
-	// Sounds can span multiple chunks
-	// Last chunk is not a sound
-	for (int i = vswap->head.firstSound; i < vswap->head.chunkCount - 1; i++)
+	// 마지막 청크는 음원 데이터가 아닌 디렉터리다.
+	const int lastSound = loaded.head.chunkCount - 1;
+	enum { SOUND_PAGE_BYTES = 4096 };
+	for (int i = loaded.head.firstSound; i < lastSound; i++)
 	{
-		const int size = vswap->chunkLength[i];
-		if (size != 4096)
+		if (ReadChunkLength(lengths, i) != SOUND_PAGE_BYTES || i + 1 == lastSound)
 		{
-			vswap->nSounds++;
+			loaded.nSounds++;
 		}
 	}
-	vswap->sounds = calloc(vswap->nSounds, sizeof(CWVSwapSound));
-	for (int i = vswap->head.firstSound, sound = 0; i < vswap->head.chunkCount - 1; i++, sound++)
+	if (loaded.nSounds > 0)
 	{
-		const uint32_t off = vswap->chunkOffset[i];
-		uint16_t size = vswap->chunkLength[i];
-		vswap->sounds[sound].off = off;
-		vswap->sounds[sound].len = size;
-		while (size == 4096)
+		loaded.sounds = calloc(loaded.nSounds, sizeof *loaded.sounds);
+		if (!loaded.sounds)
 		{
-			i++;
-			size = vswap->chunkLength[i];
-			vswap->sounds[sound].len += size;
+			goto bail;
 		}
 	}
+	for (int i = loaded.head.firstSound, sound = 0; i < lastSound; i++, sound++)
+	{
+		uint32_t offset;
+		memcpy(&offset, offsets + i * sizeof offset, sizeof offset);
+		loaded.sounds[sound].off = SDL_SwapLE32(offset);
+		uint16_t size = ReadChunkLength(lengths, i);
+		loaded.sounds[sound].len = size;
+		while (size == SOUND_PAGE_BYTES && i + 1 < lastSound)
+		{
+			size = ReadChunkLength(lengths, ++i);
+			loaded.sounds[sound].len += size;
+		}
+	}
+	CWVSwapFree(vswap);
+	*vswap = loaded;
+	err = 0;
 
 bail:
+	if (err != 0)
+	{
+		CWVSwapFree(&loaded);
+	}
 	if (f)
 	{
 		fclose(f);
@@ -74,25 +110,27 @@ void CWVSwapFree(CWVSwap *vswap)
 {
 	free(vswap->data);
 	free(vswap->sounds);
-	vswap->nSounds = 0;
+	memset(vswap, 0, sizeof *vswap);
 }
 
 int CWVSwapGetNumSounds(const CWVSwap *vswap)
 {
-	return vswap->head.chunkCount - vswap->head.firstSound;
+	return vswap->nSounds;
 }
 int CWVSwapGetSound(
 	const CWVSwap *vswap, const int i, const char **data, size_t *len)
 {
-	int err = 0;
-	if (vswap->sounds[i].off == 0)
+	if (i < 0 || i >= vswap->nSounds)
 	{
-		err = -1;
-		goto bail;
+		return -1;
 	}
-	*len = vswap->sounds[i].len;
-	*data = &vswap->data[vswap->sounds[i].off];
-
-bail:
-	return err;
+	const CWVSwapSound *sound = &vswap->sounds[i];
+	if (sound->off == 0 || sound->off > vswap->dataLen ||
+		sound->len > vswap->dataLen - sound->off)
+	{
+		return -1;
+	}
+	*len = sound->len;
+	*data = vswap->data + sound->off;
+	return 0;
 }

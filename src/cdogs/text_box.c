@@ -9,6 +9,45 @@
 #include "log.h"
 #include "utils.h"
 
+void TextRevealInit(TextReveal *reveal, const char *text)
+{
+	reveal->Remaining = text ? text : "";
+	CCALLOC(reveal->Visible, strlen(reveal->Remaining) + 1);
+	reveal->Cursor = reveal->Visible;
+}
+
+void TextRevealTerminate(TextReveal *reveal)
+{
+	CFREE(reveal->Visible);
+}
+
+bool TextRevealComplete(const TextReveal *reveal)
+{
+	return *reveal->Remaining == '\0';
+}
+
+TextRevealResult TextRevealUpdate(TextReveal *reveal, const bool confirm)
+{
+	if (TextRevealComplete(reveal))
+	{
+		return confirm ? TEXT_REVEAL_CONFIRMED : TEXT_REVEAL_WAITING;
+	}
+	const char *start = reveal->Remaining;
+	if (confirm)
+	{
+		reveal->Remaining += strlen(reveal->Remaining);
+	}
+	else
+	{
+		TextNextUnit(&reveal->Remaining);
+	}
+	const size_t added = reveal->Remaining - start;
+	memcpy(reveal->Cursor, start, added);
+	reveal->Cursor += added;
+	return TEXT_REVEAL_UPDATED;
+}
+
+
 enum { GLYPH_HEIGHT = 16, GLYPH_WIDTH = 16, ATLAS_COLUMNS = 64, ATLAS_ROWS = 16 };
 enum { REPLACEMENT = 0xfffd, MAX_GLYPHS = 16384 };
 
@@ -322,7 +361,7 @@ void TextBoxesDraw(SDL_Renderer *renderer, const struct vec2i logicalSize)
 				continue;
 			}
 			const int glyph = GlyphIndex(unit);
-			const int advance = TextUnitWidth(unit);
+			const int advance = glyphs[glyph].cells * TEXT_BOX_CELL / 2;
 			if (unit != ' ')
 			{
 				SDL_Rect src;

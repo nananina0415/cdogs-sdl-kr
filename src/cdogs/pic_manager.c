@@ -632,8 +632,7 @@ static void PicManagerGenerateMaskedPic(
 		p.Tex = NULL;
 	}
 	AddNamedPic(pm->customPics, maskedName, &p);
-
-	AfterAdd(pm);
+	// 색상 변형은 원본과 같은 스타일 이름을 사용한다.
 }
 void PicManagerGenerateMaskedStylePic(
 	PicManager *pm, const char *name, const char *style, const char *type,
@@ -680,7 +679,7 @@ const NamedSprites *PicManagerGetCharSprites(
 	}
 	CArrayPushBack(&nsp->pics, &p);
 	CA_FOREACH_END()
-	AfterAdd(pm);
+	// 색상 변형은 머리 장식의 선택 목록을 바꾸지 않는다.
 	return nsp;
 }
 

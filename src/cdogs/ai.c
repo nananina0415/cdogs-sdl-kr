@@ -61,6 +61,7 @@
 #include "game_events.h"
 #include "gamedata.h"
 #include "handle_game_events.h"
+#include "log.h"
 #include "mission.h"
 #include "net_util.h"
 #include "sys_specifics.h"
@@ -71,6 +72,7 @@
 
 static int gBaddieCount = 0;
 static bool sAreGoodGuysPresent = false;
+static int nextSpawnRetry;
 
 static bool IsFacingPlayer(TActor *actor, direction_e d)
 {
@@ -597,7 +599,7 @@ void AIWakeOnSoundAt(const struct vec2 pos)
 
 void AIAddRandomEnemies(const int enemies, const Mission *m)
 {
-	if (m->Enemies.size > 0 && m->EnemyDensity > 0 &&
+	if (gMission.time >= nextSpawnRetry && m->Enemies.size > 0 && m->EnemyDensity > 0 &&
 		enemies < MAX(1, (m->EnemyDensity *
 						  ConfigGetInt(&gConfig, "Game.EnemyDensity")) /
 							 100))
@@ -606,86 +608,132 @@ void AIAddRandomEnemies(const int enemies, const Mission *m)
 			CharacterStoreGetRandomBaddieId(&gCampaign.Setting.characters);
 		const Character *c =
 			CArrayGet(&gCampaign.Setting.characters.OtherChars, charId);
-		GameEvent e = GameEventNewActorAdd(
-			PlaceAwayFromPlayers(&gMap, true, PLACEMENT_ACCESS_ANY), c, NULL);
+		const struct vec2 pos = PlaceAwayFromPlayers(&gMap, true, PLACEMENT_ACCESS_ANY);
+		if (svec2_is_zero(pos))
+		{
+			nextSpawnRetry = gMission.time + FPS_FRAMELIMIT / 4;
+			return;
+		}
+		GameEvent e = GameEventNewActorAdd(pos, c, NULL);
 		e.u.ActorAdd.CharId = charId;
 		GameEventsEnqueue(&gGameEvents, e);
 		gBaddieCount++;
 	}
 }
 
-void InitializeBadGuys(void)
+static bool PlaceObjectiveActor(const Objective *objective, const int index)
 {
-	CA_FOREACH(Objective, o, gMission.missionData->Objectives)
-	const PlacementAccessFlags paFlags = ObjectiveGetPlacementAccessFlags(o);
-	if (o->Type == OBJECTIVE_KILL &&
-		gMission.missionData->SpecialChars.size > 0)
+	const CharacterStore *characters = &gCampaign.Setting.characters;
+	const PlacementAccessFlags access = ObjectiveGetPlacementAccessFlags(objective);
+	int character;
+	struct vec2 position;
+	if (objective->Type == OBJECTIVE_KILL &&
+		gMission.missionData->SpecialChars.size > 0 && characters->specialIds.size > 0)
 	{
-		for (; o->placed < o->Count; o->placed++)
-		{
-			const int charId = CharacterStoreGetRandomSpecialId(
-				&gCampaign.Setting.characters);
-			const Character *c =
-				CArrayGet(&gCampaign.Setting.characters.OtherChars, charId);
-			GameEvent e = GameEventNewActorAdd(
-				PlaceAwayFromPlayers(&gMap, false, paFlags), c, NULL);
-			e.u.ActorAdd.CharId = charId;
-			e.u.ActorAdd.ThingFlags = ObjectiveToThing(_ca_index);
-			GameEventsEnqueue(&gGameEvents, e);
+		character = CharacterStoreGetRandomSpecialId(characters);
+		position = PlaceAwayFromPlayers(&gMap, false, access);
+	}
+	else if (objective->Type == OBJECTIVE_RESCUE && characters->prisonerIds.size > 0)
+	{
+		character = CharacterStoreGetPrisonerId(characters, 0);
+		position = MapHasLockedRooms(&gMap) ?
+			PlacePrisoner(&gMap) : PlaceAwayFromPlayers(&gMap, false, access);
+	}
+	else
+	{
+		return false;
+	}
+	if (svec2_is_zero(position))
+	{
+		return false;
+	}
+	const Character *c = CArrayGet(&characters->OtherChars, character);
+	GameEvent e = GameEventNewActorAdd(position, c, NULL);
+	e.u.ActorAdd.CharId = character;
+	e.u.ActorAdd.ThingFlags = ObjectiveToThing(index);
+	GameEventsEnqueue(&gGameEvents, e);
+	HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
+	return true;
+}
 
-			// Process the events that actually place the actors
-			HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
+LoadStepResult InitializeBadGuysStep(size_t *nextObjective)
+{
+	const CArray *objectives = &gMission.missionData->Objectives;
+	if (*nextObjective == objectives->size)
+	{
+		gBaddieCount = gMission.index * 4;
+		sAreGoodGuysPresent = false;
+		nextSpawnRetry = 0;
+		return LOAD_STEP_READY;
+	}
+	const int index = (int)*nextObjective;
+	Objective *o = CArrayGet(objectives, index);
+	if (o->Type == OBJECTIVE_KILL || o->Type == OBJECTIVE_RESCUE)
+	{
+		if (o->placed < o->Count && PlaceObjectiveActor(o, index))
+		{
+			o->placed++;
+			return LOAD_STEP_PENDING;
+		}
+		if (o->placed < o->Required)
+		{
+			LOG(LM_MAP, LL_ERROR,
+				"Could only place %d of %d required actors for objective %d",
+				o->placed, o->Required, index);
+			return LOAD_STEP_FAILED;
 		}
 	}
-	else if (o->Type == OBJECTIVE_RESCUE)
+	(*nextObjective)++;
+	return LOAD_STEP_PENDING;
+}
+
+bool InitializeBadGuys(void)
+{
+	size_t nextObjective = 0;
+	LoadStepResult result;
+	do
 	{
-		const int charId =
-			CharacterStoreGetPrisonerId(&gCampaign.Setting.characters, 0);
-		const Character *c =
-			CArrayGet(&gCampaign.Setting.characters.OtherChars, charId);
-		for (; o->placed < o->Count; o->placed++)
-		{
-			GameEvent e = GameEventNewActorAdd(
-				MapHasLockedRooms(&gMap)
-					? PlacePrisoner(&gMap)
-					: PlaceAwayFromPlayers(&gMap, false, paFlags),
-				c, NULL);
-			e.u.ActorAdd.CharId = charId;
-			e.u.ActorAdd.ThingFlags = ObjectiveToThing(_ca_index);
-			GameEventsEnqueue(&gGameEvents, e);
+		result = InitializeBadGuysStep(&nextObjective);
+	} while (result == LOAD_STEP_PENDING);
+	return result == LOAD_STEP_READY;
+}
 
-			// Process the events that actually place the actors
-			HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
-		}
+int InitialEnemyCount(void)
+{
+	if (gCampaign.Setting.characters.baddieIds.size == 0)
+	{
+		return 0;
 	}
-	CA_FOREACH_END()
+	const int density = gMission.missionData->EnemyDensity *
+		ConfigGetInt(&gConfig, "Game.EnemyDensity");
+	return density / 100;
+}
 
-	gBaddieCount = gMission.index * 4;
-	sAreGoodGuysPresent = false;
+bool CreateInitialEnemy(void)
+{
+	const int charId = CharacterStoreGetRandomBaddieId(&gCampaign.Setting.characters);
+	const Character *c = CArrayGet(&gCampaign.Setting.characters.OtherChars, charId);
+	const struct vec2 pos = PlaceAwayFromPlayers(&gMap, true, PLACEMENT_ACCESS_ANY);
+	if (svec2_is_zero(pos))
+	{
+		return false;
+	}
+	GameEvent e = GameEventNewActorAdd(pos, c, NULL);
+	e.u.ActorAdd.CharId = charId;
+	GameEventsEnqueue(&gGameEvents, e);
+	gBaddieCount++;
+	HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
+	return true;
 }
 
 void CreateEnemies(void)
 {
-	if (gCampaign.Setting.characters.baddieIds.size == 0)
+	const int count = InitialEnemyCount();
+	for (int i = 0; i < count; i++)
 	{
-		return;
-	}
-
-	const int density = gMission.missionData->EnemyDensity *
-						ConfigGetInt(&gConfig, "Game.EnemyDensity");
-	for (int i = 0; i < density / 100; i++)
-	{
-		const int charId =
-			CharacterStoreGetRandomBaddieId(&gCampaign.Setting.characters);
-		const Character *c =
-			CArrayGet(&gCampaign.Setting.characters.OtherChars, charId);
-		GameEvent e = GameEventNewActorAdd(
-			PlaceAwayFromPlayers(&gMap, true, PLACEMENT_ACCESS_ANY), c, NULL);
-		e.u.ActorAdd.CharId = charId;
-		GameEventsEnqueue(&gGameEvents, e);
-		gBaddieCount++;
-
-		// Process the events that actually place the actors
-		HandleGameEvents(&gGameEvents, NULL, NULL, NULL, NULL);
+		if (!CreateInitialEnemy())
+		{
+			break;
+		}
 	}
 }

@@ -37,6 +37,8 @@ int MapNewLoad(const char *filename, CampaignSetting *c);
 // Helper methods for loading JSON maps
 int MapNewScanJSON(json_t *root, char **title, int *numMissions);
 void MapNewLoadCampaignJSON(json_t *root, CampaignSetting *c);
+void MapLoadMissionJSON(
+	CArray *missions, json_t *mission, int version, int missionIndex);
 void LoadMissions(CArray *missions, json_t *missionsNode, int version);
 void LoadMissionTileClasses(
 	MissionTileClasses *mtc, json_t *node, const int version);

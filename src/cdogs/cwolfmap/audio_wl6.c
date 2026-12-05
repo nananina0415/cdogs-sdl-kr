@@ -66,7 +66,7 @@ static const musicnames songs[] = {
 };
 int CWAudioWL6GetLevelMusic(const int level)
 {
-	return songs[level];
+	return (size_t)level < sizeof songs / sizeof *songs ? (int)songs[level] : -1;
 }
 
 int CWAudioWL6GetSong(const CWSongType song)

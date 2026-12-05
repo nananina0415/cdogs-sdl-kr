@@ -29,4 +29,7 @@
 
 #include "map_build.h"
 
-void MapInteriorLoad(MapBuilder *mb, const int missionIndex);
+typedef struct MapInteriorTask MapInteriorTask;
+MapInteriorTask *MapInteriorStart(MapBuilder *mb, int missionIndex);
+LoadStepResult MapInteriorStep(MapInteriorTask *task);
+void MapInteriorEnd(MapInteriorTask *task);

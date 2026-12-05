@@ -233,6 +233,9 @@ int main(int argc, char *argv[])
 	}
 
 	EventInit(&gEventHandlers);
+#ifdef CDOGS_SINGLE_LOCAL_PLAYER
+	gEventHandlers.LocalInput = LOCAL_INPUT_AUTOMATIC;
+#endif
 	gEventHandlers.DemoQuitTimer = demoQuitTimer;
 #ifndef CDOGS_OFFLINE
 	NetServerInit(&gNetServer);
