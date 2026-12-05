@@ -40,6 +40,11 @@
 #include "text.h"
 #include "utils.h"
 
+// Default interface language when no config file sets one. Builds may define it as TEXT_KOREAN.
+#ifndef CDOGS_DEFAULT_LANGUAGE
+#define CDOGS_DEFAULT_LANGUAGE TEXT_ENGLISH
+#endif
+
 #define NET_DEFAULT_LISTEN_PORT 34219
 
 const char *DifficultyStr(int d)
@@ -716,7 +721,7 @@ Config ConfigDefault(void)
 	Config itf = ConfigNewGroup("Interface");
 	ConfigGroupAdd(
 		&itf, ConfigNewEnum(
-				  "Language", TEXT_ENGLISH, TEXT_ENGLISH, TEXT_KOREAN,
+				  "Language", CDOGS_DEFAULT_LANGUAGE, TEXT_ENGLISH, TEXT_KOREAN,
 				  TextLanguageFromCode, TextLanguageCode));
 	ConfigGroupAdd(&itf, ConfigNewBool("ShowFPS", false));
 	ConfigGroupAdd(&itf, ConfigNewBool("ShowTime", false));
